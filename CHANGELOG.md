@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.3.0] - 2026-11-28
+
+- MGD Tools: Lizenz-Status-Karte mit Schlüssel kopieren, Aktualisieren-Knopf, ein gemeinsamer Hinweis (Baukasten 1.18.0).
+
 ## [2.2.0] - 2026-11-27
 
 - MGD Tools immer farbig hervorgehoben, neue Einstellung Primärfarbe für alle MGD-Plugins (Baukasten 1.17.0).
