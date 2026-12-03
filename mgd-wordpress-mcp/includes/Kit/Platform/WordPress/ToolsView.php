@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mgd\WordPressMcp\Kit\Platform\WordPress;
 
+use Mgd\WordPressMcp\Kit\Ui\Look;
 use Mgd\WordPressMcp\Kit\License\LicenseClient;
 use Mgd\WordPressMcp\Kit\Support\Text;
 
@@ -29,10 +30,11 @@ final class ToolsView
         }
         // Jetzt prüfen = Hauptknopf oben rechts im Kopf
         $check = '<form method="post" class="mgd-tools-check">' . $nonceField
-            . '<button type="submit" class="button button-primary" name="mgd_tools_do" value="check">' . Text::e(ToolsTexts::CHECK_NOW) . '</button></form>';
-        $table = '<table class="mgd-tools-table"><thead><tr>' . $h . '</tr></thead><tbody>' . $body . '</tbody></table>'
+            . '<button type="submit" class="button mgd-ui-btn mgd-ui-btn--gold" name="mgd_tools_do" value="check">' . Text::e(ToolsTexts::CHECK_NOW) . '</button></form>';
+        $table = '<table class="mgd-tools-table mgd-ui-table"><thead><tr>' . $h . '</tr></thead><tbody>' . $body . '</tbody></table>'
             . ($licChecked !== '' ? '<p class="mgd-tools-lic-checked">' . Text::e(sprintf(ToolsTexts::LIC_CHECKED, $licChecked)) . '</p>' : '');
-        $out = self::section('updates', ToolsTexts::OVERVIEW_H1, $table);
+        // Konto-Karte ganz oben (Wunsch Michael 03.12.)
+        $out = $account . self::section('updates', ToolsTexts::OVERVIEW_H1, $table);
         if ($installs !== []) {
             $in = '';
             foreach ($installs as $name => $form) {
@@ -43,8 +45,6 @@ final class ToolsView
             $all = $installAll !== '' ? $installAll . '<details class="mgd-tools-advanced"><summary>' . Text::e(ToolsTexts::INSTALL_ADVANCED) . '</summary>' . $in . '</details>' : $in;
             $out .= self::section('install', ToolsTexts::INSTALL, $all);
         }
-        // Konto-Karte (Kit 1.19)
-        $out .= $account;
 
         return self::wrap(ToolsTexts::MENU, $message, $out, ToolsTexts::INTRO, $check);
     }
@@ -153,10 +153,10 @@ final class ToolsView
 
     public static function wrap(string $title, string $message, string $body, string $intro = '', string $action = ''): string
     {
-        // Kopf: MGD-Logo, Titel, kurzer Satz, Hauptknopf rechts
-        $out = self::style() . '<div class="wrap mgd-kit-dash mgd-tools"><header class="mgd-tools-head">' . self::mark(44)
-            . '<div class="mgd-tools-head__text"><h1>' . Text::e($title) . '</h1>' . ($intro !== '' ? '<p>' . Text::e($intro) . '</p>' : '') . '</div>'
-            . ($action !== '' ? '<div class="mgd-tools-head__action">' . $action . '</div>' : '') . '</header>'
+        // Kopf: MGD-Logo, Titel, kurzer Satz, Umschalter Hell/Dunkel + Hauptknopf rechts (Kit 1.21, einheitliches Design)
+        $out = self::style() . '<div class="wrap mgd-kit-dash mgd-tools mgd-ui"><header class="mgd-tools-head mgd-ui-head">' . self::mark(44)
+            . '<div class="mgd-tools-head__text mgd-ui-head__text"><h1>' . Text::e($title) . '</h1>' . ($intro !== '' ? '<p>' . Text::e($intro) . '</p>' : '') . '</div>'
+            . '<div class="mgd-tools-head__action mgd-ui-head__actions">' . Look::modeSwitch() . $action . '</div></header>'
             // WP setzt fremde Hinweise hinter diese Linie, nicht in unseren Kopf
             . '<hr class="wp-header-end">';
         if ($message !== '') {
@@ -170,7 +170,7 @@ final class ToolsView
     {
         $hid = 'mgd-tools-h-' . $id;
 
-        return '<section class="mgd-kit-section" aria-labelledby="' . $hid . '"><h2 id="' . $hid . '">' . Text::e($title) . '</h2>' . $body . '</section>';
+        return '<section class="mgd-kit-section mgd-ui-card" aria-labelledby="' . $hid . '"><h2 id="' . $hid . '">' . Text::e($title) . '</h2>' . $body . '</section>';
     }
 
     private static function date(int $ts): string
@@ -182,33 +182,43 @@ final class ToolsView
     {
         $css = is_file(Dashboard::CSS) ? (string) file_get_contents(Dashboard::CSS) : '';
 
-        return '<style>' . str_replace('</', '', $css) . self::CSS . '</style>';
+        // altes Kit-CSS zuerst, dann MGD-Tokens + Bausteine + Umschalter, zuletzt WP-Anpassungen (Reihenfolge entscheidet)
+        return '<style>' . str_replace('</', '', $css) . '</style>' . Look::inline(self::CSS);
     }
 
-    // eigenes Aussehen MGD Tools, ruhig, passt zu hellen WP-Farbschemata, Handy = Karten
-    private const CSS = '.mgd-tools{max-width:1180px}'
-        . '.mgd-tools-head{display:flex;align-items:center;gap:16px;margin:18px 0 20px;padding:18px 22px;background:#fff;border:1px solid #dcdcde;border-radius:12px}'
-        . '.mgd-tools-head h1{margin:0;padding:0;font-size:22px;line-height:1.3;font-weight:600}'
-        . '.mgd-tools-head__text{flex:1;min-width:0}.mgd-tools-head__text p{margin:4px 0 0;color:#50575e;font-size:14px}'
-        . '.mgd-tools-head__action form{margin:0}.mgd-tools .mgd-kit-section{background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:6px 22px 18px;margin:0 0 20px}'
-        . '.mgd-tools .mgd-kit-section h2{font-size:16px;margin:16px 0 12px}'
-        . '.mgd-tools-table{width:100%;border-collapse:collapse;font-size:14px}'
-        . '.mgd-tools-table th,.mgd-tools-table td{padding:12px 10px;text-align:left;vertical-align:middle;border-top:1px solid #f0f0f1}'
-        . '.mgd-tools-table thead th{border-top:0;color:#50575e;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}'
-        . '.mgd-tools-table td:last-child{white-space:nowrap}.mgd-tools .wp-header-end{margin:0 0 12px;border:0}'
-        . '.mgd-tools-plugin{display:flex;align-items:center;gap:12px;white-space:nowrap;font-weight:600}'
-        . '.mgd-tools-icon{position:relative;flex:0 0 32px;width:32px;height:32px}'
-        . '.mgd-tools-icon img,.mgd-tools-icon svg{position:absolute;inset:0;width:32px;height:32px;border-radius:7px}'
+    // nur WP-Anpassungen, Farben/Abstände kommen aus den MGD-Tokens (mgd-tokens.css), Doku > docs/DESIGN-KONZEPT.md
+    private const CSS = '.mgd-tools{max-width:1180px}.mgd-tools .wp-header-end{margin:0 0 12px;border:0}'
+        . '.mgd-tools-head .mgd-tools-mark rect{fill:#0f1818}'
+        // WP-Knöpfe in unseren Karten: Größe + Ecken wie die Bausteine
+        . '.mgd-tools .button.mgd-ui-btn{line-height:42px;min-height:44px}.mgd-tools-head .button.mgd-ui-btn{min-height:44px;line-height:42px}'
+        . '.mgd-tools .mgd-kit-section{padding:var(--mgd-ui-space-2) var(--mgd-ui-space-5) var(--mgd-ui-space-5)}'
+        . '.mgd-tools .mgd-kit-section h2{font-size:var(--mgd-ui-text-lg);margin:var(--mgd-ui-space-4) 0 var(--mgd-ui-space-3)}'
+        . '.mgd-tools .mgd-ui-acc{padding:var(--mgd-ui-space-5)}.mgd-tools .mgd-ui-acc h2{margin:0}'
+        . '.mgd-tools-table td:last-child{white-space:nowrap}'
+        . '.mgd-tools-plugin{display:flex;align-items:center;gap:12px;white-space:nowrap;font-weight:600;color:var(--mgd-ui-heading)}'
+        . '.mgd-tools-icon{position:relative;flex:0 0 36px;width:36px;height:36px}'
+        . '.mgd-tools-icon img,.mgd-tools-icon svg{position:absolute;inset:0;width:36px;height:36px;border-radius:9px}'
+        // Schilder in der Tabelle = Status-Schild ohne Punkt
         . '.mgd-tools-badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;line-height:20px;white-space:nowrap}'
-        . '.mgd-tools-badge--green{background:#e7f6ec;color:#0a6b2c}.mgd-tools-badge--orange{background:#fdf0e1;color:#8a4b00}'
-        . '.mgd-tools-badge--grey{background:#f0f0f1;color:#50575e}.mgd-tools-badge--red{background:#fbe9ea;color:#a3151f}'
-        . '.mgd-tools-badge-link{text-decoration:none}.mgd-tools-note{display:block;margin-top:4px;color:#50575e;font-size:12px}'
-        . '.mgd-tools-check-text{color:#3c434a}.mgd-tools-inline{display:inline}.mgd-tools-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mgd-tools-acc-state{font-size:14px}.mgd-tools-unlocks{margin:4px 0 0 18px;list-style:disc}'
-        // Lizenz + an/aus Knopf
-        . '.mgd-tools-lic{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}.mgd-tools-lic-checked{margin:10px 0 0;color:#50575e;font-size:12px}'
+        . '.mgd-tools-badge--green{background:var(--mgd-ui-success-bg);color:var(--mgd-ui-success)}.mgd-tools-badge--orange{background:var(--mgd-ui-warning-bg);color:var(--mgd-ui-warning)}'
+        . '.mgd-tools-badge--grey{background:var(--mgd-ui-surface-2);color:var(--mgd-ui-text-muted)}.mgd-tools-badge--red{background:var(--mgd-ui-danger-bg);color:var(--mgd-ui-danger)}'
+        . '.mgd-tools-badge-link{text-decoration:none}.mgd-tools-note{display:block;margin-top:4px;color:var(--mgd-ui-text-muted);font-size:12px}'
+        . '.mgd-tools-check-text{color:var(--mgd-ui-text-muted);font-size:13px}.mgd-tools-inline{display:inline}.mgd-tools-unlocks{margin:4px 0 0 18px;list-style:disc}'
+        . '.mgd-tools-lic{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}.mgd-tools-lic-checked{margin:12px 0 0;color:var(--mgd-ui-text-muted);font-size:12px}'
         . '.mgd-tools-actions{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}.mgd-tools-toggle{display:inline;margin:0}'
-        . '@media (max-width:782px){.mgd-tools-head{flex-wrap:wrap}.mgd-tools-head__action{width:100%}'
-        . '.mgd-tools-table thead{display:none}.mgd-tools-table,.mgd-tools-table tbody,.mgd-tools-table tr,.mgd-tools-table th,.mgd-tools-table td{display:block;width:auto}'
-        . '.mgd-tools-table tr{padding:12px 0;border-top:1px solid #dcdcde}.mgd-tools-table th,.mgd-tools-table td{border:0;padding:3px 0}'
-        . '.mgd-tools-table td::before{content:attr(data-label) ": ";font-weight:600;color:#50575e}}';
+        . '.mgd-tools-advanced summary{cursor:pointer;color:var(--mgd-ui-text-muted);margin-top:8px}'
+        . '.mgd-tools .description,.mgd-tools label{color:var(--mgd-ui-text)}'
+        // WP-Knöpfe unter Maus/Fokus nicht WP-Blau (im Dunkeln 2:1, Befund H2)
+        . '.mgd-tools .button:not(.button-primary):not(.mgd-ui-btn--primary):not(.mgd-ui-btn--gold):not(.mgd-kit-catalog__button):hover,.mgd-tools .button:not(.button-primary):not(.mgd-ui-btn--primary):not(.mgd-ui-btn--gold):not(.mgd-kit-catalog__button):focus{color:var(--mgd-ui-heading)!important;border-color:var(--mgd-ui-heading)!important;background:var(--mgd-ui-surface)!important}'
+        // Farb-Vorschau zeigt den hellen WP-Admin > immer weisses Musterfeld, auch im Dunkeln (Befund D7)
+        . '.mgd-tools .mgd-tools-preview{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;padding:10px 14px;border-radius:10px;background:#fff;color:#1d2327;border:1px solid var(--mgd-ui-border)}'
+        // Links in Karten fest (Divi-Admin färbte sie weiß), fremde WP-Hinweise immer lesbar
+        . '.mgd-tools .mgd-kit-section a:not(.button){color:var(--mgd-ui-info)!important}'
+        . '.mgd-tools .notice{position:relative;background:var(--mgd-ui-warning-bg)!important;border-left-color:var(--mgd-ui-warning)!important}.mgd-tools .notice,.mgd-tools .notice p,.mgd-tools .notice strong{color:var(--mgd-ui-text)!important}.mgd-tools .notice a{color:var(--mgd-ui-info)!important;text-decoration:underline}'
+        // Fokus im Hinweis sichtbar (WP setzt outline transparent) + abgeschaltete WP-Knöpfe lesbar
+        . '.mgd-tools .notice a:focus,.mgd-tools .notice a:focus-visible{outline:2px solid var(--mgd-ui-focus)!important;outline-offset:2px;box-shadow:0 0 0 4px var(--mgd-ui-focus-ring)!important}'
+        . '.mgd-tools .button:disabled,.mgd-tools .button[disabled],.mgd-tools .button-primary:disabled,.mgd-tools .button-primary[disabled]{color:var(--mgd-ui-text-muted)!important;background:var(--mgd-ui-surface-2)!important;border-color:var(--mgd-ui-border-strong)!important;opacity:1}'
+        // WP-Schließen-× wie im Original (altes Kit-CSS machte daraus einen großen Knopf)
+        . '.mgd-tools .notice .notice-dismiss{position:absolute;top:0;right:1px;margin:0;padding:9px;min-height:0;min-width:0;width:auto;height:auto;border:0;background:none;box-shadow:none;color:var(--mgd-ui-text-muted)}.mgd-tools .notice .notice-dismiss::before{color:var(--mgd-ui-text-muted)}'
+        . '@media (max-width:782px){.mgd-tools-head__action .mgd-tools-check,.mgd-tools-head__action .mgd-tools-check .button{width:100%}.mgd-tools-table td:last-child,.mgd-tools-plugin{white-space:normal}.mgd-tools-actions{display:flex;flex-wrap:wrap;max-width:100%}.mgd-tools .mgd-ui-mode{flex-wrap:wrap}}';
 }

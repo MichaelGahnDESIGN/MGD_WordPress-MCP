@@ -1,0 +1,122 @@
+/* MGD Design-Bausteine fuer alle Plugins + Themes (Kit 1.21), Werte nur aus mgd-tokens.css, Doku > docs/DESIGN-KONZEPT.md */
+/* alles steckt in .mgd-ui, fremdes Admin-CSS bleibt in Ruhe */
+.mgd-ui {
+  font-family: var(--mgd-ui-font-sans);
+  color: var(--mgd-ui-text);
+}
+.mgd-ui *, .mgd-ui *::before, .mgd-ui *::after { box-sizing: border-box; }
+.mgd-ui h1, .mgd-ui h2, .mgd-ui h3 { color: var(--mgd-ui-heading); }
+.mgd-ui a:not([class*="btn"]):not(.button) { color: var(--mgd-ui-info); }
+.mgd-ui :focus-visible { outline: 2px solid var(--mgd-ui-focus); outline-offset: 2px; box-shadow: 0 0 0 4px var(--mgd-ui-focus-ring); }
+
+/* alte Kit-Variablen (kit-admin.css WP, kit-jtl.css JTL) zeigen in .mgd-ui auf die neuen Tokens > alte Regeln koennen hell+dunkel */
+.mgd-ui.mgd-kit-dash, .mgd-ui .mgd-kit-dash, .mgd-ui.mgd-kit-jtl, .mgd-ui .mgd-kit-jtl {
+  --mgd-bg: var(--mgd-ui-surface);
+  --mgd-card: var(--mgd-ui-bg);
+  --mgd-text: var(--mgd-ui-text);
+  --mgd-muted: var(--mgd-ui-text-muted);
+  --mgd-line: var(--mgd-ui-border);
+  --mgd-accent: var(--mgd-ui-accent);
+  --mgd-accent-text: var(--mgd-ui-on-accent);
+  --mgd-on-accent: var(--mgd-ui-on-accent); /* Speichern mit Fokus im Dunkeln (Befund H3) */
+  --mgd-focus: var(--mgd-ui-focus);
+  --mgd-warn-bg: var(--mgd-ui-warning-bg);
+}
+.mgd-ui.mgd-kit-dash, .mgd-ui.mgd-kit-jtl { border-radius: 18px; }
+.mgd-ui .mgd-ui-acc__sub, .mgd-ui .mgd-ui-hint { color: var(--mgd-ui-text-muted); }
+.mgd-ui .mgd-ui-wait { color: var(--mgd-ui-warning); }
+
+/* Links im Dunkeln immer Info-Farbe (Accent.php rechnet die Linkfarbe nur fuer weissen Grund, Befund D7) */
+.mgd-ui[data-mgd-theme="dark"] a:not(.button):not(.mgd-kit-catalog__button):not(.mgd-ui-btn) { color: var(--mgd-ui-info); }
+@media (prefers-color-scheme: dark) {
+  .mgd-ui:not([data-mgd-theme="light"]) a:not(.button):not(.mgd-kit-catalog__button):not(.mgd-ui-btn) { color: var(--mgd-ui-info); }
+}
+
+/* Glass-Effekt Kopf, immer dunkel mit Gold (Marke), egal ob hell oder dunkel */
+.mgd-ui-head {
+  display: flex; align-items: center; gap: var(--mgd-ui-space-4); flex-wrap: wrap;
+  margin: var(--mgd-ui-space-4) 0 var(--mgd-ui-space-5); padding: var(--mgd-ui-space-5) var(--mgd-ui-space-5);
+  background: linear-gradient(135deg, var(--mgd-ui-brand-ink) 0%, var(--mgd-ui-brand-ink-2) 60%, var(--mgd-ui-brand-ink-3) 100%);
+  border-radius: 16px; color: #f4efe3; box-shadow: var(--mgd-ui-shadow-md);
+}
+.mgd-ui-head h1 { margin: 0; padding: 0; font-size: var(--mgd-ui-text-xl); line-height: 1.25; font-weight: 650; color: #fff; }
+.mgd-ui-head__text { flex: 1; min-width: 12rem; }
+.mgd-ui-head__text p { margin: var(--mgd-ui-space-1) 0 0; color: #d9d3c4; font-size: var(--mgd-ui-text-sm); }
+.mgd-ui-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mgd-ui-space-3); }
+.mgd-ui-head__actions form { margin: 0; }
+
+/* Umschalter Automatisch / Hell / Dunkel */
+.mgd-ui-mode { display: inline-flex; padding: 3px; gap: 2px; border-radius: var(--mgd-ui-radius-pill); background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); }
+.mgd-ui-mode button { appearance: none; border: 0; margin: 0; cursor: pointer; padding: 6px 14px; min-height: 44px; border-radius: var(--mgd-ui-radius-pill); background: transparent; color: #e9e3d4; font: 600 var(--mgd-ui-text-xs)/1 var(--mgd-ui-font-sans); }
+.mgd-ui-mode button[aria-pressed="true"] { background: var(--mgd-ui-brand-gold); color: var(--mgd-ui-brand-on-gold); }
+.mgd-ui-mode button:hover { background: rgba(255,255,255,.16); }
+.mgd-ui-mode button[aria-pressed="true"]:hover { background: var(--mgd-ui-brand-gold-hover); }
+
+/* Karte */
+.mgd-ui-card {
+  background: var(--mgd-ui-bg); color: var(--mgd-ui-text);
+  border: 1px solid var(--mgd-ui-border); border-radius: 16px;
+  padding: var(--mgd-ui-space-5); margin: 0 0 var(--mgd-ui-space-5); box-shadow: var(--mgd-ui-shadow-sm);
+}
+.mgd-ui-card > h2:first-child, .mgd-ui-card__title { margin: 0 0 var(--mgd-ui-space-3); font-size: var(--mgd-ui-text-lg); }
+
+/* Basic_BTN, Hauptknopf rot, zweiter Knopf ruhig, Gold nur im Kopf */
+.mgd-ui .mgd-ui-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--mgd-ui-space-2);
+  min-height: 44px; padding: 0 var(--mgd-ui-space-5); margin: 0;
+  border-radius: var(--mgd-ui-radius-md); border: 1px solid var(--mgd-ui-border-strong);
+  background: var(--mgd-ui-bg); color: var(--mgd-ui-heading); text-decoration: none; cursor: pointer;
+  font: 600 var(--mgd-ui-text-sm)/1.2 var(--mgd-ui-font-sans); box-shadow: none; text-shadow: none;
+}
+.mgd-ui .mgd-ui-btn:hover { border-color: var(--mgd-ui-heading); color: var(--mgd-ui-heading); background: var(--mgd-ui-surface); }
+.mgd-ui .mgd-ui-btn--primary { background: var(--mgd-ui-accent); border-color: var(--mgd-ui-accent); color: var(--mgd-ui-on-accent); font-size: var(--mgd-ui-text-md); }
+.mgd-ui .mgd-ui-btn--primary:hover { background: var(--mgd-ui-accent-hover); border-color: var(--mgd-ui-accent-hover); color: var(--mgd-ui-on-accent); }
+.mgd-ui .mgd-ui-btn--gold { background: var(--mgd-ui-brand-gold); border-color: var(--mgd-ui-brand-gold); color: var(--mgd-ui-brand-on-gold); }
+.mgd-ui .mgd-ui-btn--gold:hover { background: var(--mgd-ui-brand-gold-hover); border-color: var(--mgd-ui-brand-gold-hover); color: var(--mgd-ui-brand-on-gold); }
+
+/* Status-Schild mit Punkt */
+.mgd-ui-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: var(--mgd-ui-radius-pill); font: 650 var(--mgd-ui-text-xs)/1.6 var(--mgd-ui-font-sans); white-space: nowrap; background: var(--mgd-ui-surface-2); color: var(--mgd-ui-text-muted); }
+.mgd-ui-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.mgd-ui-pill--ok { background: var(--mgd-ui-success-bg); color: var(--mgd-ui-success); }
+.mgd-ui-pill--warn { background: var(--mgd-ui-warning-bg); color: var(--mgd-ui-warning); }
+.mgd-ui-pill--danger { background: var(--mgd-ui-danger-bg); color: var(--mgd-ui-danger); }
+.mgd-ui-pill--accent { background: var(--mgd-ui-accent-subtle); color: var(--mgd-ui-accent-text); }
+.mgd-ui-pill--info { background: var(--mgd-ui-info-bg); color: var(--mgd-ui-info); }
+
+/* Konto-Karte, gleich fuer WP, Shopware, JTL */
+.mgd-ui-acc { display: flex; gap: var(--mgd-ui-space-5); align-items: flex-start; border-left: 5px solid var(--mgd-ui-accent); }
+.mgd-ui-acc--connected { border-left-color: var(--mgd-ui-success); }
+.mgd-ui-acc--off, .mgd-ui-acc--none { border-left-color: var(--mgd-ui-border-strong); }
+.mgd-ui-acc__icon { flex: 0 0 52px; width: 52px; height: 52px; border-radius: var(--mgd-ui-radius-lg); display: grid; place-items: center; background: var(--mgd-ui-accent-subtle); color: var(--mgd-ui-accent-text); }
+.mgd-ui-acc--connected .mgd-ui-acc__icon { background: var(--mgd-ui-success-bg); color: var(--mgd-ui-success); }
+.mgd-ui-acc--off .mgd-ui-acc__icon, .mgd-ui-acc--none .mgd-ui-acc__icon { background: var(--mgd-ui-surface-2); color: var(--mgd-ui-text-muted); }
+.mgd-ui-acc__body { flex: 1; min-width: 0; }
+.mgd-ui-acc__top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mgd-ui-space-3); }
+.mgd-ui-acc__top h2 { margin: 0; font-size: var(--mgd-ui-text-lg); }
+.mgd-ui-acc__lead { margin: var(--mgd-ui-space-3) 0 0; font-size: var(--mgd-ui-text-md); line-height: 1.55; max-width: 70ch; }
+.mgd-ui-acc__sub, .mgd-ui-hint { margin: var(--mgd-ui-space-2) 0 0; color: var(--mgd-ui-text-muted); font-size: var(--mgd-ui-text-sm); }
+.mgd-ui-actions { display: flex; flex-wrap: wrap; gap: var(--mgd-ui-space-3); align-items: center; margin-top: var(--mgd-ui-space-4); }
+.mgd-ui-actions form { margin: 0; display: inline; }
+.mgd-ui-wait { margin: var(--mgd-ui-space-4) 0 0; padding: var(--mgd-ui-space-3) var(--mgd-ui-space-4); border-radius: var(--mgd-ui-radius-md); background: var(--mgd-ui-warning-bg); color: var(--mgd-ui-warning); font-size: var(--mgd-ui-text-sm); }
+
+/* Tabelle, Handy = Karten (data-label) */
+.mgd-ui-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--mgd-ui-text-sm); color: var(--mgd-ui-text); }
+.mgd-ui-table th, .mgd-ui-table td { padding: 13px 12px; text-align: left; vertical-align: middle; border-top: 1px solid var(--mgd-ui-border); }
+.mgd-ui-table thead th { border-top: 0; color: var(--mgd-ui-text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; background: var(--mgd-ui-surface); }
+.mgd-ui-table thead th:first-child { border-radius: var(--mgd-ui-radius-md) 0 0 var(--mgd-ui-radius-md); }
+.mgd-ui-table thead th:last-child { border-radius: 0 var(--mgd-ui-radius-md) var(--mgd-ui-radius-md) 0; }
+.mgd-ui-table tbody tr:hover { background: var(--mgd-ui-surface); }
+
+@media (max-width: 782px) {
+  .mgd-ui-head { padding: var(--mgd-ui-space-4); }
+  .mgd-ui-head__actions { width: 100%; }
+  .mgd-ui-acc { flex-direction: column; gap: var(--mgd-ui-space-3); }
+  .mgd-ui-actions { flex-direction: column; align-items: stretch; }
+  .mgd-ui-actions .mgd-ui-btn, .mgd-ui-actions form .mgd-ui-btn { width: 100%; }
+  .mgd-ui-table thead { display: none; }
+  .mgd-ui-table, .mgd-ui-table tbody, .mgd-ui-table tr, .mgd-ui-table th, .mgd-ui-table td { display: block; width: auto; }
+  .mgd-ui-table tr { padding: var(--mgd-ui-space-3) 0; border-top: 1px solid var(--mgd-ui-border); }
+  .mgd-ui-table th, .mgd-ui-table td { border: 0; padding: 3px 0; }
+  .mgd-ui-table td::before { content: attr(data-label) ": "; font-weight: 600; color: var(--mgd-ui-text-muted); }
+}
+@media (prefers-reduced-motion: reduce) { .mgd-ui * { transition: none !important; animation: none !important; } }

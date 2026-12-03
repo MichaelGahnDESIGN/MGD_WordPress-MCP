@@ -1,10 +1,11 @@
+/* Farben ueber MGD-Tokens (Kit 1.21) mit alter Farbe als Ersatz > hell/dunkel in .mgd-ui */
 /* Weitere Plugins - Design aus Maintenance > assets/plugin-catalog/catalog.css, Präfix mgd-kit-catalog  */
 /* hell wie wp-admin, keine fremden Schriften/Bilder, Akzent aus WP-Adminfarbe */
 .mgd-kit-catalog {
-  --ink: #172d2a;
-  --muted: #4d5d59;
-  --line: #d9e1dc;
-  --paper: #f5f6f2;
+  --ink: var(--mgd-ui-heading, #172d2a);
+  --muted: var(--mgd-ui-text-muted, #4d5d59);
+  --line: var(--mgd-ui-border, #d9e1dc);
+  --paper: var(--mgd-ui-surface, #f5f6f2);
   --accent: #b51f2a;
   --focus: var(--wp-admin-theme-color, #a51d29);
   container-type: inline-size;
@@ -41,7 +42,7 @@
 .mgd-kit-catalog button:focus-visible,
 .mgd-kit-catalog input:focus-visible,
 .mgd-kit-catalog select:focus-visible {
-  outline: 3px solid var(--focus) !important;
+  outline: 3px solid var(--mgd-ui-focus, var(--focus)) !important; /* Fokusrahmen aus Tokens, dunkelrot war im Dunkeln 2,5:1 */
   outline-offset: 3px;
   box-shadow: none !important;
 }
@@ -168,7 +169,7 @@
 }
 .mgd-kit-catalog .mgd-kit-catalog__notice {
   border-left: 4px solid var(--accent);
-  background: #fff;
+  background: var(--mgd-ui-bg, #fff);
   padding: 14px 18px;
   border-radius: 4px;
   color: var(--ink);
@@ -179,7 +180,7 @@
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
-  background: #fff;
+  background: var(--mgd-ui-bg, #fff);
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -227,7 +228,7 @@
   padding-left: 12px;
   font-size: 12px;
   color: var(--ink);
-  background-color: #fff;
+  background-color: var(--mgd-ui-bg, #fff);
 }
 .mgd-kit-catalog__browse-heading {
   display: flex;
@@ -257,7 +258,7 @@
 }
 .mgd-kit-catalog .mgd-kit-catalog__categories button[aria-pressed="true"] {
   background: var(--ink);
-  color: #fff;
+  color: var(--mgd-ui-bg, #fff);
 }
 .mgd-kit-catalog .mgd-kit-catalog__categories button:hover {
   border-color: var(--ink);
@@ -280,8 +281,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: #fff;
-  border: 1px solid #dce2dc;
+  background: var(--mgd-ui-bg, #fff);
+  border: 1px solid var(--mgd-ui-border, #dce2dc);
   border-radius: 13px;
   overflow: hidden;
   box-shadow: 0 3px 9px #192c2410;
@@ -320,8 +321,8 @@
 .mgd-kit-catalog__category,
 .mgd-kit-catalog__version {
   z-index: 2;
-  background: #fff;
-  border: 1px solid #e5e8e3;
+  background: var(--mgd-ui-bg, #fff);
+  border: 1px solid var(--mgd-ui-border, #e5e8e3);
   border-radius: 5px;
   padding: 4px 7px;
   line-height: 1.4;
@@ -407,20 +408,20 @@
   font-size: 11px;
   font-weight: 600;
   line-height: 1.5;
-  color: #3f5446;
-  background: #eef2ee;
+  color: var(--mgd-ui-text-muted, #3f5446);
+  background: var(--mgd-ui-surface-2, #eef2ee);
   padding: 4px 8px;
   border-radius: 4px;
 }
-.mgd-kit-catalog__status--installed { background: #e7f1e8; color: #24543a; }
-.mgd-kit-catalog__status--update { background: #fff1cb; color: #5e4200; }
+.mgd-kit-catalog__status--installed { background: var(--mgd-ui-success-bg, #e7f1e8); color: var(--mgd-ui-success, #24543a); }
+.mgd-kit-catalog__status--update { background: var(--mgd-ui-warning-bg, #fff1cb); color: var(--mgd-ui-warning, #5e4200); }
 .mgd-kit-catalog__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-top: 1px solid #e5e9e4;
+  border-top: 1px solid var(--mgd-ui-border, #e5e9e4);
   padding-top: 15px;
 }
 .mgd-kit-catalog__actions form {
@@ -450,7 +451,7 @@
   border: 1px solid var(--ink);
   border-radius: 6px;
   background: var(--ink);
-  color: #fff !important;
+  color: var(--mgd-ui-bg, #fff) !important;
   font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
@@ -459,15 +460,16 @@
   text-align: center;
 }
 .mgd-kit-catalog .mgd-kit-catalog__button:hover {
-  background: #29473d;
+  background: var(--mgd-ui-text, #29473d);
+  border-color: var(--mgd-ui-text, #29473d);
 }
 .mgd-kit-catalog .mgd-kit-catalog__button--quiet {
   color: var(--ink) !important;
-  background: #f5f7f3;
+  background: var(--mgd-ui-surface, #f5f7f3);
   border-color: #b9c6b9;
 }
 .mgd-kit-catalog .mgd-kit-catalog__button--quiet:hover {
-  background: #e7ede7;
+  background: var(--mgd-ui-surface-2, #e7ede7);
 }
 .mgd-kit-catalog .mgd-kit-catalog__button:disabled {
   opacity: 0.65;
@@ -481,7 +483,7 @@
 .mgd-kit-catalog__empty {
   text-align: center;
   padding: 60px 20px;
-  background: #fff;
+  background: var(--mgd-ui-bg, #fff);
   border: 1px dashed #a7b7a8;
   border-radius: 12px;
 }
@@ -530,7 +532,7 @@
   max-height: 85vh;
   overflow: auto;
   color: var(--ink);
-  background: #fff;
+  background: var(--mgd-ui-bg, #fff);
   box-shadow: 0 30px 100px #0004;
 }
 .mgd-kit-catalog__dialog::backdrop {
@@ -550,7 +552,7 @@
   width: 44px;
   height: 44px;
   justify-content: center;
-  background: #eef2ed;
+  background: var(--mgd-ui-surface-2, #eef2ed);
   border: 0;
   border-radius: 50%;
   font-size: 28px;

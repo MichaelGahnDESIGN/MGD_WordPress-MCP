@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.5.0] - 2026-12-03
+
+- Einheitliches MGD-Design mit Hell/Dunkel und Umschalter, Konto-Karte ganz oben (Baukasten 1.21.6).
+
 ## [2.4.1] - 2026-12-03
 
 - Konto verbinden klappt auch mit Sicherheits-Plugins, die die REST-Schnittstelle sperren (Baukasten 1.20.2).

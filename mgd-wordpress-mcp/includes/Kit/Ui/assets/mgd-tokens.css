@@ -1,0 +1,136 @@
+/* AUTOMATISCH ERZEUGT aus design/tokens.json (php bin/build-tokens.php). Nicht von Hand ändern. */
+/* MGD Design-Tokens für Plugins + Themes, siehe docs/DESIGN-KONZEPT.md */
+.mgd-ui {
+  --mgd-ui-font-sans: Roboto, system-ui, Helvetica, Arial, sans-serif;
+  --mgd-ui-text-xs: 0.75rem;
+  --mgd-ui-text-sm: 0.875rem;
+  --mgd-ui-text-md: 1rem;
+  --mgd-ui-text-lg: 1.125rem;
+  --mgd-ui-text-xl: 1.375rem;
+  --mgd-ui-text-2xl: 1.75rem;
+  --mgd-ui-text-3xl: 2.25rem;
+  --mgd-ui-text-4xl: 3rem;
+  --mgd-ui-space-1: 0.25rem;
+  --mgd-ui-space-2: 0.5rem;
+  --mgd-ui-space-3: 0.75rem;
+  --mgd-ui-space-4: 1rem;
+  --mgd-ui-space-5: 1.5rem;
+  --mgd-ui-space-6: 2rem;
+  --mgd-ui-space-7: 3rem;
+  --mgd-ui-space-8: 4.5rem;
+  --mgd-ui-radius-sm: 6px;
+  --mgd-ui-radius-md: 10px;
+  --mgd-ui-radius-lg: 14px;
+  --mgd-ui-radius-pill: 999px;
+  --mgd-ui-brand-ink: #1e2c2c;
+  --mgd-ui-brand-ink-2: #2b3d3b;
+  --mgd-ui-brand-ink-3: #33302a;
+  --mgd-ui-brand-gold: #d6c49a;
+  --mgd-ui-brand-gold-hover: #e6d6ae;
+  --mgd-ui-brand-on-gold: #1e2c2c;
+}
+
+.mgd-ui,
+.mgd-ui[data-mgd-theme="light"] {
+  color-scheme: light;
+  --mgd-ui-bg: #ffffff;
+  --mgd-ui-surface: #f7f7f7;
+  --mgd-ui-surface-2: #f3f3f3;
+  --mgd-ui-border: #e3e3e3;
+  --mgd-ui-border-strong: #8a8a8a;
+  --mgd-ui-text: #4e4d4d;
+  --mgd-ui-text-muted: #5c5c5c;
+  --mgd-ui-text-subtle: #6b6b6b;
+  --mgd-ui-heading: #2b2b2b;
+  --mgd-ui-focus: #2b2b2b;
+  --mgd-ui-focus-ring: #ffcc00;
+  --mgd-ui-success: #1b6b3a;
+  --mgd-ui-success-bg: #e4f4e9;
+  --mgd-ui-success-border: #9fd3b0;
+  --mgd-ui-warning: #8a5300;
+  --mgd-ui-warning-bg: #fdf0d5;
+  --mgd-ui-warning-border: #e6c37a;
+  --mgd-ui-danger: #b42318;
+  --mgd-ui-danger-bg: #fde8e6;
+  --mgd-ui-danger-border: #f0a9a2;
+  --mgd-ui-info: #1d4f91;
+  --mgd-ui-info-bg: #e5eefb;
+  --mgd-ui-info-border: #a7c3ec;
+  --mgd-ui-shadow-sm: 0 2px 5px rgba(0,0,0,.1);
+  --mgd-ui-shadow-md: 0 2px 8px rgba(0,0,0,.12);
+  --mgd-ui-accent: #ce1517;
+  --mgd-ui-accent-hover: #e2003c;
+  --mgd-ui-on-accent: #ffffff;
+  --mgd-ui-accent-subtle: #fdeaea;
+  --mgd-ui-accent-text: #ce1517;
+}
+
+@media (prefers-color-scheme: dark) {
+  .mgd-ui:not([data-mgd-theme="light"]) {
+    color-scheme: dark;
+    --mgd-ui-bg: #111214;
+    --mgd-ui-surface: #1a1b1e;
+    --mgd-ui-surface-2: #232428;
+    --mgd-ui-border: #32343a;
+    --mgd-ui-border-strong: #7d8088;
+    --mgd-ui-text: #e6e6e6;
+    --mgd-ui-text-muted: #b0b0b6;
+    --mgd-ui-text-subtle: #9a9aa0;
+    --mgd-ui-heading: #f5f5f5;
+    --mgd-ui-focus: #ffffff;
+    --mgd-ui-focus-ring: #ffcc00;
+    --mgd-ui-success: #6fd391;
+    --mgd-ui-success-bg: #10261a;
+    --mgd-ui-success-border: #235c3a;
+    --mgd-ui-warning: #f0b955;
+    --mgd-ui-warning-bg: #2a1f09;
+    --mgd-ui-warning-border: #6b4d12;
+    --mgd-ui-danger: #ff8a7f;
+    --mgd-ui-danger-bg: #2d1210;
+    --mgd-ui-danger-border: #7a2a24;
+    --mgd-ui-info: #8db8f5;
+    --mgd-ui-info-bg: #0f1d33;
+    --mgd-ui-info-border: #2a4a7a;
+    --mgd-ui-shadow-sm: 0 2px 5px rgba(0,0,0,.4);
+    --mgd-ui-shadow-md: 0 2px 8px rgba(0,0,0,.5);
+    --mgd-ui-accent: #ff6b6e;
+    --mgd-ui-accent-hover: #ff8588;
+    --mgd-ui-on-accent: #1a0508;
+    --mgd-ui-accent-subtle: #2e1416;
+    --mgd-ui-accent-text: #ff8a8d;
+  }
+}
+
+.mgd-ui[data-mgd-theme="dark"] {
+  color-scheme: dark;
+  --mgd-ui-bg: #111214;
+  --mgd-ui-surface: #1a1b1e;
+  --mgd-ui-surface-2: #232428;
+  --mgd-ui-border: #32343a;
+  --mgd-ui-border-strong: #7d8088;
+  --mgd-ui-text: #e6e6e6;
+  --mgd-ui-text-muted: #b0b0b6;
+  --mgd-ui-text-subtle: #9a9aa0;
+  --mgd-ui-heading: #f5f5f5;
+  --mgd-ui-focus: #ffffff;
+  --mgd-ui-focus-ring: #ffcc00;
+  --mgd-ui-success: #6fd391;
+  --mgd-ui-success-bg: #10261a;
+  --mgd-ui-success-border: #235c3a;
+  --mgd-ui-warning: #f0b955;
+  --mgd-ui-warning-bg: #2a1f09;
+  --mgd-ui-warning-border: #6b4d12;
+  --mgd-ui-danger: #ff8a7f;
+  --mgd-ui-danger-bg: #2d1210;
+  --mgd-ui-danger-border: #7a2a24;
+  --mgd-ui-info: #8db8f5;
+  --mgd-ui-info-bg: #0f1d33;
+  --mgd-ui-info-border: #2a4a7a;
+  --mgd-ui-shadow-sm: 0 2px 5px rgba(0,0,0,.4);
+  --mgd-ui-shadow-md: 0 2px 8px rgba(0,0,0,.5);
+  --mgd-ui-accent: #ff6b6e;
+  --mgd-ui-accent-hover: #ff8588;
+  --mgd-ui-on-accent: #1a0508;
+  --mgd-ui-accent-subtle: #2e1416;
+  --mgd-ui-accent-text: #ff8a8d;
+}

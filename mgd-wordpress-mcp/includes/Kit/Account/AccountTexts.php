@@ -23,4 +23,11 @@ final class AccountTexts
     // Shopware/JTL: Code fertig, Knopf öffnet den Tab selbst (kein Popup-Blocker)
     public const READY = 'Fast fertig. Klicke auf „Im Konto bestätigen“. Der Link gilt 10 Minuten.';
     public const CONFIRM = 'Im Konto bestätigen';
+    // Status-Schild auf der Karte (Kit 1.21)
+    public const PILL_CONNECTED = 'Verbunden';
+    public const PILL_OPEN = 'Nicht verbunden';
+    public const PILL_NONE = 'Melden ist aus';
+    public const PILL_OFF = 'Nicht erreichbar';
+    public const LEAD_CONNECTED = 'Diese Website ist mit deinem Konto verbunden. Updates und Lizenzen siehst du dort an einem Ort.';
+    public const WAIT = 'Neuer Tab ist offen. Bestätige dort die Verbindung. Wenn du hierher zurückkommst, aktualisiert sich diese Seite von selbst.';
 }
