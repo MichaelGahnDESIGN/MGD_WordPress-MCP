@@ -95,7 +95,7 @@ final class ToolsView
             . $td(4, $lic)
             // inaktiv = Plugin läuft nicht, prüft also auch nix
             . $td(5, $inactive ? '–' : '<span class="mgd-tools-check-text">' . Text::e(self::check($state, (int) ($r['ok'] ?? 0), (int) ($r['fail'] ?? 0))) . '</span>')
-            . $td(6, '<span class="mgd-tools-actions">' . implode(' <span aria-hidden="true">·</span> ', $links) . $toggle . '</span>') . '</tr>';
+            . $td(6, '<span class="mgd-tools-actions">' . implode(' ', $links) . $toggle . '</span>') . '</tr>';
     }
 
     /** ein Schalter "Installation melden" für alle MGD-Plugins. $on null = gemischt */
@@ -192,6 +192,8 @@ final class ToolsView
         // WP-Knöpfe in unseren Karten: Größe + Ecken wie die Bausteine
         . '.mgd-tools .button.mgd-ui-btn{line-height:42px;min-height:44px}.mgd-tools-head .button.mgd-ui-btn{min-height:44px;line-height:42px}'
         . '.mgd-tools .mgd-kit-section{padding:var(--mgd-ui-space-2) var(--mgd-ui-space-5) var(--mgd-ui-space-5)}'
+        // keine Karte in der Karte, Katalog hat eigene Karten
+        . '.mgd-tools .mgd-kit-section:has(.mgd-kit-catalog){background:transparent;border:0;box-shadow:none;padding-left:0;padding-right:0}'
         . '.mgd-tools .mgd-kit-section h2{font-size:var(--mgd-ui-text-lg);margin:var(--mgd-ui-space-4) 0 var(--mgd-ui-space-3)}'
         . '.mgd-tools .mgd-ui-acc{padding:var(--mgd-ui-space-5)}.mgd-tools .mgd-ui-acc h2{margin:0}'
         . '.mgd-tools-table td:last-child{white-space:nowrap}'
@@ -205,7 +207,7 @@ final class ToolsView
         . '.mgd-tools-badge-link{text-decoration:none}.mgd-tools-note{display:block;margin-top:4px;color:var(--mgd-ui-text-muted);font-size:12px}'
         . '.mgd-tools-check-text{color:var(--mgd-ui-text-muted);font-size:13px}.mgd-tools-inline{display:inline}.mgd-tools-unlocks{margin:4px 0 0 18px;list-style:disc}'
         . '.mgd-tools-lic{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}.mgd-tools-lic-checked{margin:12px 0 0;color:var(--mgd-ui-text-muted);font-size:12px}'
-        . '.mgd-tools-actions{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}.mgd-tools-toggle{display:inline;margin:0}'
+        . '.mgd-tools-actions{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.mgd-tools-toggle{display:inline;margin:0}'
         . '.mgd-tools-advanced summary{cursor:pointer;color:var(--mgd-ui-text-muted);margin-top:8px}'
         . '.mgd-tools .description,.mgd-tools label{color:var(--mgd-ui-text)}'
         // WP-Knöpfe unter Maus/Fokus nicht WP-Blau (im Dunkeln 2:1, Befund H2)
@@ -213,8 +215,8 @@ final class ToolsView
         // Farb-Vorschau zeigt den hellen WP-Admin > immer weisses Musterfeld, auch im Dunkeln (Befund D7)
         . '.mgd-tools .mgd-tools-preview{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;padding:10px 14px;border-radius:10px;background:#fff;color:#1d2327;border:1px solid var(--mgd-ui-border)}'
         // Links in Karten fest (Divi-Admin färbte sie weiß), fremde WP-Hinweise immer lesbar
-        . '.mgd-tools .mgd-kit-section a:not(.button){color:var(--mgd-ui-info)!important}'
-        . '.mgd-tools .notice{position:relative;background:var(--mgd-ui-warning-bg)!important;border-left-color:var(--mgd-ui-warning)!important}.mgd-tools .notice,.mgd-tools .notice p,.mgd-tools .notice strong{color:var(--mgd-ui-text)!important}.mgd-tools .notice a{color:var(--mgd-ui-info)!important;text-decoration:underline}'
+        . '.mgd-tools .mgd-kit-section a:not(.button){color:var(--mgd-tools-link, var(--mgd-ui-info))!important}'
+        . '.mgd-tools .notice{position:relative;background:var(--mgd-ui-warning-bg)!important;border:1px solid var(--mgd-ui-border-strong)!important;border-radius:10px}.mgd-tools .notice,.mgd-tools .notice p,.mgd-tools .notice strong{color:var(--mgd-ui-text)!important}.mgd-tools .notice a{color:var(--mgd-ui-info)!important;text-decoration:underline}'
         // Fokus im Hinweis sichtbar (WP setzt outline transparent) + abgeschaltete WP-Knöpfe lesbar
         . '.mgd-tools .notice a:focus,.mgd-tools .notice a:focus-visible{outline:2px solid var(--mgd-ui-focus)!important;outline-offset:2px;box-shadow:0 0 0 4px var(--mgd-ui-focus-ring)!important}'
         . '.mgd-tools .button:disabled,.mgd-tools .button[disabled],.mgd-tools .button-primary:disabled,.mgd-tools .button-primary[disabled]{color:var(--mgd-ui-text-muted)!important;background:var(--mgd-ui-surface-2)!important;border-color:var(--mgd-ui-border-strong)!important;opacity:1}'

@@ -54,7 +54,7 @@ final class CatalogCard
 
     private static function status(array $it): string
     {
-        $label = $it['state'] === 'update' ? 'Update verfügbar' : ($it['active'] ? 'Aktiv' : ($it['installed'] ? 'Installiert · inaktiv' : 'Für deine Website'));
+        $label = $it['state'] === 'update' ? 'Update verfügbar' : ($it['active'] ? 'Aktiv' : ($it['installed'] ? 'Installiert, inaktiv' : 'Für deine Website'));
 
         return '<div class="mgd-kit-catalog__card-status"><span class="mgd-kit-catalog__status mgd-kit-catalog__status--' . Text::e((string) $it['state']) . '">' . $label . '</span>'
             . ($it['installedVersion'] !== '' ? '<span>v' . Text::e(ltrim((string) $it['installedVersion'], 'vV')) . ' installiert</span>' : '') . '</div>';

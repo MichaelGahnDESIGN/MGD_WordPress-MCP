@@ -22,12 +22,12 @@
   --mgd-ui-radius-md: 10px;
   --mgd-ui-radius-lg: 14px;
   --mgd-ui-radius-pill: 999px;
-  --mgd-ui-brand-ink: #1e2c2c;
-  --mgd-ui-brand-ink-2: #2b3d3b;
-  --mgd-ui-brand-ink-3: #33302a;
+  --mgd-ui-brand-ink: #25262a;
+  --mgd-ui-brand-ink-2: #2d2a2d;
+  --mgd-ui-brand-ink-3: #3b2629;
   --mgd-ui-brand-gold: #d6c49a;
   --mgd-ui-brand-gold-hover: #e6d6ae;
-  --mgd-ui-brand-on-gold: #1e2c2c;
+  --mgd-ui-brand-on-gold: #25262a;
 }
 
 .mgd-ui,

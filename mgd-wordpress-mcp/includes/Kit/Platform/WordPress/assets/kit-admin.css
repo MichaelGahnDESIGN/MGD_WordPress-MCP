@@ -35,8 +35,8 @@
 }
 .mgd-kit-message, .mgd-kit-dash .notice {
   background: var(--mgd-warn-bg);
-  border-left: 4px solid var(--mgd-accent);
-  border-radius: 8px;
+  border: 1px solid var(--mgd-line); /* ohne Streifen links */
+  border-radius: 10px;
   padding: 4px 12px;
   margin: 0 0 16px;
   color: var(--mgd-text);
@@ -56,7 +56,7 @@
   padding: 8px 16px;
   margin: 4px 8px 4px 0;
   background: var(--mgd-card);
-  color: var(--mgd-accent);
+  color: var(--mgd-accent-line, var(--mgd-accent)); /* Schrift braucht 4,5:1, Rahmen reicht 3:1 */
   border: 1px solid var(--mgd-accent);
   text-decoration: none;
   cursor: pointer;

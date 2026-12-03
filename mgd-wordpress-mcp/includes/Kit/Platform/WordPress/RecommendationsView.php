@@ -38,7 +38,7 @@ final class RecommendationsView
                 'canInstall' => \current_user_can('install_plugins') && function_exists('wp_create_nonce'),
                 'nonce' => function_exists('wp_create_nonce') ? static fn (string $a): string => (string) \wp_create_nonce($a) : null,
                 'notice' => is_string($get) ? $get : '',
-                'checked' => $checked > 0 ? (function_exists('wp_date') ? (string) \wp_date('d.m.Y · H:i', $checked) : gmdate('d.m.Y · H:i', $checked)) : '',
+                'checked' => $checked > 0 ? (function_exists('wp_date') ? (string) \wp_date('d.m.Y, H:i', $checked) : gmdate('d.m.Y, H:i', $checked)) : '',
                 'media' => static fn (string $url): string => CatalogMedia::url(CatalogMedia::nameFromUrl($url)),
                 'license' => $lic?->state(),
                 'licenseEnd' => $lic?->periodEnd() ?? 0,
@@ -80,7 +80,7 @@ final class RecommendationsView
         $uid = 'mgd-kit-cat-' . (($ctx['product'] ?? '') !== '' ? str_replace('-', '_', (string) $ctx['product']) : 'x');
         $checked = (string) ($ctx['checked'] ?? '');
         if ($checked === '' && is_int($result['checkedAt'] ?? null) && $result['checkedAt'] > 0) {
-            $checked = gmdate('d.m.Y · H:i', $result['checkedAt']);
+            $checked = gmdate('d.m.Y, H:i', $result['checkedAt']);
         }
         $notice = (string) ($ctx['notice'] ?? '');
 
@@ -91,7 +91,7 @@ final class RecommendationsView
             . ($source === 'stale' ? '<p class="description">Die Liste konnte gerade nicht aktualisiert werden. Du siehst den letzten bekannten Stand.</p>' : '')
             . self::browser($items, $uid, $ctx)
             . self::footer($source, $checked)
-            . '<dialog class="mgd-kit-catalog__dialog" aria-labelledby="' . $uid . '-dialog-title"><div class="mgd-kit-catalog__dialog-header"><p>MGD PLUGIN-KOLLEKTION</p><button type="button" data-close aria-label="Details schließen">×</button></div>'
+            . '<dialog class="mgd-kit-catalog__dialog" aria-labelledby="' . $uid . '-dialog-title"><div class="mgd-kit-catalog__dialog-header"><p>MGD Plugin-Kollektion</p><button type="button" data-close aria-label="Details schließen">×</button></div>'
             . '<h2 id="' . $uid . '-dialog-title">Plugin-Details</h2><div data-dialog-content></div></dialog></div>';
     }
 
@@ -143,9 +143,9 @@ final class RecommendationsView
             $art .= self::icon($it, 'mgd-kit-catalog__hero-icon mgd-kit-catalog__hero-icon--' . $i, 94);
         }
 
-        return '<header class="mgd-kit-catalog__hero"><div class="mgd-kit-catalog__hero-copy"><p class="mgd-kit-catalog__eyebrow"><span class="mgd-kit-catalog__brand">MGD</span> WORDPRESS · PLUGIN-KOLLEKTION</p>'
+        return '<header class="mgd-kit-catalog__hero"><div class="mgd-kit-catalog__hero-copy"><p class="mgd-kit-catalog__eyebrow"><span class="mgd-kit-catalog__brand">MGD</span> Plugin-Kollektion für WordPress</p>'
             . '<h3>Mehr aus deiner<br><em>Website machen.</em></h3><p>Durchdachte Erweiterungen von Michael Gahn DESIGN.<br>Entdecke die passenden Werkzeuge für dein WordPress.</p></div>'
-            . '<div class="mgd-kit-catalog__hero-art" aria-hidden="true"><span class="mgd-kit-catalog__orbit"></span>' . $art . '<span class="mgd-kit-catalog__art-caption">GEMACHT FÜR DEIN WORDPRESS</span></div></header>';
+            . '<div class="mgd-kit-catalog__hero-art" aria-hidden="true"><span class="mgd-kit-catalog__orbit"></span>' . $art . '<span class="mgd-kit-catalog__art-caption">Gemacht für dein WordPress</span></div></header>';
     }
 
     private static function bar(array $items): string
@@ -200,8 +200,8 @@ final class RecommendationsView
         $central = $source === 'fresh' || $source === 'cache' || $source === 'stale';
 
         return '<footer class="mgd-kit-catalog__footer"><p><strong>Michael Gahn DESIGN</strong><span>Werkzeuge mit einem klaren Zweck.</span></p><p>'
-            . ($central ? 'Katalog von theme.michael-gahn.de' : 'Ersatzkatalog aktiv · Zentraler Feed derzeit nicht erreichbar')
-            . ($checked !== '' ? '<br><span>Geprüft: ' . Text::e($checked) . ' · Zwischenspeicherung bis zu 15 Minuten</span>' : '') . '</p></footer>';
+            . ($central ? 'Katalog von theme.michael-gahn.de' : 'Ersatzkatalog aktiv, der zentrale Katalog ist gerade nicht erreichbar')
+            . ($checked !== '' ? '<br><span>Geprüft: ' . Text::e($checked) . ', Zwischenspeicherung bis zu 15 Minuten</span>' : '') . '</p></footer>';
     }
 
     /** Icon lokal oder mitgeliefertes Motiv als SVG im HTML (keine Datei, keine Adresse) */
@@ -211,9 +211,9 @@ final class RecommendationsView
             return '<img class="' . Text::e($class) . '" src="' . Text::e((string) $it['icon']) . '" width="' . $size . '" height="' . $size . '" alt="" loading="lazy" decoding="async">';
         }
 
-        return '<svg class="' . Text::e($class) . '" viewBox="0 0 128 128" width="' . $size . '" height="' . $size . '" aria-hidden="true" focusable="false"><rect width="128" height="128" rx="27" fill="#263b37"/>'
+        return '<svg class="' . Text::e($class) . '" viewBox="0 0 128 128" width="' . $size . '" height="' . $size . '" aria-hidden="true" focusable="false"><rect width="128" height="128" rx="27" fill="#2d2a2d"/>'
             . '<g fill="none" stroke="#e5c58e" stroke-width="5"><rect x="28" y="28" width="27" height="27" rx="5"/><rect x="28" y="73" width="27" height="27" rx="5"/><rect x="73" y="73" width="27" height="27" rx="5"/></g>'
-            . '<path d="M86 27v28M72 41h28" stroke="#e6eee7" stroke-width="5" stroke-linecap="round"/></svg>';
+            . '<path d="M86 27v28M72 41h28" stroke="#f0ebe9" stroke-width="5" stroke-linecap="round"/></svg>';
     }
 
     // Bilder Server > Server holen, nur fehlende. Aufräumen nur bei frischer Liste

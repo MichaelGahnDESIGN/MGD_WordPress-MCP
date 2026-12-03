@@ -19,6 +19,9 @@
   --mgd-accent: var(--mgd-ui-accent);
   --mgd-accent-text: var(--mgd-ui-on-accent);
   --mgd-on-accent: var(--mgd-ui-on-accent); /* Speichern mit Fokus im Dunkeln (Befund H3) */
+  --mgd-accent-hover: var(--mgd-ui-accent-hover); /* eigene Primaerfarbe auch unter der Maus (N1) */
+  --mgd-accent-line: var(--mgd-tools-link, var(--mgd-ui-accent)); /* zweiter Knopf, eigene Farbe im Dunkeln war 3:1 */
+  --mgd-on-accent-hover: var(--mgd-ui-on-accent);
   --mgd-focus: var(--mgd-ui-focus);
   --mgd-warn-bg: var(--mgd-ui-warning-bg);
 }
@@ -32,25 +35,25 @@
   .mgd-ui:not([data-mgd-theme="light"]) a:not(.button):not(.mgd-kit-catalog__button):not(.mgd-ui-btn) { color: var(--mgd-ui-info); }
 }
 
-/* Glass-Effekt Kopf, immer dunkel mit Gold (Marke), egal ob hell oder dunkel */
+/* Glass-Effekt Kopf, dezent Anthrazit zu rötlich + Gold (Marke), egal ob hell oder dunkel */
 .mgd-ui-head {
   display: flex; align-items: center; gap: var(--mgd-ui-space-4); flex-wrap: wrap;
   margin: var(--mgd-ui-space-4) 0 var(--mgd-ui-space-5); padding: var(--mgd-ui-space-5) var(--mgd-ui-space-5);
   background: linear-gradient(135deg, var(--mgd-ui-brand-ink) 0%, var(--mgd-ui-brand-ink-2) 60%, var(--mgd-ui-brand-ink-3) 100%);
-  border-radius: 16px; color: #f4efe3; box-shadow: var(--mgd-ui-shadow-md);
+  border-radius: 16px; color: #f5f1f0; box-shadow: var(--mgd-ui-shadow-md);
 }
 .mgd-ui-head h1 { margin: 0; padding: 0; font-size: var(--mgd-ui-text-xl); line-height: 1.25; font-weight: 650; color: #fff; }
 .mgd-ui-head__text { flex: 1; min-width: 12rem; }
-.mgd-ui-head__text p { margin: var(--mgd-ui-space-1) 0 0; color: #d9d3c4; font-size: var(--mgd-ui-text-sm); }
+.mgd-ui-head__text p { margin: var(--mgd-ui-space-1) 0 0; color: #ddd5d2; font-size: var(--mgd-ui-text-sm); }
 .mgd-ui-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mgd-ui-space-3); }
 .mgd-ui-head__actions form { margin: 0; }
 
 /* Umschalter Automatisch / Hell / Dunkel */
 .mgd-ui-mode { display: inline-flex; padding: 3px; gap: 2px; border-radius: var(--mgd-ui-radius-pill); background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); }
-.mgd-ui-mode button { appearance: none; border: 0; margin: 0; cursor: pointer; padding: 6px 14px; min-height: 44px; border-radius: var(--mgd-ui-radius-pill); background: transparent; color: #e9e3d4; font: 600 var(--mgd-ui-text-xs)/1 var(--mgd-ui-font-sans); }
+.mgd-ui-mode button { appearance: none; border: 0; margin: 0; cursor: pointer; padding: 6px 14px; min-height: 44px; border-radius: var(--mgd-ui-radius-pill); background: transparent; color: #f5f1f0; font: 600 var(--mgd-ui-text-xs)/1 var(--mgd-ui-font-sans); }
 .mgd-ui-mode button[aria-pressed="true"] { background: var(--mgd-ui-brand-gold); color: var(--mgd-ui-brand-on-gold); }
-.mgd-ui-mode button:hover { background: rgba(255,255,255,.16); }
-.mgd-ui-mode button[aria-pressed="true"]:hover { background: var(--mgd-ui-brand-gold-hover); }
+.mgd-ui-mode button:hover { background: rgba(255,255,255,.08); color: #fff; } /* heller Hover war nur 4,3:1 */
+.mgd-ui-mode button[aria-pressed="true"]:hover { background: var(--mgd-ui-brand-gold-hover); color: var(--mgd-ui-brand-on-gold); } /* aktiver Knopf blieb weiss auf Gold */
 
 /* Karte */
 .mgd-ui-card {
@@ -74,9 +77,8 @@
 .mgd-ui .mgd-ui-btn--gold { background: var(--mgd-ui-brand-gold); border-color: var(--mgd-ui-brand-gold); color: var(--mgd-ui-brand-on-gold); }
 .mgd-ui .mgd-ui-btn--gold:hover { background: var(--mgd-ui-brand-gold-hover); border-color: var(--mgd-ui-brand-gold-hover); color: var(--mgd-ui-brand-on-gold); }
 
-/* Status-Schild mit Punkt */
+/* Status-Schild, ohne Punkt davor */
 .mgd-ui-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: var(--mgd-ui-radius-pill); font: 650 var(--mgd-ui-text-xs)/1.6 var(--mgd-ui-font-sans); white-space: nowrap; background: var(--mgd-ui-surface-2); color: var(--mgd-ui-text-muted); }
-.mgd-ui-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .mgd-ui-pill--ok { background: var(--mgd-ui-success-bg); color: var(--mgd-ui-success); }
 .mgd-ui-pill--warn { background: var(--mgd-ui-warning-bg); color: var(--mgd-ui-warning); }
 .mgd-ui-pill--danger { background: var(--mgd-ui-danger-bg); color: var(--mgd-ui-danger); }
@@ -84,9 +86,7 @@
 .mgd-ui-pill--info { background: var(--mgd-ui-info-bg); color: var(--mgd-ui-info); }
 
 /* Konto-Karte, gleich fuer WP, Shopware, JTL */
-.mgd-ui-acc { display: flex; gap: var(--mgd-ui-space-5); align-items: flex-start; border-left: 5px solid var(--mgd-ui-accent); }
-.mgd-ui-acc--connected { border-left-color: var(--mgd-ui-success); }
-.mgd-ui-acc--off, .mgd-ui-acc--none { border-left-color: var(--mgd-ui-border-strong); }
+.mgd-ui-acc { display: flex; gap: var(--mgd-ui-space-5); align-items: flex-start; } /* kein farbiger Rand links, Status zeigt Icon + Schild */
 .mgd-ui-acc__icon { flex: 0 0 52px; width: 52px; height: 52px; border-radius: var(--mgd-ui-radius-lg); display: grid; place-items: center; background: var(--mgd-ui-accent-subtle); color: var(--mgd-ui-accent-text); }
 .mgd-ui-acc--connected .mgd-ui-acc__icon { background: var(--mgd-ui-success-bg); color: var(--mgd-ui-success); }
 .mgd-ui-acc--off .mgd-ui-acc__icon, .mgd-ui-acc--none .mgd-ui-acc__icon { background: var(--mgd-ui-surface-2); color: var(--mgd-ui-text-muted); }
@@ -102,7 +102,7 @@
 /* Tabelle, Handy = Karten (data-label) */
 .mgd-ui-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--mgd-ui-text-sm); color: var(--mgd-ui-text); }
 .mgd-ui-table th, .mgd-ui-table td { padding: 13px 12px; text-align: left; vertical-align: middle; border-top: 1px solid var(--mgd-ui-border); }
-.mgd-ui-table thead th { border-top: 0; color: var(--mgd-ui-text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; background: var(--mgd-ui-surface); }
+.mgd-ui-table thead th { border-top: 0; color: var(--mgd-ui-text-muted); font-weight: 600; font-size: var(--mgd-ui-text-sm); white-space: nowrap; background: var(--mgd-ui-surface); }
 .mgd-ui-table thead th:first-child { border-radius: var(--mgd-ui-radius-md) 0 0 var(--mgd-ui-radius-md); }
 .mgd-ui-table thead th:last-child { border-radius: 0 var(--mgd-ui-radius-md) var(--mgd-ui-radius-md) 0; }
 .mgd-ui-table tbody tr:hover { background: var(--mgd-ui-surface); }

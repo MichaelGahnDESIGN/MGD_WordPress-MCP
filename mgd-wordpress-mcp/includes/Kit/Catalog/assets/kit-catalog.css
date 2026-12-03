@@ -2,10 +2,10 @@
 /* Weitere Plugins JTL + Shopware - Kopie aus Platform/WordPress/assets/kit-catalog.css, gleiche Klassen  */
 /* hell, keine fremden Schriften/Bilder. Shopware kriegt die Datei beim Bauen in mgd-kit.js reinkopiert */
 .mgd-kit-catalog {
-  --ink: var(--mgd-ui-heading, #172d2a);
-  --muted: var(--mgd-ui-text-muted, #4d5d59);
-  --line: var(--mgd-ui-border, #d9e1dc);
-  --paper: var(--mgd-ui-surface, #f5f6f2);
+  --ink: var(--mgd-ui-heading, #25262a);
+  --muted: var(--mgd-ui-text-muted, #5a5452);
+  --line: var(--mgd-ui-border, #dedad8);
+  --paper: var(--mgd-ui-surface, #f6f5f4);
   --accent: #b51f2a;
   --focus: #a51d29;
   container-type: inline-size;
@@ -77,7 +77,9 @@
   align-items: center;
   justify-content: space-between;
   overflow: hidden;
-  background: #172d2a;
+  /* Hero wie Kopf: Anthrazit zu rötlich, nix grünes mehr */
+  background: var(--mgd-ui-brand-ink, #25262a);
+  background: linear-gradient(135deg, var(--mgd-ui-brand-ink, #25262a) 0%, var(--mgd-ui-brand-ink-2, #2d2a2d) 60%, var(--mgd-ui-brand-ink-3, #3b2629) 100%);
   color: #fff;
   border-radius: 20px;
   padding: 32px 40px;
@@ -93,10 +95,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  letter-spacing: 0.16em;
-  font-size: 11px;
-  font-weight: 700;
-  color: #d6e4db;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e6dcd8;
   margin: 0 0 16px;
 }
 .mgd-kit-catalog__brand {
@@ -125,7 +126,7 @@
   color: #e5c58e;
 }
 .mgd-kit-catalog .mgd-kit-catalog__hero-copy > p:last-child {
-  color: #d3ded7;
+  color: #ddd5d2;
   margin: 0;
   line-height: 1.6;
   font-size: 14px;
@@ -167,9 +168,8 @@
   left: 0;
   right: 0;
   text-align: center;
-  color: #c7d4cb;
-  font-size: 9px;
-  letter-spacing: 0.16em;
+  color: #e0d6d2;
+  font-size: 11px;
   font-weight: 600;
 }
 /* Leiste mit Anzahl */
@@ -192,10 +192,10 @@
   color: var(--ink);
 }
 .mgd-kit-catalog .mgd-kit-catalog__notice {
-  border-left: 4px solid var(--accent);
+  border: 1px solid var(--mgd-ui-border-strong, #aaa3a0); /* kein farbiger Streifen links */
   background: var(--mgd-ui-bg, #fff);
   padding: 14px 18px;
-  border-radius: 4px;
+  border-radius: 10px;
   color: var(--ink);
 }
 /* Suche + Filter */
@@ -220,14 +220,14 @@
   top: 7px;
   font-size: 25px;
   line-height: 1.3;
-  color: #566a62;
+  color: var(--mgd-ui-text-muted, #615a57); /* Lupe, im Dunkeln war 2,8:1 */
 }
 .mgd-kit-catalog .mgd-kit-catalog__search input {
   width: 100%;
   max-width: none;
   height: 46px;
   min-height: 46px;
-  border: 1px solid #8a9a93;
+  border: 1px solid #9a928f;
   border-radius: 7px;
   background: var(--paper);
   padding: 0 14px 0 44px;
@@ -244,7 +244,7 @@
   white-space: nowrap;
 }
 .mgd-kit-catalog .mgd-kit-catalog__select select {
-  border: 1px solid #8a9a93;
+  border: 1px solid #9a928f;
   border-radius: 7px;
   height: 46px;
   min-height: 46px;
@@ -300,26 +300,26 @@
   gap: 20px;
 }
 .mgd-kit-catalog__card {
-  --mgd-kit-cat-accent: #7c9a88;
+  --mgd-kit-cat-accent: #8c8582; /* neutral statt grün, Plugins bringen eigene Farbe */
   --wash: color-mix(in srgb, var(--mgd-kit-cat-accent) 22%, #fff);
   display: flex;
   flex-direction: column;
   min-width: 0;
   background: var(--mgd-ui-bg, #fff);
-  border: 1px solid var(--mgd-ui-border, #dce2dc);
+  border: 1px solid var(--mgd-ui-border, #dedad8);
   border-radius: 13px;
   overflow: hidden;
-  box-shadow: 0 3px 9px #192c2410;
+  box-shadow: 0 3px 9px #1f1a1b10;
   transition: box-shadow 0.18s, border-color 0.18s;
 }
 .mgd-kit-catalog__card:hover {
-  box-shadow: 0 10px 24px #192c2415;
-  border-color: #a3b3a7;
+  box-shadow: 0 10px 24px #1f1a1b15;
+  border-color: var(--mgd-ui-border-strong, #aaa3a0);
 }
 /* ohne Bild nur Farbfläche aus accent */
 .mgd-kit-catalog__card-art {
   position: relative;
-  background: #e4ece5;
+  background: #ebe7e5;
   background: linear-gradient(135deg, var(--wash), color-mix(in srgb, var(--mgd-kit-cat-accent) 45%, #fff));
   height: 149px;
   display: flex;
@@ -339,14 +339,14 @@
   position: relative;
   z-index: 1;
   border-radius: 17px;
-  box-shadow: 0 0 0 4px #ffffffb3, 0 10px 24px #14251e40;
+  box-shadow: 0 0 0 4px #ffffffb3, 0 10px 24px #1f1a1b40;
 }
 /* deckende Schilder, Text bleibt auf jedem Bild lesbar */
 .mgd-kit-catalog__category,
 .mgd-kit-catalog__version {
   z-index: 2;
   background: var(--mgd-ui-bg, #fff);
-  border: 1px solid var(--mgd-ui-border, #e5e8e3);
+  border: 1px solid var(--mgd-ui-border, #e8e5e4);
   border-radius: 5px;
   padding: 4px 7px;
   line-height: 1.4;
@@ -356,10 +356,8 @@
   position: absolute;
   top: 13px;
   left: 17px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
 }
 .mgd-kit-catalog__version {
   position: absolute;
@@ -415,7 +413,7 @@
   position: absolute;
   left: 0;
   font-weight: bold;
-  color: #2c5a45;
+  color: var(--mgd-ui-success, #2c5a45);
 }
 .mgd-kit-catalog__card-status {
   display: flex;
@@ -432,8 +430,8 @@
   font-size: 11px;
   font-weight: 600;
   line-height: 1.5;
-  color: var(--mgd-ui-text-muted, #3f5446);
-  background: var(--mgd-ui-surface-2, #eef2ee);
+  color: var(--mgd-ui-text-muted, #4f4947);
+  background: var(--mgd-ui-surface-2, #efedec);
   padding: 4px 8px;
   border-radius: 4px;
 }
@@ -445,7 +443,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-top: 1px solid var(--mgd-ui-border, #e5e9e4);
+  border-top: 1px solid var(--mgd-ui-border, #e8e5e4);
   padding-top: 15px;
 }
 .mgd-kit-catalog__actions form {
@@ -484,16 +482,16 @@
   text-align: center;
 }
 .mgd-kit-catalog .mgd-kit-catalog__button:hover {
-  background: var(--mgd-ui-text, #29473d);
-  border-color: var(--mgd-ui-text, #29473d);
+  background: var(--mgd-ui-text, #2d2a2d);
+  border-color: var(--mgd-ui-text, #2d2a2d);
 }
 .mgd-kit-catalog .mgd-kit-catalog__button--quiet {
   color: var(--ink) !important;
-  background: var(--mgd-ui-surface, #f5f7f3);
-  border-color: #b9c6b9;
+  background: var(--mgd-ui-surface, #f6f5f4);
+  border-color: #bfb8b5;
 }
 .mgd-kit-catalog .mgd-kit-catalog__button--quiet:hover {
-  background: var(--mgd-ui-surface-2, #e7ede7);
+  background: var(--mgd-ui-surface-2, #ebe8e7);
 }
 .mgd-kit-catalog .mgd-kit-catalog__button:disabled {
   opacity: 0.65;
@@ -508,7 +506,7 @@
   text-align: center;
   padding: 60px 20px;
   background: var(--mgd-ui-bg, #fff);
-  border: 1px dashed #a7b7a8;
+  border: 1px dashed #b0a8a5;
   border-radius: 12px;
 }
 .mgd-kit-catalog__empty > span {
@@ -568,15 +566,14 @@
   justify-content: space-between;
 }
 .mgd-kit-catalog .mgd-kit-catalog__dialog-header p {
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: 13px;
   color: var(--muted);
 }
 .mgd-kit-catalog .mgd-kit-catalog__dialog-header button {
   width: 44px;
   height: 44px;
   justify-content: center;
-  background: var(--mgd-ui-surface-2, #eef2ed);
+  background: var(--mgd-ui-surface-2, #efedec);
   border: 0;
   border-radius: 50%;
   font-size: 28px;
@@ -612,7 +609,7 @@
   .mgd-kit-catalog .mgd-kit-catalog__hero { padding: 22px; min-height: 0; border-radius: 13px; }
   .mgd-kit-catalog .mgd-kit-catalog__hero h3 { font-size: 28px; letter-spacing: -0.8px; }
   .mgd-kit-catalog__hero-art { display: none; }
-  .mgd-kit-catalog .mgd-kit-catalog__eyebrow { font-size: 10px; letter-spacing: 0.08em; }
+  .mgd-kit-catalog .mgd-kit-catalog__eyebrow { font-size: 12px; }
   .mgd-kit-catalog__collection-bar { align-items: flex-start; flex-direction: column; padding-bottom: 16px; gap: 3px; }
   .mgd-kit-catalog .mgd-kit-catalog__collection-bar p { gap: 10px; }
   .mgd-kit-catalog .mgd-kit-catalog__select { min-width: 100%; }
@@ -646,8 +643,8 @@
 
 /* Tag-Chips (mehrere wählbar) */
 .mgd-kit-catalog__tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px}
-.mgd-kit-catalog__tags-title{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.75;margin-right:4px}
+.mgd-kit-catalog__tags-title{font-size:12px;font-weight:700;opacity:.8;margin-right:4px}
 .mgd-kit-catalog__tags button{min-height:30px;padding:0 12px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer;opacity:.85}
-.mgd-kit-catalog__tags button[aria-pressed="true"]{background:var(--mgd-kit-cat-accent,#1e2c2c);border-color:var(--mgd-kit-cat-accent,#1e2c2c);color:#fff;opacity:1}
+.mgd-kit-catalog__tags button[aria-pressed="true"]{background:var(--mgd-kit-cat-accent,#25262a);border-color:var(--mgd-kit-cat-accent,#25262a);color:#fff;opacity:1}
 .mgd-kit-catalog__tags button:focus-visible{outline:3px solid #2271b1;outline-offset:2px}
 .mgd-kit-catalog__tags .mgd-kit-catalog__tags-reset{border-style:dashed}

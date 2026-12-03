@@ -5,7 +5,7 @@
   --mgd-c-muted: #50575e;
   --mgd-c-line: #dcdcde;
   --mgd-c-soft: #f6f7f7;
-  --mgd-c-accent: #1e2c2c;
+  --mgd-c-accent: #25262a;
   --mgd-c-accent-fg: #ffffff;
   --mgd-c-focus: #2271b1;
   position: absolute;
@@ -30,7 +30,7 @@
     --mgd-c-line: #3c434a;
     --mgd-c-soft: #2c3338;
     --mgd-c-accent: #d6c49a;
-    --mgd-c-accent-fg: #1e2c2c;
+    --mgd-c-accent-fg: #25262a;
     --mgd-c-focus: #72aee6;
   }
   .mgd-color__chip, .mgd-color__preview { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }

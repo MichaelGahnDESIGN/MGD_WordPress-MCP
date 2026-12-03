@@ -90,6 +90,70 @@ final class Accent
         return self::onAccent($hex) === '#ffffff' ? self::shade($hex, 0.85) : self::shade($hex, 1.15);
     }
 
+    // Flächen im MGD-Bereich (aus design/tokens.json), gegen die gemessen wird
+    private const UI_BG = ['light' => '#ffffff', 'dark' => '#111214'];
+    private const UI_WORST = ['light' => '#f0f0f1', 'dark' => '#232428'];
+
+    /** $t = Anteil von $a (0..1) */
+    public static function mix(string $a, string $b, float $t): string
+    {
+        $pa = str_split(substr($a, 1), 2);
+        $pb = str_split(substr($b, 1), 2);
+        $out = '#';
+        for ($i = 0; $i < 3; ++$i) {
+            $out .= sprintf('%02x', (int) round(hexdec($pa[$i]) * $t + hexdec($pb[$i]) * (1 - $t)));
+        }
+
+        return $out;
+    }
+
+    // so lange heller/dunkler bis $min gegen $bg erreicht ist, Richtung je nach Fläche
+    private static function until(string $hex, string $bg, float $min): string
+    {
+        $f = self::luminance($bg) > 0.5 ? 0.85 : 1.15;
+        $c = $hex;
+        for ($i = 0; $i < 40 && self::contrast($c, $bg) < $min; ++$i) {
+            $c = self::shade($c, $f);
+        }
+
+        return $c;
+    }
+
+    /**
+     * Eigene Primärfarbe für Knöpfe, Schilder, Links im MGD-Bereich (Befund N1)
+     * hell = genau die Farbe, dunkel nur so weit heller wie nötig
+     *
+     * @return array{light: array<string,string>, dark: array<string,string>}
+     */
+    public static function ui(string $hex): array
+    {
+        $a = self::clean($hex) ?? self::DEFAULT;
+        $out = [];
+        foreach (['light', 'dark'] as $m) {
+            $bg = self::UI_BG[$m];
+            // Knopf im Dunkeln min. 3:1 zur Karte, hell bleibt die Wahl
+            $acc = $m === 'light' ? $a : self::until($a, $bg, 3.0);
+            $sub = self::mix($acc, $bg, $m === 'light' ? 0.12 : 0.22);
+            $out[$m] = [
+                'accent' => $acc,
+                'hover' => self::hover($acc),
+                'on' => self::onAccent($acc),
+                'subtle' => $sub,
+                'text' => self::until($acc, $sub, self::MIN_TEXT),
+                'link' => self::until($acc, self::UI_WORST[$m], self::MIN_TEXT),
+            ];
+        }
+
+        return $out;
+    }
+
+    /** @param array<string,string> $v */
+    private static function uiVars(array $v): string
+    {
+        return '--mgd-ui-accent:' . $v['accent'] . ';--mgd-ui-accent-hover:' . $v['hover'] . ';--mgd-ui-on-accent:' . $v['on']
+            . ';--mgd-ui-accent-subtle:' . $v['subtle'] . ';--mgd-ui-accent-text:' . $v['text'] . ';--mgd-tools-link:' . $v['link'];
+    }
+
     /** CSS-Variablen + Menüblock MGD Tools, alle Werte vorher geprüft */
     public static function css(?string $hex): string
     {
@@ -109,14 +173,30 @@ final class Accent
             . $m . '>a.menu-top .wp-menu-name{color:var(--mgd-on-accent)}'
             . $m . ' .wp-menu-image img{opacity:1}' . $m . ' .wp-menu-image:before{color:var(--mgd-on-accent)!important}'
             . $m . '>a.menu-top:focus-visible{outline:2px solid var(--mgd-on-accent);outline-offset:-4px}'
-            // Untermenü dunkel, aktiver Punkt mit Akzentbalken
+            // Untermenü dunkel, aktiver Punkt fett+unterstrichen (kein Balken links mehr)
             . $m . ' .wp-submenu{background:#1d2327}'
-            . $m . ' .wp-submenu li.current a,' . $m . ' .wp-submenu li a:focus{color:#fff;font-weight:600;box-shadow:inset 4px 0 0 var(--mgd-accent)}'
-            . $m . ' .wp-submenu a:hover{color:#fff}'
+            . $m . ' .wp-submenu li.current a,' . $m . ' .wp-submenu li a:focus{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px}'
+            . $m . ' .wp-submenu a:hover{color:#fff}' . $m . ' .wp-submenu li a:focus-visible{outline:2px solid #fff;outline-offset:-2px}'
             . $m . '.wp-has-current-submenu .wp-menu-arrow div,' . $m . '.wp-has-current-submenu .wp-menu-arrow{background:var(--mgd-accent)}'
             // MGD-Seiten: Hauptknopf + Links in der Primärfarbe
             . '.mgd-tools .button-primary,.mgd-tools .button-primary:focus{background:var(--mgd-accent);border-color:var(--mgd-accent);color:var(--mgd-on-accent)}'
             . '.mgd-tools .button-primary:hover{background:var(--mgd-accent-hover);border-color:var(--mgd-accent-hover);color:var(--mgd-on-accent-hover)}'
-            . '.mgd-tools a:not(.button):not(.mgd-kit-catalog__button){color:var(--mgd-accent-text)}';
+            . '.mgd-tools a:not(.button):not(.mgd-kit-catalog__button){color:var(--mgd-accent-text)}'
+            . self::uiCss($a);
+    }
+
+    // MGD-Bausteine (.mgd-ui) in der eigenen Farbe, MGD-Rot lässt die Tokens wie sie sind
+    private static function uiCss(string $a): string
+    {
+        if ($a === self::DEFAULT) {
+            return '';
+        }
+        $u = self::ui($a);
+        $s = 'body .mgd-tools.mgd-ui';
+        $d = self::uiVars($u['dark']);
+
+        return $s . '{' . self::uiVars($u['light']) . '}'
+            . $s . '[data-mgd-theme="dark"]{' . $d . '}'
+            . '@media (prefers-color-scheme: dark){' . $s . ':not([data-mgd-theme="light"]){' . $d . '}}';
     }
 }
