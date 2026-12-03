@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.4.0] - 2026-12-01
+
+- MGD Tools: Konto-Karte, Website mit dem Konto auf theme.michael-gahn.de verbinden und trennen (Baukasten 1.19.0).
+
 ## [2.3.0] - 2026-11-28
 
 - MGD Tools: Lizenz-Status-Karte mit Schlüssel kopieren, Aktualisieren-Knopf, ein gemeinsamer Hinweis (Baukasten 1.18.0).

@@ -77,6 +77,8 @@ final class CatalogCard
         return '<div class="mgd-kit-catalog__card-license">' . LicenseBadge::html(LicenseBadge::of(array_values($pro), $state, (int) ($ctx['licenseEnd'] ?? 0))) . '</div>';
     }
 
+    public const INACTIVE_UPDATE = 'Update verfügbar. Zum Aktualisieren das Plugin zuerst aktivieren.';
+
     // Aktualisieren > Verwalten > Ansehen (bezahlt / kein Recht) > Installieren > später
     private static function action(array $it, array $ctx): string
     {
@@ -84,6 +86,13 @@ final class CatalogCard
         $product = (string) ($ctx['product'] ?? '');
         $name = (string) $it['name'];
         if ($it['state'] === 'update' && $nonce !== null) {
+            // inaktiv lädt keinen Updater (Befund A19e), InactiveUpdates springt ein
+            // ohne Update-Kennung kann auch InactiveUpdates nix anmelden > Hinweis statt Knopf ohne Wirkung
+            if (($it['active'] ?? true) === false && ($it['refresh'] ?? false) === true && ($it['updateProduct'] ?? null) === null && ($it['file'] ?? '') !== '') {
+                return '<span class="mgd-kit-catalog__unavailable">' . Text::e(self::INACTIVE_UPDATE) . '</span>'
+                    . PluginToggle::form((string) $it['file'], $name, false, Tools::PAGE_CATALOG, $nonce)
+                    . '<a class="mgd-kit-catalog__button mgd-kit-catalog__button--quiet" href="plugins.php">Verwalten</a>';
+            }
             $file = (string) $it['updateFile'];
             // immer über UpdateNow: Angebot frisch + Aktiv-Zustand merken und nach dem Update wiederherstellen (A19c)
             $href = UpdateNow::url($file, $nonce);

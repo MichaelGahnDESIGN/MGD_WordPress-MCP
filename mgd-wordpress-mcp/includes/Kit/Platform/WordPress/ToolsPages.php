@@ -37,6 +37,7 @@ final class ToolsPages
                 return;
             }
             $msg = PluginToggle::message($_GET, CatalogState::wpPlugins());
+            $msg = $msg !== '' ? $msg : AccountCard::message($_GET);
             $fresh = false;
             $lic = self::central(Tools::owner());
             if (($_POST['mgd_tools_do'] ?? '') === 'check') {
@@ -75,7 +76,8 @@ final class ToolsPages
             $nonce = static fn (string $a): string => (string) \wp_create_nonce($a);
             $rows = [...self::rows($fresh, $lic, $nonce), ...self::inactiveRows(Tools::owner(), $nonce)];
             $at = $lic->enabled() ? $lic->checkedAt() : 0;
-            echo ToolsView::overview($rows, (string) \wp_nonce_field(Tools::CHECK_ACTION, Tools::NONCE, true, false), $msg, $installs, $at > 0 ? (string) \wp_date('d.m.Y H:i', $at) : '', $installAll);
+            $account = AccountCard::html(AccountLink::status($fresh), (string) \wp_nonce_field(AccountLink::ACTION, AccountLink::NONCE, true, false), (string) \admin_url('admin-post.php'));
+            echo ToolsView::overview($rows, (string) \wp_nonce_field(Tools::CHECK_ACTION, Tools::NONCE, true, false), $msg, $installs, $at > 0 ? (string) \wp_date('d.m.Y H:i', $at) : '', $installAll, $account);
         } catch (\Throwable) {
             echo '<div class="wrap"><p>' . ToolsTexts::ERROR . '</p></div>';
         }

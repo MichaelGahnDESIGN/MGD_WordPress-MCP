@@ -14,7 +14,7 @@ final class ToolsView
      * @param list<array<string,mixed>> $rows aus ToolsPages::rows
      * @param array<string,string> $installs Plugin-Name => fertiges Formular (Install-Client)
      */
-    public static function overview(array $rows, string $nonceField, string $message = '', array $installs = [], string $licChecked = '', string $installAll = ''): string
+    public static function overview(array $rows, string $nonceField, string $message = '', array $installs = [], string $licChecked = '', string $installAll = '', string $account = ''): string
     {
         if (!\current_user_can('manage_options')) {
             return '';
@@ -43,6 +43,8 @@ final class ToolsView
             $all = $installAll !== '' ? $installAll . '<details class="mgd-tools-advanced"><summary>' . Text::e(ToolsTexts::INSTALL_ADVANCED) . '</summary>' . $in . '</details>' : $in;
             $out .= self::section('install', ToolsTexts::INSTALL, $all);
         }
+        // Konto-Karte (Kit 1.19)
+        $out .= $account;
 
         return self::wrap(ToolsTexts::MENU, $message, $out, ToolsTexts::INTRO, $check);
     }
@@ -201,7 +203,7 @@ final class ToolsView
         . '.mgd-tools-badge--green{background:#e7f6ec;color:#0a6b2c}.mgd-tools-badge--orange{background:#fdf0e1;color:#8a4b00}'
         . '.mgd-tools-badge--grey{background:#f0f0f1;color:#50575e}.mgd-tools-badge--red{background:#fbe9ea;color:#a3151f}'
         . '.mgd-tools-badge-link{text-decoration:none}.mgd-tools-note{display:block;margin-top:4px;color:#50575e;font-size:12px}'
-        . '.mgd-tools-check-text{color:#3c434a}.mgd-tools-unlocks{margin:4px 0 0 18px;list-style:disc}'
+        . '.mgd-tools-check-text{color:#3c434a}.mgd-tools-inline{display:inline}.mgd-tools-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mgd-tools-acc-state{font-size:14px}.mgd-tools-unlocks{margin:4px 0 0 18px;list-style:disc}'
         // Lizenz + an/aus Knopf
         . '.mgd-tools-lic{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}.mgd-tools-lic-checked{margin:10px 0 0;color:#50575e;font-size:12px}'
         . '.mgd-tools-actions{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}.mgd-tools-toggle{display:inline;margin:0}'
