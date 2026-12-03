@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.4.1] - 2026-12-03
+
+- Konto verbinden klappt auch mit Sicherheits-Plugins, die die REST-Schnittstelle sperren (Baukasten 1.20.2).
+
 ## [2.4.0] - 2026-12-01
 
 - MGD Tools: Konto-Karte, Website mit dem Konto auf theme.michael-gahn.de verbinden und trennen (Baukasten 1.19.0).

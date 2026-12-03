@@ -116,6 +116,27 @@ final class AccountLink
         return $a;
     }
 
+    /**
+     * Rückruf ohne REST: /?mgd_verify=<id> ganz früh auf init (Shield & Co. sperren anonyme REST-Abrufe, Befund A24)
+     * antwortet nur mit gültigem Prüfwort, sonst läuft die Seite normal weiter
+     */
+    public static function earlyAnswer(): void
+    {
+        $id = $_GET['mgd_verify'] ?? null;
+        if (!is_string($id) || ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+            return;
+        }
+        $a = self::verifyAnswer($id);
+        if (!is_array($a) || ($a['mgd_verify'] ?? '') === '' || headers_sent()) {
+            return;
+        }
+        \nocache_headers();
+        header('Content-Type: application/json; charset=utf-8');
+        header('X-Robots-Tag: noindex');
+        echo (string) json_encode($a, JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
     // admin-post: verbinden (neuer Tab > Weiterleitung) oder trennen (zurück zur Übersicht)
     public static function handle(): void
     {

@@ -310,6 +310,8 @@ final class Tools
                 AccountLink::restRoute();
             }
         });
+        // Rückruf ohne REST (Kit 1.20.2), ganz früh vor Wartungsmodus/Sicherheits-Plugins, jede Kopie darf (gleicher Speicher)
+        \add_action('init', [AccountLink::class, 'earlyAnswer'], 0);
         // an/aus Knopf (PluginToggle), nur der Besitzer antwortet
         \add_action('admin_post_' . PluginToggle::ACTION, static function () use ($own, $product): void {
             if ($own()) {
