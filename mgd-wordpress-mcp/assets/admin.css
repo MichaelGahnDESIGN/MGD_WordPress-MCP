@@ -14,3 +14,5 @@
 @media(max-width:400px){.mgd-wpmcp-wrap .mgd-wpmcp-card{padding:16px}.mgd-wpmcp-wrap .mgd-wpmcp-card *{min-width:0;max-width:100%;overflow-wrap:anywhere}.mgd-wpmcp-wrap textarea,.mgd-wpmcp-wrap pre{width:100%;box-sizing:border-box;white-space:pre-wrap}.mgd-wpmcp-wrap .button{white-space:normal;height:auto}}
 /* Adapter Hinweis Link gut lesbar */
 #wpbody .mgd-ui .notice-warning p a{color:inherit;text-decoration:underline;font-weight:600}
+/* Erledigte Schritte ohne grün */
+#wpbody .mgd-wpmcp-wrap .mgd-wpmcp-wizard-progress li.is-done.is-done{background:var(--mgd-tint);color:var(--mgd-ink)}#wpbody .mgd-wpmcp-wrap .mgd-wpmcp-wizard-progress li.is-done.is-done *{color:inherit}
