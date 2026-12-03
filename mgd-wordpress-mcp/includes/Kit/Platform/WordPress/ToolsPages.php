@@ -79,7 +79,7 @@ final class ToolsPages
             $account = AccountCard::html(AccountLink::status($fresh), (string) \wp_nonce_field(AccountLink::ACTION, AccountLink::NONCE, true, false), (string) \admin_url('admin-post.php'));
             echo ToolsView::overview($rows, (string) \wp_nonce_field(Tools::CHECK_ACTION, Tools::NONCE, true, false), $msg, $installs, $at > 0 ? (string) \wp_date('d.m.Y H:i', $at) : '', $installAll, $account);
         } catch (\Throwable) {
-            echo '<div class="wrap"><p>' . ToolsTexts::ERROR . '</p></div>';
+            echo PageFrame::error();
         }
     }
 
@@ -220,9 +220,10 @@ final class ToolsPages
             foreach (Tools::entries() as $e) {
                 $labels += $e['pro'];
             }
-            echo ToolsView::license($l, (string) \wp_nonce_field($action, LicenseView::NONCE, true, false), $msg, $labels);
+            $free = FreeLicenseCard::html((string) \wp_create_nonce(FreeLicenseCard::AJAX));
+            echo ToolsView::license($l, (string) \wp_nonce_field($action, LicenseView::NONCE, true, false), $msg, $labels, $free);
         } catch (\Throwable) {
-            echo '<div class="wrap"><p>' . ToolsTexts::ERROR . '</p></div>';
+            echo PageFrame::error(ToolsTexts::LICENSE);
         }
     }
 
@@ -230,9 +231,9 @@ final class ToolsPages
     {
         try {
             $lic = self::central($owner);
-            echo ToolsView::wrap(ToolsTexts::CATALOG, PluginToggle::message($_GET, CatalogState::wpPlugins()), RecommendationsView::render(Tools::local($owner), $owner, $lic));
+            echo ToolsView::wrap(ToolsTexts::CATALOG, PluginToggle::message($_GET, CatalogState::wpPlugins()), RecommendationsView::render(Tools::local($owner), $owner, $lic), ToolsTexts::CATALOG_INTRO);
         } catch (\Throwable) {
-            echo '<div class="wrap"><p>' . ToolsTexts::ERROR . '</p></div>';
+            echo PageFrame::error(ToolsTexts::CATALOG);
         }
     }
 

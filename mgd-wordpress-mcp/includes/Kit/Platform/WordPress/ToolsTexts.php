@@ -18,7 +18,7 @@ final class ToolsTexts
     public const COLS = ['Plugin', 'Installiert', 'Neueste', 'Status', 'Lizenz', 'Update-Prüfung', 'Aktionen'];
     public const CURRENT = 'Aktuell';
     public const NEWER = 'Update verfügbar';
-    public const UNKNOWN = 'Unbekannt';
+    public const UNKNOWN = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::UNKNOWN;
     public const CHECK_OK = 'Klappt, zuletzt am %s';
     public const CHECK_OK_NODATE = 'Klappt';
     public const CHECK_FAIL = 'Hat am %s nicht geklappt. WordPress versucht es später noch einmal.';
@@ -36,16 +36,16 @@ final class ToolsTexts
     public const LICENSE_ELSEWHERE = 'Die Lizenz verwaltest du unter MGD Tools › Lizenz.';
     public const MOVED = 'Die MGD-Plugins findest du jetzt gesammelt im Menü „MGD Tools“.';
     // Lizenz je Plugin + an/aus (Kit 1.16.0, freigegeben von Michael 26.11.: docs/plans/MGD-TOOLS-AKTIVIEREN-LIZENZ-ENTWURF.md)
-    public const LIC_FREE = 'Free';
-    public const LIC_PRO = 'Pro';
-    public const LIC_VALID_UNTIL = 'Gültig bis %s';
-    public const LIC_VALID = 'Gültig';
-    public const LIC_EXPIRED = 'Abgelaufen';
-    public const LIC_INVALID = 'Ungültig';
-    public const LIC_NONE = 'Nicht eingetragen';
-    public const LIC_NOT_INCLUDED = 'Nicht in deiner Lizenz enthalten';
-    public const LIC_GRACE = 'Gültig (letzter geprüfter Stand)';
-    public const LIC_NO_PRO = 'Keine Pro-Version';
+    public const LIC_FREE = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::FREE;
+    public const LIC_PRO = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::PRO;
+    public const LIC_VALID_UNTIL = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::VALID_UNTIL;
+    public const LIC_VALID = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::VALID;
+    public const LIC_EXPIRED = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::EXPIRED;
+    public const LIC_INVALID = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::INVALID;
+    public const LIC_NONE = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::NONE;
+    public const LIC_NOT_INCLUDED = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::NOT_INCLUDED;
+    public const LIC_GRACE = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::GRACE;
+    public const LIC_NO_PRO = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::NO_PRO;
     public const LIC_CHECKED = 'Lizenz geprüft am %s. Das Ergebnis wird bis zu 24 Stunden gespeichert.';
     // gleicher Text wie auf der Karte in Weitere Plugins
     public const INACTIVE = 'Installiert, inaktiv';
@@ -57,7 +57,11 @@ final class ToolsTexts
     // Primärfarbe (Kit 1.17, Texte C1-C11: docs/plans/MGD-TOOLS-FARBE-ENTWURF.md)
     public const SETTINGS_PAGE = 'Einstellungen';
     public const SETTINGS_INTRO = 'Hier stellst du ein, wie MGD Tools und alle MGD-Plugins in deinem WordPress-Admin aussehen.';
+    // Kopfsatz Seitenrahmen (Kit 1.22), Freigabe offen
+    public const CATALOG_INTRO = 'Entdecke weitere Plugins von Michael Gahn DESIGN für deine Website.';
+    public const PLUGIN_INTRO = 'Hier stellst du %s ein.';
     public const ACCENT = 'Primärfarbe';
+    public const ACCENT_FIELD = 'Farbe als Hex-Code';
     public const ACCENT_HELP = 'Gilt für das Menü MGD Tools und für Knöpfe, Abzeichen und Links aller MGD-Plugins. Die Schriftfarbe darauf wählt MGD Tools automatisch, damit alles gut lesbar bleibt.';
     public const PREVIEW = 'Vorschau';
     public const SAVE = 'Speichern';
@@ -75,16 +79,16 @@ final class ToolsTexts
     public const INSTALL_MIXED = 'Einige Plugins sind abweichend eingestellt (siehe Erweitert).';
     public const INSTALL_SAVED = 'Die Einstellung gilt jetzt für alle MGD-Plugins.';
     // Lizenz-Status-Karte (Kit 1.18, Texte zur Freigabe an Koordination)
-    public const LIC_CARD = 'Deine Lizenz';
-    public const LIC_ART = 'Art';
-    public const LIC_PACKAGE = 'Paket';
-    public const LIC_STATUS = 'Status';
-    public const LIC_UNTIL = 'Gültig bis';
-    public const LIC_DOMAIN = 'Domain';
-    public const LIC_LAST_CHECK = 'Zuletzt geprüft';
+    public const LIC_CARD = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::CARD;
+    public const LIC_ART = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::ART;
+    public const LIC_PACKAGE = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::PACKAGE;
+    public const LIC_STATUS = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::STATUS;
+    public const LIC_UNTIL = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::UNTIL;
+    public const LIC_DOMAIN = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::DOMAIN;
+    public const LIC_LAST_CHECK = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::LAST_CHECK;
     public const LIC_PER_PLUGIN = 'Freigeschaltet je Plugin';
-    public const KEY_COPY = 'Schlüssel kopieren';
-    public const KEY_COPIED = 'Der Schlüssel ist in der Zwischenablage.';
+    public const KEY_COPY = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::KEY_COPY;
+    public const KEY_COPIED = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::KEY_COPIED;
     public const KEY_COPY_FAIL = 'Kopieren hat nicht geklappt. Der Schlüssel steht jetzt markiert im Feld, bitte mit Strg+C (Mac: Cmd+C) kopieren.';
     public const ERROR = 'Die Seite konnte gerade nicht geladen werden.';
     // Konto verbinden (Kit 1.19)

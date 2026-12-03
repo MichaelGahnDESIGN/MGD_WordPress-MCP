@@ -13,7 +13,7 @@ final class LicenseStatusCard
 {
     public const AJAX = 'mgd_tools_license_key';
     // Paket-Namen wie auf theme.michael-gahn.de (Plugin-Pro-Pakete)
-    public const PACKAGES = ['mgd-pro-all' => 'Alle Pro-Funktionen'];
+    public const PACKAGES = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::PACKAGES;
 
     /**
      * reines HTML, testbar

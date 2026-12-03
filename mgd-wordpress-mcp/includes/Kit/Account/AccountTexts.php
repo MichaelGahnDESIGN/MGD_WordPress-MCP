@@ -16,7 +16,7 @@ final class AccountTexts
     public const DISCONNECT = 'Trennen';
     public const DISCONNECTED = 'Die Website ist vom Konto getrennt.';
     public const HINT = 'Es öffnet sich ein neuer Tab. Dort meldest du dich an und bestätigst die Verbindung.';
-    public const NEED_REPORT = 'Zum Verbinden bitte zuerst oben „Installation melden“ einschalten. Danach steht hier der Knopf.';
+    public const NEED_REPORT = 'Zum Verbinden muss „Installation melden“ eingeschaltet sein und die Website sich einmal gemeldet haben. Schalte es ein, danach steht hier der Knopf. Wie weit deine Meldung ist, siehst du bei der Free-Lizenz.';
     public const OFFLINE = 'theme.michael-gahn.de ist gerade nicht erreichbar. Bitte später noch einmal versuchen.';
     public const FAIL = 'Das Verbinden hat nicht geklappt. Bitte in ein paar Minuten noch einmal versuchen.';
     public const VERIFY_FAIL = 'Die Domain konnte nicht bestätigt werden. Ist die Website öffentlich per https erreichbar? Ein Wartungsmodus oder ein Passwortschutz kann den Abruf blockieren.';

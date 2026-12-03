@@ -3,9 +3,9 @@
 /* hell wie wp-admin, keine fremden Schriften/Bilder, Akzent aus WP-Adminfarbe */
 .mgd-kit-catalog {
   --ink: var(--mgd-ui-heading, #25262a);
-  --muted: var(--mgd-ui-text-muted, #5a5452);
-  --line: var(--mgd-ui-border, #dedad8);
-  --paper: var(--mgd-ui-surface, #f6f5f4);
+  --muted: var(--mgd-ui-text-muted, #555555);
+  --line: var(--mgd-ui-border, #dbdbdb);
+  --paper: var(--mgd-ui-surface, #f5f5f5);
   --accent: #b51f2a;
   --focus: var(--wp-admin-theme-color, #a51d29);
   container-type: inline-size;
@@ -55,7 +55,7 @@
   overflow: hidden;
   /* Hero wie Kopf: Anthrazit zu rötlich, nix grünes mehr */
   background: var(--mgd-ui-brand-ink, #25262a);
-  background: linear-gradient(135deg, var(--mgd-ui-brand-ink, #25262a) 0%, var(--mgd-ui-brand-ink-2, #2d2a2d) 60%, var(--mgd-ui-brand-ink-3, #3b2629) 100%);
+  background: linear-gradient(135deg, var(--mgd-ui-brand-ink, #25262a) 0%, var(--mgd-ui-brand-ink-2, #2b2a2d) 60%, var(--mgd-ui-brand-ink-3, #3a1b1f) 100%);
   color: #fff;
   border-radius: 20px;
   padding: 32px 40px;
@@ -73,7 +73,7 @@
   gap: 12px;
   font-size: 13px;
   font-weight: 600;
-  color: #e6dcd8;
+  color: #e3e3e3;
   margin: 0 0 16px;
 }
 .mgd-kit-catalog__brand {
@@ -99,10 +99,10 @@
 }
 .mgd-kit-catalog .mgd-kit-catalog__hero h3 em {
   font-style: normal;
-  color: #e5c58e;
+  color: #ff6b6e;
 }
 .mgd-kit-catalog .mgd-kit-catalog__hero-copy > p:last-child {
-  color: #ddd5d2;
+  color: #d9d9d9;
   margin: 0;
   line-height: 1.6;
   font-size: 14px;
@@ -144,7 +144,7 @@
   left: 0;
   right: 0;
   text-align: center;
-  color: #e0d6d2;
+  color: #d8d8d8;
   font-size: 11px;
   font-weight: 600;
 }
@@ -168,7 +168,7 @@
   color: var(--ink);
 }
 .mgd-kit-catalog .mgd-kit-catalog__notice {
-  border: 1px solid var(--mgd-ui-border-strong, #aaa3a0); /* kein farbiger Streifen links */
+  border: 1px solid var(--mgd-ui-border-strong, #a4a4a4); /* kein farbiger Streifen links */
   background: var(--mgd-ui-bg, #fff);
   padding: 14px 18px;
   border-radius: 10px;
@@ -196,14 +196,14 @@
   top: 7px;
   font-size: 25px;
   line-height: 1.3;
-  color: var(--mgd-ui-text-muted, #615a57); /* Lupe, im Dunkeln war 2,8:1 */
+  color: var(--mgd-ui-text-muted, #5b5b5b); /* Lupe, im Dunkeln war 2,8:1 */
 }
 .mgd-kit-catalog .mgd-kit-catalog__search input {
   width: 100%;
   max-width: none;
   height: 46px;
   min-height: 46px;
-  border: 1px solid #9a928f;
+  border: 1px solid #949494;
   border-radius: 7px;
   background: var(--paper);
   padding: 0 14px 0 44px;
@@ -220,7 +220,7 @@
   white-space: nowrap;
 }
 .mgd-kit-catalog .mgd-kit-catalog__select select {
-  border: 1px solid #9a928f;
+  border: 1px solid #949494;
   border-radius: 7px;
   height: 46px;
   min-height: 46px;
@@ -276,13 +276,13 @@
   gap: 20px;
 }
 .mgd-kit-catalog__card {
-  --mgd-kit-cat-accent: #8c8582; /* neutral statt grün, Plugins bringen eigene Farbe */
-  --wash: color-mix(in srgb, var(--mgd-kit-cat-accent) 22%, #fff);
+  --mgd-kit-cat-accent: #868686; /* neutral statt grün, Plugins bringen eigene Farbe */
+  --wash: color-mix(in srgb, var(--mgd-kit-cat-accent) 22%, var(--mgd-ui-bg, #fff)); /* Bildfläche aus Token > im Dunkeln dunkel */
   display: flex;
   flex-direction: column;
   min-width: 0;
   background: var(--mgd-ui-bg, #fff);
-  border: 1px solid var(--mgd-ui-border, #dedad8);
+  border: 1px solid var(--mgd-ui-border, #dbdbdb);
   border-radius: 13px;
   overflow: hidden;
   box-shadow: 0 3px 9px #1f1a1b10;
@@ -290,13 +290,13 @@
 }
 .mgd-kit-catalog__card:hover {
   box-shadow: 0 10px 24px #1f1a1b15;
-  border-color: var(--mgd-ui-border-strong, #aaa3a0);
+  border-color: var(--mgd-ui-border-strong, #a4a4a4);
 }
 /* ohne Bild nur Farbfläche aus accent */
 .mgd-kit-catalog__card-art {
   position: relative;
-  background: #ebe7e5;
-  background: linear-gradient(135deg, var(--wash), color-mix(in srgb, var(--mgd-kit-cat-accent) 45%, #fff));
+  background: var(--mgd-ui-surface-2, #e8e8e8);
+  background: linear-gradient(135deg, var(--wash), color-mix(in srgb, var(--mgd-kit-cat-accent) 45%, var(--mgd-ui-bg, #fff)));
   height: 149px;
   display: flex;
   align-items: center;
@@ -315,7 +315,7 @@
   position: relative;
   z-index: 1;
   border-radius: 17px;
-  box-shadow: 0 0 0 4px #ffffffb3, 0 10px 24px #1f1a1b40;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mgd-ui-bg, #fff) 70%, transparent), 0 10px 24px #1f1a1b40;
 }
 /* deckende Schilder, Text bleibt auf jedem Bild lesbar */
 .mgd-kit-catalog__category,
@@ -406,13 +406,13 @@
   font-size: 11px;
   font-weight: 600;
   line-height: 1.5;
-  color: var(--mgd-ui-text-muted, #4f4947);
+  color: var(--mgd-ui-text-muted, #4a4a4a);
   background: var(--mgd-ui-surface-2, #efedec);
   padding: 4px 8px;
   border-radius: 4px;
 }
 .mgd-kit-catalog__status--installed { background: var(--mgd-ui-success-bg, #e7f1e8); color: var(--mgd-ui-success, #24543a); }
-.mgd-kit-catalog__status--update { background: var(--mgd-ui-warning-bg, #fff1cb); color: var(--mgd-ui-warning, #5e4200); }
+.mgd-kit-catalog__status--update { background: var(--mgd-ui-warning-bg, #fff3b0); color: var(--mgd-ui-warning, #2b2b2b); }
 .mgd-kit-catalog__actions {
   display: flex;
   flex-wrap: wrap;
@@ -458,13 +458,13 @@
   text-align: center;
 }
 .mgd-kit-catalog .mgd-kit-catalog__button:hover {
-  background: var(--mgd-ui-text, #2d2a2d);
-  border-color: var(--mgd-ui-text, #2d2a2d);
+  background: var(--mgd-ui-text, #2b2a2d);
+  border-color: var(--mgd-ui-text, #2b2a2d);
 }
 .mgd-kit-catalog .mgd-kit-catalog__button--quiet {
   color: var(--ink) !important;
-  background: var(--mgd-ui-surface, #f6f5f4);
-  border-color: #bfb8b5;
+  background: var(--mgd-ui-surface, #f5f5f5);
+  border-color: #b9b9b9;
 }
 .mgd-kit-catalog .mgd-kit-catalog__button--quiet:hover {
   background: var(--mgd-ui-surface-2, #ebe8e7);
@@ -482,7 +482,7 @@
   text-align: center;
   padding: 60px 20px;
   background: var(--mgd-ui-bg, #fff);
-  border: 1px dashed #b0a8a5;
+  border: 1px dashed #aaaaaa;
   border-radius: 12px;
 }
 .mgd-kit-catalog__empty > span {
@@ -622,7 +622,7 @@
 .mgd-kit-catalog__tags-title{font-size:12px;font-weight:700;opacity:.8;margin-right:4px}
 .mgd-kit-catalog__tags button{min-height:30px;padding:0 12px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer;opacity:.85}
 .mgd-kit-catalog__tags button[aria-pressed="true"]{background:var(--mgd-kit-cat-accent,#25262a);border-color:var(--mgd-kit-cat-accent,#25262a);color:#fff;opacity:1}
-.mgd-kit-catalog__tags button:focus-visible{outline:3px solid #2271b1;outline-offset:2px}
+.mgd-kit-catalog__tags button:focus-visible{outline:3px solid var(--mgd-ui-focus, #2b2b2b);outline-offset:2px}
 .mgd-kit-catalog__tags .mgd-kit-catalog__tags-reset{border-style:dashed}
 
 /* Lizenz auf der Karte + an/aus Knopf (Kit 1.16.0) */

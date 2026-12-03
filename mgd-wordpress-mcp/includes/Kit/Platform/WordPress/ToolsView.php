@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mgd\WordPressMcp\Kit\Platform\WordPress;
 
 use Mgd\WordPressMcp\Kit\Ui\Look;
+use Mgd\WordPressMcp\Kit\Ui\PageFrame as UiFrame;
 use Mgd\WordPressMcp\Kit\License\LicenseClient;
 use Mgd\WordPressMcp\Kit\Support\Text;
 
@@ -28,9 +29,7 @@ final class ToolsView
         foreach ($rows as $r) {
             $body .= self::row($r);
         }
-        // Jetzt prüfen = Hauptknopf oben rechts im Kopf
-        $check = '<form method="post" class="mgd-tools-check">' . $nonceField
-            . '<button type="submit" class="button mgd-ui-btn mgd-ui-btn--gold" name="mgd_tools_do" value="check">' . Text::e(ToolsTexts::CHECK_NOW) . '</button></form>';
+        $check = self::checkForm($nonceField);
         $table = '<table class="mgd-tools-table mgd-ui-table"><thead><tr>' . $h . '</tr></thead><tbody>' . $body . '</tbody></table>'
             . ($licChecked !== '' ? '<p class="mgd-tools-lic-checked">' . Text::e(sprintf(ToolsTexts::LIC_CHECKED, $licChecked)) . '</p>' : '');
         // Konto-Karte ganz oben (Wunsch Michael 03.12.)
@@ -109,11 +108,17 @@ final class ToolsView
             . '<p><button type="submit" class="button">' . Text::e(ToolsTexts::SAVE) . '</button></p></form>';
     }
 
-    /** MGD-M als Bild (inline SVG, kein externes Bild) */
+    /** MGD-M Kachel, kommt aus dem gemeinsamen Rahmen */
     public static function mark(int $size): string
     {
-        return '<svg class="mgd-tools-mark" width="' . $size . '" height="' . $size . '" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="7" fill="#1e2c2c"/>'
-            . '<path d="M7 23V9h3l6 7.5L22 9h3v14h-3v-9l-6 7.4L10 14v9z" fill="#d6c49a"/></svg>';
+        return UiFrame::mark($size);
+    }
+
+    /** Jetzt prüfen = Hauptknopf oben rechts im Kopf, $action leer = gleiche Seite (Übersicht) */
+    public static function checkForm(string $nonceField, string $action = ''): string
+    {
+        return '<form method="post" class="mgd-tools-check"' . ($action !== '' ? ' action="' . Text::e($action) . '"' : '') . '>' . $nonceField
+            . '<button type="submit" class="button mgd-ui-btn mgd-ui-btn--light" name="mgd_tools_do" value="check">' . Text::e(ToolsTexts::CHECK_NOW) . '</button></form>';
     }
 
     public static function check(string $state, int $ok, int $fail): string
@@ -127,18 +132,19 @@ final class ToolsView
         };
     }
 
-    /** @param array<string,string> $labels Berechtigung => Name der Pro-Funktion */
-    public static function license(LicenseClient $l, string $nonceField, string $message, array $labels): string
+    /** @param array<string,string> $labels Berechtigung => Name der Pro-Funktion, $free = fertige Free-Lizenz-Karte */
+    public static function license(LicenseClient $l, string $nonceField, string $message, array $labels, string $free = ''): string
     {
         if (!\current_user_can('manage_options')) {
             return '';
         }
+        // Free-Karte immer, ohne Pro nur der Satz dazu
         if (!$l->enabled()) {
-            return self::wrap(ToolsTexts::LICENSE, $message, '<section class="mgd-kit-section"><p>' . Text::e(ToolsTexts::LICENSE_OFF) . '</p></section>', ToolsTexts::LICENSE_INTRO);
+            return self::wrap(ToolsTexts::LICENSE, $message, $free . '<section class="mgd-kit-section"><p>' . Text::e(ToolsTexts::LICENSE_OFF) . '</p></section>', ToolsTexts::LICENSE_INTRO);
         }
         // Status-Karte zuerst (Kit 1.18), dann Schlüsselfeld
         $card = function_exists('wp_create_nonce') ? LicenseStatusCard::forClient($l, (string) \wp_create_nonce(LicenseStatusCard::AJAX)) : '';
-        $body = $card . '<section class="mgd-kit-section">' . LicenseView::html($l, Tools::PARENT, $nonceField);
+        $body = $free . $card . '<section class="mgd-kit-section">' . LicenseView::html($l, Tools::PARENT, $nonceField);
         $ent = $l->entitlements();
         if ($ent !== []) {
             $li = '';
@@ -151,19 +157,10 @@ final class ToolsView
         return self::wrap(ToolsTexts::LICENSE, $message, $body . '</section>', ToolsTexts::LICENSE_INTRO);
     }
 
-    public static function wrap(string $title, string $message, string $body, string $intro = '', string $action = ''): string
+    // alter Name, Rahmen kommt jetzt aus PageFrame (Kit 1.22), ohne Knopf = Jetzt prüfen aus dem Rahmen
+    public static function wrap(string $title, string $message, string $body, string $intro = '', ?string $action = null): string
     {
-        // Kopf: MGD-Logo, Titel, kurzer Satz, Umschalter Hell/Dunkel + Hauptknopf rechts (Kit 1.21, einheitliches Design)
-        $out = self::style() . '<div class="wrap mgd-kit-dash mgd-tools mgd-ui"><header class="mgd-tools-head mgd-ui-head">' . self::mark(44)
-            . '<div class="mgd-tools-head__text mgd-ui-head__text"><h1>' . Text::e($title) . '</h1>' . ($intro !== '' ? '<p>' . Text::e($intro) . '</p>' : '') . '</div>'
-            . '<div class="mgd-tools-head__action mgd-ui-head__actions">' . Look::modeSwitch() . $action . '</div></header>'
-            // WP setzt fremde Hinweise hinter diese Linie, nicht in unseren Kopf
-            . '<hr class="wp-header-end">';
-        if ($message !== '') {
-            $out .= '<div class="mgd-kit-message" role="status"><p>' . Text::e($message) . '</p></div>';
-        }
-
-        return $out . $body . '</div>';
+        return PageFrame::render($title, $body, $intro, $action ?? PageFrame::check(), $message);
     }
 
     private static function section(string $id, string $title, string $body): string
@@ -178,7 +175,7 @@ final class ToolsView
         return function_exists('wp_date') ? (string) \wp_date('d.m.Y H:i', $ts) : gmdate('d.m.Y H:i', $ts);
     }
 
-    private static function style(): string
+    public static function style(): string
     {
         $css = is_file(Dashboard::CSS) ? (string) file_get_contents(Dashboard::CSS) : '';
 
@@ -188,7 +185,6 @@ final class ToolsView
 
     // nur WP-Anpassungen, Farben/Abstände kommen aus den MGD-Tokens (mgd-tokens.css), Doku > docs/DESIGN-KONZEPT.md
     private const CSS = '.mgd-tools{max-width:1180px}.mgd-tools .wp-header-end{margin:0 0 12px;border:0}'
-        . '.mgd-tools-head .mgd-tools-mark rect{fill:#0f1818}'
         // WP-Knöpfe in unseren Karten: Größe + Ecken wie die Bausteine
         . '.mgd-tools .button.mgd-ui-btn{line-height:42px;min-height:44px}.mgd-tools-head .button.mgd-ui-btn{min-height:44px;line-height:42px}'
         . '.mgd-tools .mgd-kit-section{padding:var(--mgd-ui-space-2) var(--mgd-ui-space-5) var(--mgd-ui-space-5)}'
@@ -211,12 +207,22 @@ final class ToolsView
         . '.mgd-tools-advanced summary{cursor:pointer;color:var(--mgd-ui-text-muted);margin-top:8px}'
         . '.mgd-tools .description,.mgd-tools label{color:var(--mgd-ui-text)}'
         // WP-Knöpfe unter Maus/Fokus nicht WP-Blau (im Dunkeln 2:1, Befund H2)
-        . '.mgd-tools .button:not(.button-primary):not(.mgd-ui-btn--primary):not(.mgd-ui-btn--gold):not(.mgd-kit-catalog__button):hover,.mgd-tools .button:not(.button-primary):not(.mgd-ui-btn--primary):not(.mgd-ui-btn--gold):not(.mgd-kit-catalog__button):focus{color:var(--mgd-ui-heading)!important;border-color:var(--mgd-ui-heading)!important;background:var(--mgd-ui-surface)!important}'
+        . '.mgd-tools .button:not(.button-primary):not(.mgd-ui-btn--primary):not(.mgd-ui-btn--light):not(.mgd-kit-catalog__button):hover,.mgd-tools .button:not(.button-primary):not(.mgd-ui-btn--primary):not(.mgd-ui-btn--light):not(.mgd-kit-catalog__button):focus{color:var(--mgd-ui-heading)!important;border-color:var(--mgd-ui-heading)!important;background:var(--mgd-ui-surface)!important}'
         // Farb-Vorschau zeigt den hellen WP-Admin > immer weisses Musterfeld, auch im Dunkeln (Befund D7)
         . '.mgd-tools .mgd-tools-preview{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;padding:10px 14px;border-radius:10px;background:#fff;color:#1d2327;border:1px solid var(--mgd-ui-border)}'
+        // Vorschau Menüpunkt wie WP-Admin Menü
+        . '.mgd-tools .mgd-tools-preview__menu{display:inline-block;padding:6px 12px;border-radius:6px;font-size:14px;font-weight:600;line-height:1.4}'
         // Links in Karten fest (Divi-Admin färbte sie weiß), fremde WP-Hinweise immer lesbar
-        . '.mgd-tools .mgd-kit-section a:not(.button){color:var(--mgd-tools-link, var(--mgd-ui-info))!important}'
-        . '.mgd-tools .notice{position:relative;background:var(--mgd-ui-warning-bg)!important;border:1px solid var(--mgd-ui-border-strong)!important;border-radius:10px}.mgd-tools .notice,.mgd-tools .notice p,.mgd-tools .notice strong{color:var(--mgd-ui-text)!important}.mgd-tools .notice a{color:var(--mgd-ui-info)!important;text-decoration:underline}'
+        . '.mgd-tools .mgd-kit-section a:not(.button):not(.mgd-ui-btn){color:var(--mgd-tools-link, var(--mgd-ui-accent-text))!important}'
+        // WP-Textknöpfe (button-link) nicht WP-Blau, auch im Dunkeln lesbar (Abnahme 1.22.1)
+        . '.mgd-tools .button-link,.mgd-tools .button-link:hover,.mgd-tools .button-link:focus{color:var(--mgd-tools-link, var(--mgd-ui-accent-text))!important}'
+        // Auswahl + Zahlenfelder mind. 44px hoch
+        . '.mgd-tools select,.mgd-tools input[type=number]{min-height:44px}'
+        . '.mgd-tools .notice{position:relative;background:var(--mgd-ui-info-bg)!important;border:1px solid var(--mgd-ui-info-border)!important;border-radius:10px}.mgd-tools .notice,.mgd-tools .notice p,.mgd-tools .notice strong{color:var(--mgd-ui-text)!important}.mgd-tools .notice a{color:var(--mgd-ui-info)!important;text-decoration:underline}'
+        // Hinweistafeln klar farbig: Info blau (Standard), Warnung gelb, Erfolg grün, Fehler rot
+        . '.mgd-tools .notice-warning{background:var(--mgd-ui-warning-bg)!important;border-color:var(--mgd-ui-warning-border)!important}.mgd-tools .notice-success{background:var(--mgd-ui-success-bg)!important;border-color:var(--mgd-ui-success-border)!important}.mgd-tools .notice-error{background:var(--mgd-ui-danger-bg)!important;border-color:var(--mgd-ui-danger-border)!important}'
+        // Warnung im Dunkeln klar gelb: 2px gelber Rand + gelbes Label, Fläche bleibt neutral (kein Braun, keine Streifen)
+        . '.mgd-tools .notice-warning{border-width:2px!important}.mgd-tools .notice-warning strong{color:var(--mgd-ui-warning)!important}'
         // Fokus im Hinweis sichtbar (WP setzt outline transparent) + abgeschaltete WP-Knöpfe lesbar
         . '.mgd-tools .notice a:focus,.mgd-tools .notice a:focus-visible{outline:2px solid var(--mgd-ui-focus)!important;outline-offset:2px;box-shadow:0 0 0 4px var(--mgd-ui-focus-ring)!important}'
         . '.mgd-tools .button:disabled,.mgd-tools .button[disabled],.mgd-tools .button-primary:disabled,.mgd-tools .button-primary[disabled]{color:var(--mgd-ui-text-muted)!important;background:var(--mgd-ui-surface-2)!important;border-color:var(--mgd-ui-border-strong)!important;opacity:1}'

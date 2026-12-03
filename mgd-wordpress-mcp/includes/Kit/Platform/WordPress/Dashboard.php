@@ -62,7 +62,7 @@ final class Dashboard
             }
             echo $this->html(gmdate('Y-m-d'), $nonce, $msg);
         } catch (\Throwable) {
-            echo '<div class="wrap"><p>Die Seite konnte gerade nicht geladen werden.</p></div>';
+            echo PageFrame::error($this->pluginName);
         }
     }
 
@@ -71,11 +71,14 @@ final class Dashboard
         if (!\current_user_can('manage_options')) {
             return '';
         }
-        $out = self::style() . ($this->embedded
-            ? '<div class="mgd-kit-dash mgd-kit-dash--embedded"><h2>' . Text::e($this->pluginName) . '</h2>'
-            : '<div class="wrap mgd-kit-dash"><h1>' . Text::e($this->pluginName) . '</h1>');
-        if ($message !== '') {
-            $out .= '<div class="mgd-kit-message" role="status"><p>' . Text::e($message) . '</p></div>';
+        // eigene Seite = gemeinsamer Rahmen (Kit 1.22), ohne Jetzt prüfen (MGD Tools gibts hier evtl nicht). eingebettet bleibt ohne Kopf
+        if ($this->embedded) {
+            $out = self::style() . '<div class="mgd-kit-dash mgd-kit-dash--embedded"><h2>' . Text::e($this->pluginName) . '</h2>';
+            if ($message !== '') {
+                $out .= '<div class="mgd-kit-message" role="status"><p>' . Text::e($message) . '</p></div>';
+            }
+        } else {
+            $out = PageFrame::open($this->pluginName, sprintf(ToolsTexts::PLUGIN_INTRO, $this->pluginName), '', $message);
         }
         $out .= self::section('info', 'Info', '<p>Plugin: ' . Text::e($this->pluginName) . '</p><p>Version: ' . Text::e($this->version) . '</p>');
         $out .= self::section('updates', 'Updates', $this->updates($today));
