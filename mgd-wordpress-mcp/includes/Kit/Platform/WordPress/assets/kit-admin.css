@@ -74,6 +74,8 @@
   border: 1px solid var(--mgd-muted);
 }
 .mgd-kit-dash input[type="checkbox"] { width: 24px; height: 24px; margin: 0 8px 0 0; }
+/* Screenreader-Knöpfe von WP (z.B. Passwort zeigen) unsichtbar lassen, sonst seitliches Schieben  */
+.mgd-kit-dash button.screen-reader-text { min-width: 0; min-height: 0; padding: 0; margin: -1px; border: 0; }
 /* nur einfache Labels + Häkchen-Labels, Karten-Labels (z.B. .mgd-la-tpl) bleiben wie sie sind */
 .mgd-kit-dash label:not([class]), .mgd-kit-dash label:has(> input[type="checkbox"]), .mgd-kit-dash label:has(> input[type="radio"]) { display: inline-flex; align-items: center; min-height: 44px; }
 .mgd-kit-dash select, .mgd-kit-dash input[type="number"] { min-height: 44px; }
