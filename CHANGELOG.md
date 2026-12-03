@@ -4,7 +4,7 @@
 
 - Farben nur noch Schwarz, Weiß, Rot (Hinweistafeln gelb und grün)
 - Knöpfe rot statt blau
-- Einheitlicher Seitenrahmen mit Hell/Dunkel-Umschalter (Baukasten 1.22.3).
+- Einheitlicher Seitenrahmen mit Hell/Dunkel-Umschalter (Baukasten 1.22.5).
 
 ## [2.5.1] - 2026-12-03
 
