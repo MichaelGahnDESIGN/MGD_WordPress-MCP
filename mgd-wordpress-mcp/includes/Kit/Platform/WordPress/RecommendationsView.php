@@ -211,9 +211,9 @@ final class RecommendationsView
             return '<img class="' . Text::e($class) . '" src="' . Text::e((string) $it['icon']) . '" width="' . $size . '" height="' . $size . '" alt="" loading="lazy" decoding="async">';
         }
 
-        return '<svg class="' . Text::e($class) . '" viewBox="0 0 128 128" width="' . $size . '" height="' . $size . '" aria-hidden="true" focusable="false"><rect width="128" height="128" rx="27" fill="#2d2a2d"/>'
-            . '<g fill="none" stroke="#e5c58e" stroke-width="5"><rect x="28" y="28" width="27" height="27" rx="5"/><rect x="28" y="73" width="27" height="27" rx="5"/><rect x="73" y="73" width="27" height="27" rx="5"/></g>'
-            . '<path d="M86 27v28M72 41h28" stroke="#f0ebe9" stroke-width="5" stroke-linecap="round"/></svg>';
+        return '<svg class="' . Text::e($class) . '" viewBox="0 0 128 128" width="' . $size . '" height="' . $size . '" aria-hidden="true" focusable="false"><rect width="128" height="128" rx="27" fill="#2b2a2d"/>'
+            . '<g fill="none" stroke="#ff6b6e" stroke-width="5"><rect x="28" y="28" width="27" height="27" rx="5"/><rect x="28" y="73" width="27" height="27" rx="5"/><rect x="73" y="73" width="27" height="27" rx="5"/></g>'
+            . '<path d="M86 27v28M72 41h28" stroke="#f0f0f0" stroke-width="5" stroke-linecap="round"/></svg>';
     }
 
     // Bilder Server > Server holen, nur fehlende. Aufräumen nur bei frischer Liste

@@ -39,7 +39,7 @@ final class Settings
             . '<label><input type="checkbox" name="' . self::fieldName($c) . '" value="1"' . ($on ? ' checked' : '') . '> ' . self::e(self::LABEL) . '</label>'
             . '<p class="small text-muted description">' . self::e(self::HINT) . '</p>'
             . '<p class="small">' . self::e($c->status()) . '</p>'
-            . '<button type="submit" class="btn btn-default button">Speichern</button></form>';
+            . '<button type="submit" class="btn button mgd-ui-btn mgd-ui-btn--primary">Speichern</button></form>';
     }
 
     /**

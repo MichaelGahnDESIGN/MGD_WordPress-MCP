@@ -71,7 +71,10 @@ final class Tools
             $title = is_string($s['title'] ?? null) && trim($s['title']) !== '' ? trim($s['title']) : self::shortName($str('name'));
             // alte Seiten-Kennungen (umbenannt), leiten auf die neue Seite um
             $legacy = array_values(array_filter(is_array($s['legacy'] ?? null) ? $s['legacy'] : [], static fn ($p): bool => is_string($p) && preg_match(self::PAGE_RE, $p) === 1));
-            $settings = ['page' => $s['page'], 'cap' => $cap, 'title' => mb_substr($title, 0, 60), 'render' => $s['render'], 'legacy' => array_slice($legacy, 0, 5)];
+            // frame an = Kit baut den Seitenrahmen (Kit 1.22), intro = Satz im Kopf
+            $intro = is_string($s['intro'] ?? null) ? trim(strip_tags($s['intro'])) : '';
+            $settings = ['page' => $s['page'], 'cap' => $cap, 'title' => mb_substr($title, 0, 60), 'render' => $s['render'], 'legacy' => array_slice($legacy, 0, 5),
+                'frame' => ($s['frame'] ?? false) === true, 'intro' => mb_substr($intro, 0, PageFrame::INTRO_MAX)];
         }
         $pro = [];
         foreach (is_array($e['pro'] ?? null) ? $e['pro'] : [] as $k => $label) {
@@ -240,7 +243,8 @@ final class Tools
             $e = self::entries()[$product] ?? null;
             $s = is_array($e) ? $e['settings'] : null;
             if (is_array($s)) {
-                \add_submenu_page(self::PARENT, $s['title'], $s['title'], $s['cap'], $s['page'], $s['render']);
+                // Rahmen bzw. wp-header-end ums Plugin, Inhalt bleibt Sache vom Plugin
+                \add_submenu_page(self::PARENT, $s['title'], $s['title'], $s['cap'], $s['page'], PageFrame::plugin($s['render'], (string) $e['name'], $s));
             }
         }, 10);
         \add_action('admin_menu', static function () use ($own, $product): void {
@@ -282,6 +286,12 @@ final class Tools
         \add_action('wp_ajax_' . LicenseStatusCard::AJAX, static function () use ($own, $product): void {
             if ($own()) {
                 LicenseStatusCard::ajax(ToolsPages::central($product));
+            }
+        });
+        // Free-Schlüssel anzeigen/kopieren (Lizenz-Seite, Kit 1.22), nur der Besitzer antwortet
+        \add_action('wp_ajax_' . FreeLicenseCard::AJAX, static function () use ($own): void {
+            if ($own()) {
+                FreeLicenseCard::ajax();
             }
         });
         // Updates auch für INAKTIVE MGD-Plugins (Befund A19e), nur Besitzer, nur Admin mit Update-Recht oder Cron

@@ -1,10 +1,10 @@
 # Changelog
 
-## Unveröffentlicht
+## [2.5.2] - 2026-12-03
 
 - Farben nur noch Schwarz, Weiß, Rot (Hinweistafeln gelb und grün)
-- Hinweise stehen jetzt über dem Seitenkopf, Kopf auf dem Handy gut lesbar
 - Knöpfe rot statt blau
+- Einheitlicher Seitenrahmen mit Hell/Dunkel-Umschalter (Baukasten 1.22.2).
 
 ## [2.5.1] - 2026-12-03
 

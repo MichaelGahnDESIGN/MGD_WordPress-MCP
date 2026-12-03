@@ -5,10 +5,10 @@
   --mgd-text: #1d1d1f;
   --mgd-muted: #515154;
   --mgd-line: #d2d2d7;
-  --mgd-accent: #0a58ca;
+  --mgd-accent: #ce1517; /* MGD-Rot statt blau */
   --mgd-accent-text: #ffffff;
-  --mgd-focus: #0a58ca;
-  --mgd-warn-bg: #fff4e5;
+  --mgd-focus: #2b2b2b;
+  --mgd-warn-bg: #fff3b0;
   box-sizing: border-box;
   max-width: 960px;
   padding: 16px;
@@ -74,7 +74,9 @@
   border: 1px solid var(--mgd-muted);
 }
 .mgd-kit-dash input[type="checkbox"] { width: 24px; height: 24px; margin: 0 8px 0 0; }
-.mgd-kit-dash label { display: inline-flex; align-items: center; min-height: 44px; }
+/* nur einfache Labels + Häkchen-Labels, Karten-Labels (z.B. .mgd-la-tpl) bleiben wie sie sind */
+.mgd-kit-dash label:not([class]), .mgd-kit-dash label:has(> input[type="checkbox"]), .mgd-kit-dash label:has(> input[type="radio"]) { display: inline-flex; align-items: center; min-height: 44px; }
+.mgd-kit-dash select, .mgd-kit-dash input[type="number"] { min-height: 44px; }
 /* Fokus immer sichtbar */
 .mgd-kit-dash a:focus-visible, .mgd-kit-dash .button:focus-visible, .mgd-kit-dash button:focus-visible,
 .mgd-kit-dash input:focus-visible {

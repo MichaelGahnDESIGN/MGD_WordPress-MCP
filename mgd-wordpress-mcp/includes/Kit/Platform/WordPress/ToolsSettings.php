@@ -61,7 +61,7 @@ final class ToolsSettings
 
         return '<section class="mgd-kit-section" aria-labelledby="mgd-tools-h-accent"><h2 id="mgd-tools-h-accent">' . Text::e(ToolsTexts::ACCENT) . '</h2>'
             . '<form method="post" class="mgd-tools-settings">' . $nonceField
-            . '<p><label for="' . $id . '">' . Text::e(ToolsTexts::ACCENT) . '</label></p>'
+            . '<p><label for="' . $id . '">' . Text::e(ToolsTexts::ACCENT_FIELD) . '</label></p>'
             . '<p><input type="text" id="' . $id . '" name="' . self::FIELD . '" value="' . Text::e($a) . '" data-mgd-color maxlength="7" pattern="#[0-9a-fA-F]{6}" aria-describedby="' . $id . '-help"></p>'
             . '<p class="description" id="' . $id . '-help">' . Text::e(ToolsTexts::ACCENT_HELP) . '</p>' . $hint
             . '<p class="mgd-tools-preview-title">' . Text::e(ToolsTexts::PREVIEW) . '</p>'
@@ -97,7 +97,7 @@ final class ToolsSettings
             echo '<style>' . Accent::css($a) . '</style>';
             echo ToolsView::wrap(ToolsTexts::SETTINGS_PAGE, $msg, self::html($a, (string) \wp_nonce_field(self::ACTION, self::NONCE, true, false)), ToolsTexts::SETTINGS_INTRO);
         } catch (\Throwable) {
-            echo '<div class="wrap"><p>' . ToolsTexts::ERROR . '</p></div>';
+            echo PageFrame::error(ToolsTexts::SETTINGS_PAGE);
         }
     }
 }

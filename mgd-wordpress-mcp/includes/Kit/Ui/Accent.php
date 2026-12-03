@@ -181,7 +181,7 @@ final class Accent
             // MGD-Seiten: Hauptknopf + Links in der Primärfarbe
             . '.mgd-tools .button-primary,.mgd-tools .button-primary:focus{background:var(--mgd-accent);border-color:var(--mgd-accent);color:var(--mgd-on-accent)}'
             . '.mgd-tools .button-primary:hover{background:var(--mgd-accent-hover);border-color:var(--mgd-accent-hover);color:var(--mgd-on-accent-hover)}'
-            . '.mgd-tools a:not(.button):not(.mgd-kit-catalog__button){color:var(--mgd-accent-text)}'
+            . '.mgd-tools a:not(.button):not(.mgd-kit-catalog__button):not(.mgd-ui-btn){color:var(--mgd-accent-text)}'
             . self::uiCss($a);
     }
 

@@ -7,10 +7,10 @@
   --mgd-c-soft: #f6f7f7;
   --mgd-c-accent: #25262a;
   --mgd-c-accent-fg: #ffffff;
-  --mgd-c-focus: #2271b1;
+  --mgd-c-focus: #ce1517; /* Fokus rot statt WP-blau */
   position: absolute;
   z-index: 100100;
-  width: 296px;
+  width: 296px; /* 5 Farbknöpfe à 44px pro Reihe */
   max-height: calc(100vh - 16px);
   overflow: auto;
   box-sizing: border-box;
@@ -29,9 +29,9 @@
     --mgd-c-muted: #a7aaad;
     --mgd-c-line: #3c434a;
     --mgd-c-soft: #2c3338;
-    --mgd-c-accent: #d6c49a;
+    --mgd-c-accent: #f5f5f5; /* weiss statt gold */
     --mgd-c-accent-fg: #25262a;
-    --mgd-c-focus: #72aee6;
+    --mgd-c-focus: #ff6b6e;
   }
   .mgd-color__chip, .mgd-color__preview { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
 }
@@ -106,11 +106,12 @@
 
 .mgd-color__group { margin-top: 8px; }
 .mgd-color__title { margin: 0 0 6px; color: var(--mgd-c-muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-.mgd-color__swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.mgd-color__swatches { display: flex; flex-wrap: wrap; gap: 8px; }
 .mgd-color__item { position: relative; display: inline-flex; }
+/* Farbknopf min. 44x44 Klickfläche (WCAG 2.5.5 / 2.5.8) */
 .mgd-color__chip {
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -119,17 +120,17 @@
 }
 .mgd-color__del {
   position: absolute;
-  top: -6px;
-  right: -6px;
-  width: 18px;
-  height: 18px;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 1px solid var(--mgd-c-line);
   border-radius: 50%;
   background: var(--mgd-c-bg);
   color: var(--mgd-c-fg);
-  font-size: 12px;
-  line-height: 14px;
+  font-size: 14px;
+  line-height: 20px;
   cursor: pointer;
   opacity: 0;
 }
@@ -152,20 +153,22 @@
   border-radius: 16px 16px 0 0;
 }
 .mgd-color--sheet .mgd-color__area { height: 200px; }
-.mgd-color--sheet .mgd-color__chip { width: 36px; height: 36px; }
 .mgd-color--sheet .mgd-color__btn { min-height: 44px; }
 
 /* Feld im Formular */
 .mgd-color__field { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
 .mgd-color__swatch {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 1px solid rgba(0, 0, 0, .25);
   border-radius: 8px;
   box-shadow: inset 0 0 0 2px #fff;
   cursor: pointer;
 }
+/* Fokus auf jeder Farbe (auch Weiß): 2 Ringe dunkel + weiss, einer hat immer genug Kontrast (WCAG C40) */
+.mgd-color .mgd-color__chip:focus-visible,
+.mgd-color__field .mgd-color__swatch:focus-visible { outline: 3px solid #25262a; outline-offset: 0; box-shadow: inset 0 0 0 2px #ffffff, 0 0 0 6px #ffffff; }
 .mgd-color__swatch--empty { background: repeating-conic-gradient(#c3c4c7 0 25%, #fff 0 50%) 0 0 / 10px 10px !important; }
 .mgd-color__input { width: 7.5em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; }
 @media (prefers-reduced-motion: no-preference) { .mgd-color { transition: opacity .12s ease; } }
