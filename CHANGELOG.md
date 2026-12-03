@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Farben nur noch Schwarz, Weiß, Rot (Hinweistafeln gelb und grün)
+- Hinweise stehen jetzt über dem Seitenkopf, Kopf auf dem Handy gut lesbar
+- Knöpfe rot statt blau
+
 ## [2.5.1] - 2026-12-03
 
 - Eigene Primärfarbe aus MGD Tools jetzt auch auf Knöpfen, Schildern und Links, im Dunkel-Modus automatisch gut lesbar.

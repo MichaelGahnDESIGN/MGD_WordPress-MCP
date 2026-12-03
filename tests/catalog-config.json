@@ -1,6 +1,6 @@
 {
   "runtime": "mgd-wordpress-mcp",
   "main": "mgd-wordpress-mcp.php",
-  "version": "2.1.3",
+  "version": "2.5.1",
   "slug": "mgd-wordpress-mcp"
 }
