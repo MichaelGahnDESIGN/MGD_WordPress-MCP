@@ -42,6 +42,12 @@ final class LicenseBadge
         return ['art' => LicenseCardTexts::FREE, 'status' => $status, 'tone' => $tone];
     }
 
+    /** Plugin mit eigener Lizenzseite > nur sagen wo, nix behaupten */
+    public static function own(): array
+    {
+        return ['art' => LicenseCardTexts::OWN_ART, 'status' => LicenseCardTexts::OWN_WHERE, 'tone' => 'grey'];
+    }
+
     public static function date(int $ts, bool $time = false): string
     {
         $f = $time ? 'd.m.Y H:i' : 'd.m.Y';

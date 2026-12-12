@@ -108,6 +108,8 @@ final class ToolsTexts
     public const ACC_PILL_CONNECTED = \Mgd\WordPressMcp\Kit\Account\AccountTexts::PILL_CONNECTED;
     public const ACC_PILL_OPEN = \Mgd\WordPressMcp\Kit\Account\AccountTexts::PILL_OPEN;
     public const ACC_PILL_NONE = \Mgd\WordPressMcp\Kit\Account\AccountTexts::PILL_NONE;
+    public const ACC_NEED_KEY = \Mgd\WordPressMcp\Kit\Account\AccountTexts::NEED_KEY;
+    public const ACC_PILL_WAIT = \Mgd\WordPressMcp\Kit\Account\AccountTexts::PILL_WAIT;
     public const ACC_PILL_OFF = \Mgd\WordPressMcp\Kit\Account\AccountTexts::PILL_OFF;
     public const ACC_LEAD_CONNECTED = \Mgd\WordPressMcp\Kit\Account\AccountTexts::LEAD_CONNECTED;
     public const ACC_WAIT = \Mgd\WordPressMcp\Kit\Account\AccountTexts::WAIT;

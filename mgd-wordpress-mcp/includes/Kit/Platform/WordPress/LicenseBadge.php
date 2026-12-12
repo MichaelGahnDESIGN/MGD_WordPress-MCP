@@ -13,10 +13,14 @@ final class LicenseBadge
     /**
      * @param list<string> $pro Berechtigungen, die das Plugin freischalten (leer = keine Pro-Version)
      * @param array{valid:bool,tier:string,reason:string,source:string,entitlements:list<string>} $state LicenseClient::state()
+     * @param bool $own Plugin hat eigene Lizenzseite (Themes)
      * @return array{art:string,status:string,tone:string}
      */
-    public static function of(array $pro, array $state, int $end = 0): array
+    public static function of(array $pro, array $state, int $end = 0, bool $own = false): array
     {
+        if ($own && $pro === []) {
+            return \Mgd\WordPressMcp\Kit\License\LicenseBadge::own();
+        }
         // Logik liegt im neutralen Baustein (gleich für JTL + Shopware)
         return \Mgd\WordPressMcp\Kit\License\LicenseBadge::build($pro !== [], $state['valid'] && array_intersect($pro, $state['entitlements']) !== [], $state, $end);
     }

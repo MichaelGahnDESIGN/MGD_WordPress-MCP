@@ -17,6 +17,7 @@ final class AccountTexts
     public const DISCONNECTED = 'Die Website ist vom Konto getrennt.';
     public const HINT = 'Es öffnet sich ein neuer Tab. Dort meldest du dich an und bestätigst die Verbindung.';
     public const NEED_REPORT = 'Zum Verbinden muss „Installation melden“ eingeschaltet sein und die Website sich einmal gemeldet haben. Schalte es ein, danach steht hier der Knopf. Wie weit deine Meldung ist, siehst du bei der Free-Lizenz.';
+    public const NEED_KEY = 'Die Meldung ist an, aber diese Website hat noch keinen Schlüssel bekommen. Das klappt meistens bei der nächsten Meldung (höchstens einmal am Tag). Danach steht hier der Knopf. Wie weit deine Meldung ist, siehst du bei der Free-Lizenz.';
     public const OFFLINE = 'theme.michael-gahn.de ist gerade nicht erreichbar. Bitte später noch einmal versuchen.';
     public const FAIL = 'Das Verbinden hat nicht geklappt. Bitte in ein paar Minuten noch einmal versuchen.';
     public const VERIFY_FAIL = 'Die Domain konnte nicht bestätigt werden. Ist die Website öffentlich per https erreichbar? Ein Wartungsmodus oder ein Passwortschutz kann den Abruf blockieren.';
@@ -27,6 +28,7 @@ final class AccountTexts
     public const PILL_CONNECTED = 'Verbunden';
     public const PILL_OPEN = 'Nicht verbunden';
     public const PILL_NONE = 'Melden ist aus';
+    public const PILL_WAIT = 'Wartet auf Schlüssel';
     public const PILL_OFF = 'Nicht erreichbar';
     public const LEAD_CONNECTED = 'Diese Website ist mit deinem Konto verbunden. Updates und Lizenzen siehst du dort an einem Ort.';
     public const WAIT = 'Neuer Tab ist offen. Bestätige dort die Verbindung. Wenn du hierher zurückkommst, aktualisiert sich diese Seite von selbst.';

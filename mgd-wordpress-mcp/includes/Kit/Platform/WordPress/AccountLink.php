@@ -47,6 +47,23 @@ final class AccountLink
         return null;
     }
 
+    // irgendein MGD-Plugin darf melden (leerer Zustand = Standard an)
+    private static function waiting(): bool
+    {
+        foreach (Tools::entries() as $e) {
+            if (!$e['install'] instanceof \Closure) {
+                continue;
+            }
+            $raw = \get_option('mgd_install_' . str_replace('-', '_', (string) $e['product']), '');
+            $st = is_string($raw) ? json_decode($raw, true) : $raw;
+            if (Account::reports(is_array($st) ? $st : [])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // Kern-Schlüssel > Transient: account = mgd_tools_account, verify_<id> = mgd_kit_verify_<id>
     private static function key(string $k): string
     {
@@ -69,7 +86,8 @@ final class AccountLink
                 \delete_transient(self::key($k));
             },
             self::$http,
-            'MGD-Kit/' . \Mgd\WordPressMcp\Kit\KitInfo::VERSION
+            'MGD-Kit/' . \Mgd\WordPressMcp\Kit\KitInfo::VERSION,
+            self::waiting()
         );
     }
 

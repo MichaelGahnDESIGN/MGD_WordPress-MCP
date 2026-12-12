@@ -130,7 +130,7 @@ final class ToolsPages
                 'settings' => is_array($s) ? Tools::url($s['page']) : '',
                 'details' => $e['slug'] !== '' ? Tools::DETAILS_URL . $e['slug'] : '',
                 // Lizenz je Plugin: Pro-Berechtigungen meldet das Plugin selbst
-                'license' => $state !== null ? LicenseBadge::of(array_keys($e['pro']), $state, $end) : null,
+                'license' => $state !== null ? LicenseBadge::of(array_keys($e['pro']), $state, $end, ($e['ownPro'] ?? false) === true) : null,
                 // in der Übersicht nur aktive Plugins > nur Deaktivieren
                 'toggle' => PluginToggle::form((string) $e['basename'], (string) $e['name'], true, Tools::PARENT, $nonce),
             ];

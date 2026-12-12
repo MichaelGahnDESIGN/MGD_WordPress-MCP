@@ -138,9 +138,12 @@ final class ToolsView
         if (!\current_user_can('manage_options')) {
             return '';
         }
-        // Free-Karte immer, ohne Pro nur der Satz dazu
+        // Free-Karte immer, ohne Pro nur der Satz dazu. Theme aktiv = auf dessen Reiter zeigen
         if (!$l->enabled()) {
-            return self::wrap(ToolsTexts::LICENSE, $message, $free . '<section class="mgd-kit-section"><p>' . Text::e(ToolsTexts::LICENSE_OFF) . '</p></section>', ToolsTexts::LICENSE_INTRO);
+            $own = Tools::ownProNames();
+            $satz = $own === [] ? ToolsTexts::LICENSE_OFF : sprintf(\Mgd\WordPressMcp\Kit\License\FreeLicenseTexts::OWN_PRO, implode(' und ', $own));
+
+            return self::wrap(ToolsTexts::LICENSE, $message, $free . '<section class="mgd-kit-section"><p>' . Text::e($satz) . '</p></section>', ToolsTexts::LICENSE_INTRO);
         }
         // Status-Karte zuerst (Kit 1.18), dann Schlüsselfeld
         $card = function_exists('wp_create_nonce') ? LicenseStatusCard::forClient($l, (string) \wp_create_nonce(LicenseStatusCard::AJAX)) : '';
@@ -193,6 +196,8 @@ final class ToolsView
         . '.mgd-tools .mgd-kit-section h2{font-size:var(--mgd-ui-text-lg);margin:var(--mgd-ui-space-4) 0 var(--mgd-ui-space-3)}'
         . '.mgd-tools .mgd-ui-acc{padding:var(--mgd-ui-space-5)}.mgd-tools .mgd-ui-acc h2{margin:0}'
         . '.mgd-tools-table td:last-child{white-space:nowrap}'
+        // Lizenz je Plugin am Handy untereinander
+        . '@media (max-width:600px){.mgd-tools-per,.mgd-tools-per tbody,.mgd-tools-per tr,.mgd-tools-per th,.mgd-tools-per td{display:block;width:auto;text-align:left}.mgd-tools-per tr{padding:10px 0;border-top:1px solid var(--mgd-ui-border)}.mgd-tools-per th,.mgd-tools-per td{border:0;padding:2px 0;overflow-wrap:break-word}}'
         . '.mgd-tools-plugin{display:flex;align-items:center;gap:12px;white-space:nowrap;font-weight:600;color:var(--mgd-ui-heading)}'
         . '.mgd-tools-icon{position:relative;flex:0 0 36px;width:36px;height:36px}'
         . '.mgd-tools-icon img,.mgd-tools-icon svg{position:absolute;inset:0;width:36px;height:36px;border-radius:9px}'

@@ -26,6 +26,8 @@ final class FreeLicenseTexts
     public const NONE = 'Hier gibt es noch nichts zu melden. Sobald ein MGD-Plugin mit Meldung aktiv ist, steht es hier.';
     public const NO_PRO = 'Für dieses Plugin gibt es noch keine Pro-Funktionen.';
     public const NO_PRO_MANY = 'Für deine MGD-Plugins gibt es noch keine Pro-Funktionen.';
+    // Themes: Pro hat eigene Lizenzseite beim Plugin, %s = Name
+    public const OWN_PRO = 'Den Lizenzcode für Pro trägst du bei %s im Reiter „Lizenzen“ ein.';
     public const NEVER = '–';
 
     /** Texte fürs Skript bzw. die Shopware-Seite */

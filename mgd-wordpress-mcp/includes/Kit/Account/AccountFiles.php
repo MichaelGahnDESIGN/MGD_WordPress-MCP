@@ -59,9 +59,9 @@ final class AccountFiles
         }
     }
 
-    public function account(?array $cred, ?\Mgd\WordPressMcp\Kit\License\HttpPost $http = null, string $agent = 'MGDKit/1.0 (jtl5)'): Account
+    public function account(?array $cred, ?\Mgd\WordPressMcp\Kit\License\HttpPost $http = null, string $agent = 'MGDKit/1.0 (jtl5)', bool $waiting = false): Account
     {
-        return new Account($cred, $this->get(...), $this->set(...), $this->del(...), $http, $agent);
+        return new Account($cred, $this->get(...), $this->set(...), $this->del(...), $http, $agent, $waiting);
     }
 
     /**

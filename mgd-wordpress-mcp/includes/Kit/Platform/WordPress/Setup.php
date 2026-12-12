@@ -243,6 +243,7 @@ final class Setup
                 'install' => static fn (): string => WordPress::settingsHtml($product, $platform, $version),
                 'license' => ($o['license'] ?? false) === true,
                 'pro' => is_array($o['pro'] ?? null) ? $o['pro'] : [],
+                'ownPro' => ($o['ownPro'] ?? false) === true,
             ], $rec, $platform);
             if (!$ok) {
                 return false;

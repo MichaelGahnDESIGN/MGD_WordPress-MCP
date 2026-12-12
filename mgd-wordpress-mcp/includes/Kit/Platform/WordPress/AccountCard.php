@@ -10,12 +10,12 @@ use Mgd\WordPressMcp\Kit\Support\Text;
 final class AccountCard
 {
     // Farbe vom Status-Schild je Zustand (Tokens aus mgd-ui.css)
-    public const TONE = ['connected' => 'ok', 'open' => 'accent', 'off' => 'warn', 'none' => ''];
+    public const TONE = ['connected' => 'ok', 'open' => 'accent', 'off' => 'warn', 'wait' => '', 'none' => ''];
 
     /** @param array{state:string,name:?string} $st */
     public static function html(array $st, string $nonceField, string $postUrl): string
     {
-        $state = in_array($st['state'], ['connected', 'open', 'off'], true) ? $st['state'] : 'none';
+        $state = in_array($st['state'], ['connected', 'open', 'off', 'wait'], true) ? $st['state'] : 'none';
         $form = static fn (string $do, string $label, bool $primary, bool $newTab): string => '<form method="post" action="' . Text::e($postUrl) . '"' . ($newTab ? ' target="_blank" rel="noopener" data-mgd-acc-connect' : '') . ' class="mgd-tools-inline">'
             . $nonceField . '<input type="hidden" name="action" value="' . AccountLink::ACTION . '"><input type="hidden" name="do" value="' . $do . '">'
             . '<button type="submit" class="button' . ($primary ? ' mgd-ui-btn mgd-ui-btn--primary' : ' mgd-ui-btn') . '">' . Text::e($label) . '</button></form>';
@@ -29,6 +29,7 @@ final class AccountCard
                 . '<p class="mgd-ui-hint">' . Text::e(ToolsTexts::ACC_HINT) . '</p>'
                 . '<p class="mgd-ui-wait" role="status" hidden>' . Text::e(ToolsTexts::ACC_WAIT) . '</p>'],
             'off' => [ToolsTexts::ACC_PILL_OFF, '<p class="mgd-ui-acc__lead">' . Text::e(ToolsTexts::ACC_OFFLINE) . '</p>'],
+            'wait' => [ToolsTexts::ACC_PILL_WAIT, '<p class="mgd-ui-acc__lead">' . Text::e(ToolsTexts::ACC_NEED_KEY) . '</p>'],
             default => [ToolsTexts::ACC_PILL_NONE, '<p class="mgd-ui-acc__lead">' . Text::e(ToolsTexts::ACC_NEED_REPORT) . '</p>'],
         };
 

@@ -55,6 +55,10 @@ final class RecommendationsView
     {
         $out = [];
         foreach (Tools::entries() as $e) {
+            // eigene Lizenzseite (Theme) > keine Angabe statt "Keine Pro-Version"
+            if (($e['ownPro'] ?? false) === true && (array) $e['pro'] === []) {
+                continue;
+            }
             $out[(string) $e['basename']] = array_keys((array) $e['pro']);
         }
 

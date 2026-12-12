@@ -17,6 +17,10 @@ final class LicenseCardTexts
     public const NOT_INCLUDED = 'Nicht in deiner Lizenz enthalten';
     public const GRACE = 'Gültig (letzter geprüfter Stand)';
     public const NO_PRO = 'Keine Pro-Version';
+    // eigene Lizenzseite (Themes)
+    public const OWN_ART = 'Eigene Lizenz';
+    public const OWN_WHERE = 'Reiter „Lizenzen“';
+    public const OWN_WHAT = 'Pro mit eigenem Lizenzcode';
     public const UNKNOWN = 'Unbekannt';
     public const CARD = 'Deine Lizenz';
     public const ART = 'Art';
@@ -28,6 +32,9 @@ final class LicenseCardTexts
     public const KEY_COPY = 'Schlüssel kopieren';
     public const KEY_COPIED = 'Der Schlüssel ist in der Zwischenablage.';
     public const PRO_SECTION = 'Pro-Lizenz';
+    // Pro buchen Knopf
+    public const BUY = 'Pro buchen';
+    public const BUY_HINT = 'Öffnet theme.michael-gahn.de in einem neuen Tab.';
     // Paket-Namen wie auf theme.michael-gahn.de
     public const PACKAGES = ['mgd-pro-all' => 'Alle Pro-Funktionen'];
 

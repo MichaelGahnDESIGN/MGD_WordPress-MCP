@@ -32,6 +32,7 @@ final class Account
         private readonly \Closure $del,
         private readonly ?HttpPost $http = null,
         private readonly string $agent = 'MGD-Kit',
+        private readonly bool $waiting = false,
     ) {
     }
 
@@ -48,6 +49,12 @@ final class Account
         }
 
         return ['product' => $product, 'install_id' => $id, 'key' => $key];
+    }
+
+    // Melden an? Standard wie im Install-Client: ja
+    public static function reports(array $st): bool
+    {
+        return ($st['report'] ?? true) !== false;
     }
 
     public function hasCredentials(): bool
@@ -75,11 +82,12 @@ final class Account
         }
     }
 
-    /** @return array{state:string,name:?string} state: none | off | connected | open */
+    /** @return array{state:string,name:?string} state: none | wait | off | connected | open */
     public function status(bool $fresh = false): array
     {
         if ($this->cred === null) {
-            return ['state' => 'none', 'name' => null];
+            // wait = Melden an, Schlüssel fehlt noch
+            return ['state' => $this->waiting ? 'wait' : 'none', 'name' => null];
         }
         $c = $fresh ? null : ($this->get)(self::CACHE);
         if (is_array($c) && in_array($c['state'] ?? null, ['connected', 'open'], true)) {
@@ -100,7 +108,7 @@ final class Account
     public function connect(): array
     {
         if ($this->cred === null) {
-            return ['error' => AccountTexts::NEED_REPORT];
+            return ['error' => $this->waiting ? AccountTexts::NEED_KEY : AccountTexts::NEED_REPORT];
         }
         [$code, $j] = $this->call('code');
         if ($code === 409) {
