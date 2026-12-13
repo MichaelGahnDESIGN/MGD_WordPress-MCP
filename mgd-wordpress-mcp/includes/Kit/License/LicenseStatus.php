@@ -7,7 +7,7 @@ namespace Mgd\WordPressMcp\Kit\License;
 // Daten für die Status-Karte von JTL + Shopware (WP hat seine eigene mit Liste je Plugin). Nie der Schlüssel selbst
 final class LicenseStatus
 {
-    /** @return array{art:string,package:string,status:string,tone:string,until:string,domain:string,checked:string,hasToken:bool,next:string} */
+    /** @return array{art:string,package:string,status:string,tone:string,until:string,domain:string,checked:string,hasToken:bool,next:string,packageNote:string} */
     public static function of(LicenseClient $l): array
     {
         $state = $l->state();
@@ -30,6 +30,7 @@ final class LicenseStatus
             'checked' => $at > 0 ? LicenseBadge::date($at, true) : '–',
             'hasToken' => $has,
             'next' => LicenseCardTexts::nextStep($state, $has),
+            'packageNote' => $l->watermark() !== '' ? sprintf(LicenseCardTexts::WATERMARK, $l->watermark()) : '',
         ];
     }
 }

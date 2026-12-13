@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.5.5] - 2026-12-13
+
+- Neuer Baukasten 1.25.0: Wenn der Lizenzserver mal nicht erreichbar ist, bleibt Pro jetzt 7 Tage lang an (vorher 2 Tage). Danach läuft das Plugin mit den Free-Funktionen weiter.
+- Klarere Hinweise im Lizenzmenü, zum Beispiel bei zu vielen Domains.
+
 ## [2.5.4] - 2026-12-13
 
 - Neues Design für MGD Tools: Das Menü hat jetzt Gruppen, die Lizenz-Seite ist übersichtlicher (Baukasten 1.24.0).

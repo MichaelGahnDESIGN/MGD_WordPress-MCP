@@ -12,7 +12,10 @@ final class LicenseTexts
     private const REASONS = [
         'disabled' => 'Für dieses Plugin gibt es noch keine Pro-Lizenz.',
         'no_token' => 'Kein Lizenzschlüssel eingetragen.' . self::FREE_TAIL,
-        'unreachable' => 'Der Lizenzserver ist gerade nicht erreichbar. Das Plugin läuft mit den Free-Funktionen weiter.',
+        'unreachable' => 'Lizenz konnte seit 7 Tagen nicht geprüft werden. Das Plugin läuft mit den Free-Funktionen weiter.',
+        'domain_limit' => 'Mit diesem Lizenzschlüssel sind schon zu viele Domains verbunden.' . self::FREE_TAIL,
+        'domain_taken' => 'Diese Domain gehört zu einer anderen Lizenz.' . self::FREE_TAIL,
+        'files_changed' => 'Dateien wurden verändert, bitte das Pro-Paket neu installieren.' . self::FREE_TAIL,
         'token_expired' => 'Dein Lizenzschlüssel ist abgelaufen.' . self::FREE_TAIL,
         'token_revoked' => 'Dein Lizenzschlüssel wurde widerrufen oder gekündigt.' . self::FREE_TAIL,
         'domain_mismatch' => 'Dieser Lizenzschlüssel gilt nicht für diese Domain.' . self::FREE_TAIL,

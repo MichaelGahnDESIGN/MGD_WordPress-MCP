@@ -82,6 +82,8 @@ final class LicenseCardTexts
         };
     }
 
+    public const WATERMARK = 'Dieses Paket gehört zu Lizenz %s.';
+
     public static function forScript(): array
     {
         return [

@@ -8,12 +8,13 @@ use Mgd\WordPressMcp\Kit\Install\{Response, Store};
 
 // Lizenz-Baustein (docs/PLUGIN-BAUKASTEN.md). Standard AUS: ohne $enabled kein Netz, kein UI, isPro() = false
 // POST /api/license/verify, Token nur im Bearer-Header, Body nur die Domain. Nur 200 + valid = Pro
-// Cache max 24 Std, Server weg > 48 Std Gnadenfrist, klares Nein (401/403/valid false) > sofort Free
+// Cache max 24 Std, Server weg > 7 Tage Karenz ab letzter erfolgreicher Prüfung, klares Nein (401/403/valid false) > sofort Free
 final class LicenseClient
 {
     public const URL = 'https://theme.michael-gahn.de/api/license/verify';
     public const DAY = 86400;
-    public const GRACE = 172800;
+    // 7 Tage Karenz ab der letzten erfolgreichen Prüfung (Kit 1.25.0)
+    public const GRACE = 604800;
     public const NEGATIVE_TTL = 300;
     public const RETRY = 120;
     public const TOKEN_RE = '/^[A-Za-z0-9_.-]{20,5000}$/D';
@@ -27,6 +28,9 @@ final class LicenseClient
     private readonly \Closure $now;
     /** @var array{valid:bool,tier:string,reason:string,source:string,entitlements:list<string>}|null */
     private ?array $memo = null;
+    /** @var null|\Closure():bool Prüfsummen-Befund: true = Dateien verändert > Pro aus */
+    private ?\Closure $integrity = null;
+    private string $watermark = '';
 
     public function __construct(
         private readonly ?HttpPost $http,
@@ -42,6 +46,40 @@ final class LicenseClient
     public function enabled(): bool
     {
         return $this->enabled;
+    }
+
+    /** Darf das Pro-Add-on mit dieser Berechtigung laufen? Server-Antwort zählt, nie ein Dev-Schalter (Kit 1.25.0) */
+    public function allows(string $entitlement): bool
+    {
+        try {
+            $st = $this->state();
+
+            return $st['valid'] && ($this->has($entitlement) || in_array($st['tier'], ['pro', 'complete', 'agency'], true));
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /** Wasserzeichen-Hinweis ("…1234") nur zur Anzeige, wird nie gesendet */
+    public function withWatermark(string $hint): static
+    {
+        $this->watermark = $hint;
+
+        return $this;
+    }
+
+    public function watermark(): string
+    {
+        return $this->watermark;
+    }
+
+    // Dateien verändert? Dann nur Pro aus, Free bleibt (Kit 1.25.0, DailyCheck::filesChanged)
+    public function withIntegrity(\Closure $filesChanged): static
+    {
+        $this->integrity = $filesChanged;
+        $this->memo = null;
+
+        return $this;
     }
 
     public function isPro(): bool
@@ -162,10 +200,24 @@ final class LicenseClient
     public function state(): array
     {
         try {
-            return $this->memo ??= $this->resolve();
+            // Befund der Prüfsummen jedes Mal frisch, der Rest aus dem Zwischenspeicher
+            return $this->guard($this->memo ??= $this->resolve());
         } catch (\Throwable) {
             return self::free('unreachable');
         }
+    }
+
+    // Prüfsummen weichen ab > wie keine Lizenz (Free läuft weiter), sonst unverändert
+    private function guard(array $state): array
+    {
+        try {
+            if ($state['valid'] && $this->integrity !== null && ($this->integrity)() === true) {
+                return self::free('files_changed');
+            }
+        } catch (\Throwable) {
+        }
+
+        return $state;
     }
 
     private function resolve(): array

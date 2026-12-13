@@ -95,7 +95,41 @@ final class LicenseStatusCard
             $plugins[] = ['name' => (string) $e['name'], 'pro' => (array) $e['pro'], 'ownPro' => ($e['ownPro'] ?? false) === true];
         }
 
-        return self::parts($l->state(), $l->packageSku(), $l->periodEnd(), $l->domain(), $l->checkedAt(), $plugins, $l->hasToken(), $nonce);
+        $parts = self::parts($l->state(), $l->packageSku(), $l->periodEnd(), $l->domain(), $l->checkedAt(), $plugins, $l->hasToken(), $nonce);
+        $parts['state'] = self::withWatermark($parts['state'], self::watermarkHint());
+
+        return $parts;
+    }
+
+    // Satz "Paket gehört zu Lizenz …1234" vor das Ende vom Kasten (nur Anzeige, nichts wird gesendet)
+    public static function withWatermark(string $html, string $hint): string
+    {
+        if ($hint === '' || !str_ends_with($html, '</section>')) {
+            return $html;
+        }
+
+        return substr($html, 0, -10) . '<p class="mgd-tools-note mgd-tools-package">' . Text::e(sprintf(ToolsTexts::LIC_WATERMARK, $hint)) . '</p></section>';
+    }
+
+    /** erstes Wasserzeichen aus den Ordnern der angemeldeten Plugins, '' = keins */
+    public static function watermarkHint(): string
+    {
+        try {
+            $root = defined('WP_PLUGIN_DIR') ? (string) constant('WP_PLUGIN_DIR') : '';
+            foreach (Tools::entries() as $e) {
+                $dir = dirname((string) ($e['basename'] ?? ''));
+                if ($root === '' || $dir === '.' || $dir === '') {
+                    continue;
+                }
+                $w = \Mgd\WordPressMcp\Kit\License\Watermark::read($root . '/' . $dir);
+                if ($w !== null) {
+                    return $w['hint'];
+                }
+            }
+        } catch (\Throwable) {
+        }
+
+        return '';
     }
 
     public static function forClient(LicenseClient $l, string $nonce): string
