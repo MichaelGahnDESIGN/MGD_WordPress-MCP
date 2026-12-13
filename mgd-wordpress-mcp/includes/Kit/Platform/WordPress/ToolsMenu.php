@@ -16,7 +16,7 @@ final class ToolsMenu
     {
         return match ($slug) {
             Tools::PARENT, Tools::PAGE_LICENSE => 'konto',
-            Tools::PAGE_SETTINGS, Tools::PAGE_CATALOG => 'weitere',
+            Tools::PAGE_SETTINGS, Tools::PAGE_CATALOG, Tools::PAGE_CONFIG => 'weitere',
             default => 'plugins',
         };
     }

@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "product": "mgd-mcp-wordpress",
+  "options": [
+    { "id": "max_upload_mb", "type": "int", "default": 8, "min": 1, "max": 64, "exportable": true }
+  ]
+}

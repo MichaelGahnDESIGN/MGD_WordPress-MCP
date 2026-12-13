@@ -261,6 +261,19 @@ final class Setup
     }
 
     /**
+     * Konfiguration sichern (Export, Import, Snapshots) einschalten, Kit 1.26. Braucht config/optionen.json im Plugin
+     * $optionName = WP-Option mit den Einstellungen. $allows fn(string): bool für Pro, $sanitize fn(array): ?array
+     */
+    public static function config(string $product, string $name, string $platform, string $version, string $catalogFile, string $optionName, ?\Closure $allows = null, ?\Closure $sanitize = null): bool
+    {
+        try {
+            return ConfigPage::register($product, $name, $platform, $version, $catalogFile, $optionName, $allows, $sanitize);
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
      * assets/icon-128x128.png + icon-256x256.png im Plugin (aus dem Katalog), nur wenn die Datei da ist
      * @return array<string,string>
      */

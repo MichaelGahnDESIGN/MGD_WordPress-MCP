@@ -18,6 +18,11 @@
 MGD WordPress MCP verbindet WordPress mit MCP-kompatiblen KI-Agenten wie Claude Code, OpenAI Codex und anderen MCP-Clients. Das Plugin stellt klar begrenzte WordPress-Abilities für Inhalte, Medien, SEO, Divi 5, WPForms, UpdraftPlus, Updates und die Website-Umgebung bereit.
 
 
+## Neu in 2.5.6
+
+- Neue Seite **MGD Tools > Konfiguration**: Upload-Limit als Datei sichern und wieder einspielen.
+- Aus Sicherheitsgründen nicht in der Datei: Sicherheitsprofil, alle Freigaben und das Audit-Log. Eine fremde Datei kann also keinen Zugang öffnen.
+
 ## MGD Tools: Ein- und Ausschalten und Lizenz
 
 Alle MGD-Plugins findest Du an einer Stelle: im Menü **MGD Tools**.

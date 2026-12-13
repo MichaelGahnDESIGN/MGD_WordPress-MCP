@@ -16,6 +16,7 @@ final class Tools
     public const PAGE_LICENSE = 'mgd-tools-license';
     public const PAGE_CATALOG = 'mgd-tools-plugins';
     public const PAGE_SETTINGS = 'mgd-tools-settings';
+    public const PAGE_CONFIG = 'mgd-tools-config';
     // Menü-Farbe nur 1x pro Seite, egal wie viele Kit-Kopien
     public const ACCENT_FLAG = 'mgd_tools_accent_done';
     public const SCHEMA = 1;
@@ -203,6 +204,7 @@ final class Tools
             self::PAGE_LICENSE => 1,
             self::PAGE_SETTINGS => 3,
             self::PAGE_CATALOG => 4,
+            self::PAGE_CONFIG => 5,
             default => 2,
         };
         usort($items, static fn (array $a, array $b): int => [$rank($a), strcasecmp((string) ($a[0] ?? ''), (string) ($b[0] ?? ''))] <=> [$rank($b), 0]);
