@@ -7,6 +7,8 @@ namespace Mgd\WordPressMcp\Kit\License;
 // Texte der Free-Lizenz-Karte, gleich für WordPress, JTL und Shopware
 final class FreeLicenseTexts
 {
+    // Knopf zum Aufklappen der Tabelle
+    public const FOLD = 'Installations-IDs und Schlüssel anzeigen';
     public const TITLE = 'Free-Lizenz';
     public const INTRO = 'Mit diesem Schlüssel erkennen wir deine Installation. Du brauchst ihn nur, wenn wir dir bei einer Frage helfen sollen. Gib Schlüssel und Installations-ID nicht öffentlich weiter.';
     public const COL_PLUGIN = 'Plugin';

@@ -24,6 +24,9 @@ final class AccountTexts
     // Shopware/JTL: Code fertig, Knopf öffnet den Tab selbst (kein Popup-Blocker)
     public const READY = 'Fast fertig. Klicke auf „Im Konto bestätigen“. Der Link gilt 10 Minuten.';
     public const CONFIRM = 'Im Konto bestätigen';
+    // Schritt 2 gut sichtbar (Kit 1.23.1)
+    public const STEP2 = 'Schritt 2: Im Konto bestätigen. Der Code gilt 10 Minuten.';
+    public const STEP2_HINT = 'Klicke auf den roten Knopf. Es öffnet sich ein neuer Tab, dort bestätigst du die Verbindung.';
     // Status-Schild auf der Karte (Kit 1.21)
     public const PILL_CONNECTED = 'Verbunden';
     public const PILL_OPEN = 'Nicht verbunden';

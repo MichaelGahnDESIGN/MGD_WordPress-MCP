@@ -15,6 +15,10 @@ final class ToolsTexts
     public const ERROR_BADGE = 'Fehler';
     public const LICENSE = 'Lizenz';
     public const CATALOG = 'Weitere Plugins';
+    // Zwischenüberschriften im Untermenü
+    public const GROUP_ACCOUNT = 'Konto und Lizenz';
+    public const GROUP_PLUGINS = 'Plugins';
+    public const GROUP_MORE = 'Weitere';
     public const COLS = ['Plugin', 'Installiert', 'Neueste', 'Status', 'Lizenz', 'Update-Prüfung', 'Aktionen'];
     public const CURRENT = 'Aktuell';
     public const NEWER = 'Update verfügbar';
@@ -87,6 +91,18 @@ final class ToolsTexts
     public const LIC_DOMAIN = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::DOMAIN;
     public const LIC_LAST_CHECK = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::LAST_CHECK;
     public const LIC_PER_PLUGIN = 'Freigeschaltet je Plugin';
+    public const LIC_COL_PLUGIN = 'Plugin';
+    public const LIC_COL_WHAT = 'Pro-Funktion';
+    public const LIC_COL_ART = 'Lizenz';
+    public const LIC_COL_INCLUDED = 'Enthalten';
+    public const LIC_YES = 'Ja';
+    public const LIC_NO = 'Nein';
+    public const NAV_LABEL = 'Auf dieser Seite';
+    public const NAV_STAND = 'Dein Stand';
+    public const NAV_PLUGINS = 'Plugins';
+    public const NAV_KEY = 'Schlüssel';
+    public const NAV_FREE = 'Free-Lizenz';
+    public const LIC_KEY_TITLE = 'Lizenzschlüssel eintragen';
     public const KEY_COPY = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::KEY_COPY;
     public const KEY_COPIED = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::KEY_COPIED;
     public const KEY_COPY_FAIL = 'Kopieren hat nicht geklappt. Der Schlüssel steht jetzt markiert im Feld, bitte mit Strg+C (Mac: Cmd+C) kopieren.';

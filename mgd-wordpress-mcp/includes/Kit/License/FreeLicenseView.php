@@ -33,7 +33,8 @@ final class FreeLicenseView
             . '<section class="mgd-kit-section mgd-ui-card mgd-fk" aria-labelledby="mgd-fk-h" data-mgd-fk><h2 id="mgd-fk-h">' . Text::e(FreeLicenseTexts::TITLE) . '</h2>'
             . '<p class="mgd-fk__intro">' . Text::e(FreeLicenseTexts::INTRO) . '</p>'
             . '<p class="mgd-fk__domain"><strong>' . Text::e(FreeLicenseTexts::DOMAIN) . ':</strong> ' . Text::e($domain !== '' ? $domain : FreeLicenseTexts::NEVER) . '</p>'
-            . $table . ($noPro !== '' ? '<p class="mgd-fk__nopro">' . Text::e($noPro) . '</p>' : '')
+            . ($rows === [] ? $table : '<details class="mgd-fk__fold"><summary>' . Text::e(FreeLicenseTexts::FOLD) . '</summary>' . $table . '</details>')
+            . ($noPro !== '' ? '<p class="mgd-fk__nopro">' . Text::e($noPro) . '</p>' : '')
             . '</section>';
     }
 
@@ -65,8 +66,10 @@ final class FreeLicenseView
     // nur Tokens aus mgd-tokens.css, Knöpfe mind. 44px
     private static function css(): string
     {
-        return '.mgd-fk__intro,.mgd-fk__domain,.mgd-fk__nopro{margin:0 0 var(--mgd-ui-space-3)}'
-            . '.mgd-fk__table code{word-break:break-all;font-size:var(--mgd-ui-text-xs)}'
+        return '.mgd-fk__next{margin:var(--mgd-ui-space-3) 0;padding:var(--mgd-ui-space-3) var(--mgd-ui-space-4);border-radius:var(--mgd-ui-radius-md);background:var(--mgd-ui-info-bg);border:1px solid var(--mgd-ui-info-border);max-width:70ch}'
+            . '.mgd-fk__fold>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--mgd-ui-heading)}.mgd-fk__fold[open]>summary{margin-bottom:var(--mgd-ui-space-3)}'
+            . '.mgd-fk__intro,.mgd-fk__domain,.mgd-fk__nopro{margin:0 0 var(--mgd-ui-space-3)}'
+            . '.mgd-fk__table th[scope=row]{white-space:nowrap}.mgd-fk__table code{word-break:break-all;font-size:var(--mgd-ui-text-xs)}'
             . '.mgd-fk__val{display:block;margin:0 0 var(--mgd-ui-space-2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--mgd-ui-text-sm);word-break:break-all;color:var(--mgd-ui-heading)}'
             . '.mgd-fk__btns{display:inline-flex;flex-wrap:wrap;gap:var(--mgd-ui-space-2)}'
             . '.mgd-fk__btns .button,.mgd-fk__btns .btn,.mgd-fk__btns .mgd-ui-btn{min-height:44px;min-width:44px}'

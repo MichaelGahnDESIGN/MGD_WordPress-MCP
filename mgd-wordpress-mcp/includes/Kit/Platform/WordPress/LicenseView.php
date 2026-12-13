@@ -32,7 +32,7 @@ final class LicenseView
         $id = Text::e($f . '_token');
         $out = '<form method="post" class="mgd-kit-license" autocomplete="off">' . $nonceField
             . '<p><label for="' . $id . '">Lizenzschlüssel</label></p>'
-            . '<p><input type="password" id="' . $id . '" name="' . Text::e($f . '_token') . '" value="" autocomplete="off" spellcheck="false" class="regular-text"></p>';
+            . '<p><input type="password" id="' . $id . '" name="' . Text::e($f . '_token') . '" value="" autocomplete="off" spellcheck="false" class="regular-text mgd-tools-keyfield"></p>';
         if ($l->hasToken()) {
             $out .= '<p class="description">Eingetragen ist ein Schlüssel, der auf ' . Text::e($l->tokenHint()) . ' endet.</p>';
         }

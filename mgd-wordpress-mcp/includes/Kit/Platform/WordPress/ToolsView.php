@@ -145,19 +145,14 @@ final class ToolsView
 
             return self::wrap(ToolsTexts::LICENSE, $message, $free . '<section class="mgd-kit-section"><p>' . Text::e($satz) . '</p></section>', ToolsTexts::LICENSE_INTRO);
         }
-        // Status-Karte zuerst (Kit 1.18), dann Schlüsselfeld
-        $card = function_exists('wp_create_nonce') ? LicenseStatusCard::forClient($l, (string) \wp_create_nonce(LicenseStatusCard::AJAX)) : '';
-        $body = $free . $card . '<section class="mgd-kit-section">' . LicenseView::html($l, Tools::PARENT, $nonceField);
-        $ent = $l->entitlements();
-        if ($ent !== []) {
-            $li = '';
-            foreach ($ent as $e) {
-                $li .= '<li>' . Text::e($labels[$e] ?? $e) . '</li>';
-            }
-            $body .= '<p class="mgd-tools-unlocks-title">' . Text::e(ToolsTexts::LICENSE_UNLOCKS) . '</p><ul class="mgd-tools-unlocks">' . $li . '</ul>';
-        }
+        // Reihenfolge Kit 1.24: Dein Stand, Tabelle je Plugin, Schlüsselfeld (breit), Free-Lizenz eingeklappt
+        $parts = function_exists('wp_create_nonce') ? LicenseStatusCard::partsForClient($l, (string) \wp_create_nonce(LicenseStatusCard::AJAX)) : ['state' => '', 'per' => ''];
+        $nav = '<nav class="mgd-tools-anchors" aria-label="' . Text::e(ToolsTexts::NAV_LABEL) . '"><a href="#mgd-tools-h-licstate">' . Text::e(ToolsTexts::NAV_STAND) . '</a>'
+            . ($parts['per'] !== '' ? '<a href="#mgd-tools-h-licper">' . Text::e(ToolsTexts::NAV_PLUGINS) . '</a>' : '')
+            . '<a href="#mgd-tools-h-key">' . Text::e(ToolsTexts::NAV_KEY) . '</a><a href="#mgd-fk-h">' . Text::e(ToolsTexts::NAV_FREE) . '</a></nav>';
+        $key = '<section class="mgd-kit-section mgd-ui-card mgd-tools-keybox" aria-labelledby="mgd-tools-h-key"><h2 id="mgd-tools-h-key">' . Text::e(ToolsTexts::LIC_KEY_TITLE) . '</h2>' . LicenseView::html($l, Tools::PARENT, $nonceField) . '</section>';
 
-        return self::wrap(ToolsTexts::LICENSE, $message, $body . '</section>', ToolsTexts::LICENSE_INTRO);
+        return self::wrap(ToolsTexts::LICENSE, $message, $nav . $parts['state'] . $parts['per'] . $key . $free . LicenseStatusCard::script(), ToolsTexts::LICENSE_INTRO);
     }
 
     // alter Name, Rahmen kommt jetzt aus PageFrame (Kit 1.22), ohne Knopf = Jetzt prüfen aus dem Rahmen
@@ -195,9 +190,23 @@ final class ToolsView
         . '.mgd-tools .mgd-kit-section:has(.mgd-kit-catalog){background:transparent;border:0;box-shadow:none;padding-left:0;padding-right:0}'
         . '.mgd-tools .mgd-kit-section h2{font-size:var(--mgd-ui-text-lg);margin:var(--mgd-ui-space-4) 0 var(--mgd-ui-space-3)}'
         . '.mgd-tools .mgd-ui-acc{padding:var(--mgd-ui-space-5)}.mgd-tools .mgd-ui-acc h2{margin:0}'
-        . '.mgd-tools-table td:last-child{white-space:nowrap}'
+        . '.mgd-tools-table:not(.mgd-tools-licstate) td:last-child{white-space:nowrap}'
         // Lizenz je Plugin am Handy untereinander
         . '@media (max-width:600px){.mgd-tools-per,.mgd-tools-per tbody,.mgd-tools-per tr,.mgd-tools-per th,.mgd-tools-per td{display:block;width:auto;text-align:left}.mgd-tools-per tr{padding:10px 0;border-top:1px solid var(--mgd-ui-border)}.mgd-tools-per th,.mgd-tools-per td{border:0;padding:2px 0;overflow-wrap:break-word}}'
+        // Dein Stand: Kacheln kommen aus mgd-ui.css (.mgd-ui-facts)
+        . '.mgd-tools-licstate{margin-bottom:var(--mgd-ui-space-4)}'
+        // Tabelle je Plugin: grössere Zeilen, Ja/Nein ruhig, Free/Pro klar getrennt
+        . '.mgd-tools-per th,.mgd-tools-per td{padding:var(--mgd-ui-space-4) var(--mgd-ui-space-3);font-size:var(--mgd-ui-text-md)}.mgd-tools-per thead th{font-size:var(--mgd-ui-text-sm)}'
+        . '.mgd-tools-art{font-weight:650}.mgd-tools-art--free{color:var(--mgd-ui-text-muted);font-weight:400}.mgd-tools-art--pro{color:var(--mgd-ui-heading)}'
+        . '.mgd-tools-incl{font-weight:600;color:var(--mgd-ui-heading);cursor:help}.mgd-tools-incl--no{color:var(--mgd-ui-text-muted);font-weight:400}'
+        // Sprungleiste oben, Abschnitte rutschen nicht unter die Admin-Leiste
+        . '.mgd-tools-anchors{display:flex;flex-wrap:wrap;gap:var(--mgd-ui-space-2) var(--mgd-ui-space-5);margin:0 0 var(--mgd-ui-space-5);padding:0 var(--mgd-ui-space-2)}'
+        . '.mgd-tools-anchors a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}.mgd-tools-anchors a:hover{text-decoration:underline}'
+        . '.mgd-tools h2[id]{scroll-margin-top:48px}'
+        . '.mgd-tools-next{margin:var(--mgd-ui-space-4) 0 0;padding:var(--mgd-ui-space-3) var(--mgd-ui-space-4);border-radius:var(--mgd-ui-radius-md);background:var(--mgd-ui-info-bg);border:1px solid var(--mgd-ui-info-border);color:var(--mgd-ui-text);max-width:70ch}'
+        . '.mgd-tools-stand-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--mgd-ui-space-3) var(--mgd-ui-space-5);margin-top:var(--mgd-ui-space-4)}.mgd-tools-keycopy,.mgd-tools-buy{margin:0}'
+        // Schlüsselfeld breit
+        . '.mgd-tools .mgd-kit-license input[type=password],.mgd-tools .mgd-kit-license input[type=text]{width:100%;max-width:none}'
         . '.mgd-tools-plugin{display:flex;align-items:center;gap:12px;white-space:nowrap;font-weight:600;color:var(--mgd-ui-heading)}'
         . '.mgd-tools-icon{position:relative;flex:0 0 36px;width:36px;height:36px}'
         . '.mgd-tools-icon img,.mgd-tools-icon svg{position:absolute;inset:0;width:36px;height:36px;border-radius:9px}'
@@ -224,6 +233,8 @@ final class ToolsView
         // Auswahl + Zahlenfelder mind. 44px hoch
         . '.mgd-tools select,.mgd-tools input[type=number]{min-height:44px}'
         . '.mgd-tools .notice{position:relative;background:var(--mgd-ui-info-bg)!important;border:1px solid var(--mgd-ui-info-border)!important;border-radius:10px}.mgd-tools .notice,.mgd-tools .notice p,.mgd-tools .notice strong{color:var(--mgd-ui-text)!important}.mgd-tools .notice a{color:var(--mgd-ui-info)!important;text-decoration:underline}'
+        . '.mgd-tools .mgd-kit-message{margin:0 0 var(--mgd-ui-space-4);padding:var(--mgd-ui-space-3) var(--mgd-ui-space-4);border-radius:var(--mgd-ui-radius-md);background:var(--mgd-ui-info-bg);border:1px solid var(--mgd-ui-info-border);color:var(--mgd-ui-text)}.mgd-tools .mgd-kit-message p{margin:0;color:var(--mgd-ui-text)}'
+        . '.mgd-tools .mgd-kit-message--ok{background:var(--mgd-ui-success-bg);border-color:var(--mgd-ui-success-border)}.mgd-tools .mgd-kit-message--error{background:var(--mgd-ui-danger-bg);border-color:var(--mgd-ui-danger-border);border-width:2px}'
         // Hinweistafeln klar farbig: Info blau (Standard), Warnung gelb, Erfolg grün, Fehler rot
         . '.mgd-tools .notice-warning{background:var(--mgd-ui-warning-bg)!important;border-color:var(--mgd-ui-warning-border)!important}.mgd-tools .notice-success{background:var(--mgd-ui-success-bg)!important;border-color:var(--mgd-ui-success-border)!important}.mgd-tools .notice-error{background:var(--mgd-ui-danger-bg)!important;border-color:var(--mgd-ui-danger-border)!important}'
         // Warnung im Dunkeln klar gelb: 2px gelber Rand + gelbes Label, Fläche bleibt neutral (kein Braun, keine Streifen)
@@ -233,5 +244,5 @@ final class ToolsView
         . '.mgd-tools .button:disabled,.mgd-tools .button[disabled],.mgd-tools .button-primary:disabled,.mgd-tools .button-primary[disabled]{color:var(--mgd-ui-text-muted)!important;background:var(--mgd-ui-surface-2)!important;border-color:var(--mgd-ui-border-strong)!important;opacity:1}'
         // WP-Schließen-× wie im Original (altes Kit-CSS machte daraus einen großen Knopf)
         . '.mgd-tools .notice .notice-dismiss{position:absolute;top:0;right:1px;margin:0;padding:9px;min-height:0;min-width:0;width:auto;height:auto;border:0;background:none;box-shadow:none;color:var(--mgd-ui-text-muted)}.mgd-tools .notice .notice-dismiss::before{color:var(--mgd-ui-text-muted)}'
-        . '@media (max-width:782px){.mgd-tools-head__action .mgd-tools-check,.mgd-tools-head__action .mgd-tools-check .button{width:100%}.mgd-tools-table td:last-child,.mgd-tools-plugin{white-space:normal}.mgd-tools-actions{display:flex;flex-wrap:wrap;max-width:100%}.mgd-tools .mgd-ui-mode{flex-wrap:wrap}}';
+        . '@media (max-width:782px){.mgd-tools-head__action .mgd-tools-check,.mgd-tools-head__action .mgd-tools-check .button{width:100%}.mgd-tools-table:not(.mgd-tools-licstate) td:last-child,.mgd-tools-plugin{white-space:normal}.mgd-tools-actions{display:flex;flex-wrap:wrap;max-width:100%}.mgd-tools .mgd-ui-mode{flex-wrap:wrap}}';
 }

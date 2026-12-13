@@ -22,39 +22,80 @@ final class LicenseStatusCard
      */
     public static function html(array $state, string $sku, int $end, string $domain, int $checked, array $plugins, bool $hasToken, string $nonce): string
     {
+        $p = self::parts($state, $sku, $end, $domain, $checked, $plugins, $hasToken, $nonce);
+
+        return $p['state'] . $p['per'] . self::script();
+    }
+
+    /**
+     * Kasten "Dein Stand" und Tabelle je Plugin getrennt, damit die Seite dazwischen das Schlüsselfeld setzen kann
+     * @param array{valid:bool,tier:string,reason:string,source:string,entitlements:list<string>} $state
+     * @param list<array{name:string,pro:array<string,string>,ownPro?:bool}> $plugins
+     * @return array{state:string,per:string}
+     */
+    public static function parts(array $state, string $sku, int $end, string $domain, int $checked, array $plugins, bool $hasToken, string $nonce): array
+    {
         $allPro = [];
         foreach ($plugins as $p) {
             $allPro += $p['pro'];
         }
-        $b = LicenseBadge::of(array_keys($allPro), $state, $end);
+        // Datum steht in eigener Zeile, Schild nur Gültig / Abgelaufen
+        $b = LicenseBadge::of(array_keys($allPro), $state, 0);
         $art = $state['valid'] && $state['entitlements'] !== [] ? ToolsTexts::LIC_PRO : ToolsTexts::LIC_FREE;
-        $pkg = $sku === '' ? '–' : (self::PACKAGES[$sku] ?? ($allPro[$sku] ?? $sku));
-        $row = static fn (string $k, string $v): string => '<tr><th scope="row">' . Text::e($k) . '</th><td>' . $v . '</td></tr>';
-        $rows = $row(ToolsTexts::LIC_ART, Text::e($art))
-            . $row(ToolsTexts::LIC_PACKAGE, Text::e($pkg))
-            . $row(ToolsTexts::LIC_STATUS, '<span class="mgd-tools-badge mgd-tools-badge--' . Text::e($b['tone']) . '">' . Text::e($hasToken ? $b['status'] : ToolsTexts::LIC_NONE) . '</span>')
-            . $row(ToolsTexts::LIC_UNTIL, Text::e($end > 0 && $state['valid'] ? self::date($end) : '–'))
-            . $row(ToolsTexts::LIC_DOMAIN, Text::e($domain !== '' ? $domain : '–'))
-            . $row(ToolsTexts::LIC_LAST_CHECK, Text::e($checked > 0 ? self::date($checked, true) : '–'));
+        $pkg = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::packageName($sku, $allPro);
+        $f = static fn (string $k, string $v): string => '<div><dt>' . Text::e($k) . '</dt><dd>' . $v . '</dd></div>';
+        // grosse Kacheln: Status, Paket, Gültig bis, Domain. Klein darunter: Art, Zuletzt geprüft
+        $big = $f(ToolsTexts::LIC_STATUS, '<span class="mgd-tools-badge mgd-tools-badge--' . Text::e($b['tone']) . '">' . Text::e($hasToken ? $b['status'] : ToolsTexts::LIC_NONE) . '</span>')
+            . $f(ToolsTexts::LIC_PACKAGE, Text::e($pkg))
+            . $f(ToolsTexts::LIC_UNTIL, Text::e($end > 0 && $state['valid'] ? self::date($end) : '–'))
+            . $f(ToolsTexts::LIC_DOMAIN, Text::e($domain !== '' ? $domain : '–'));
+        $small = $f(ToolsTexts::LIC_ART, Text::e($art)) . $f(ToolsTexts::LIC_LAST_CHECK, Text::e($checked > 0 ? self::date($checked, true) : '–'));
+        $rows = '<dl class="mgd-ui-facts mgd-tools-licstate">' . $big . '</dl><dl class="mgd-ui-facts mgd-ui-facts--small">' . $small . '</dl>';
+        $next = \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::nextStep($state, $hasToken);
         $per = '';
+        $lab = static fn (string $l): string => ' data-label="' . Text::e($l) . '"';
         foreach ($plugins as $p) {
             $own = ($p['ownPro'] ?? false) === true;
             $pb = LicenseBadge::of(array_keys($p['pro']), $state, $end, $own);
             $what = $p['pro'] !== [] ? implode(', ', array_values($p['pro'])) : ($own ? \Mgd\WordPressMcp\Kit\License\LicenseCardTexts::OWN_WHAT : ToolsTexts::LIC_NO_PRO);
-            $per .= '<tr><th scope="row">' . Text::e(Tools::shortName($p['name'])) . '</th><td>' . Text::e($what) . '</td><td>' . LicenseBadge::html($pb) . '</td></tr>';
+            $in = $p['pro'] !== [] && $pb['tone'] === 'green';
+            // Enthalten: Ja / Nein, die Erklärung (z. B. gültig bis) nur als Hilfetext
+            $incl = $own ? '<span class="mgd-tools-incl" title="' . Text::e($pb['status']) . '">' . Text::e($pb['art']) . '</span>'
+                : '<span class="mgd-tools-incl mgd-tools-incl--' . ($in ? 'yes' : 'no') . '" title="' . Text::e($pb['status']) . '">' . Text::e($in ? ToolsTexts::LIC_YES : ToolsTexts::LIC_NO) . '</span>';
+            $per .= '<tr><th scope="row">' . Text::e(Tools::shortName($p['name'])) . '</th><td' . $lab(ToolsTexts::LIC_COL_WHAT) . '>' . Text::e($what) . '</td><td' . $lab(ToolsTexts::LIC_COL_ART) . '><span class="mgd-tools-art mgd-tools-art--' . ($in ? 'pro' : 'free') . '">' . Text::e($in ? ToolsTexts::LIC_PRO : ToolsTexts::LIC_FREE) . '</span></td><td' . $lab(ToolsTexts::LIC_COL_INCLUDED) . '>' . $incl . '</td></tr>';
         }
         $copy = $hasToken ? '<p class="mgd-tools-keycopy"><button type="button" class="button" data-mgd-keycopy data-nonce="' . Text::e($nonce) . '">' . Text::e(ToolsTexts::KEY_COPY) . '</button>'
             . ' <span class="mgd-tools-note" role="status" aria-live="polite" data-mgd-keycopy-msg></span></p>' : '';
 
-        // Pro buchen - nur wenn irgendwo Pro noch zu ist
-        $open = $allPro !== [] && array_diff(array_keys($allPro), $state['valid'] ? $state['entitlements'] : []) !== [];
-        $buy = $open ? '<p class="mgd-tools-buy"><a class="button mgd-ui-btn mgd-ui-btn--primary" href="' . Text::e(\Mgd\WordPressMcp\Kit\Account\Account::BASE . '/app/kaufen') . '" target="_blank" rel="noopener noreferrer">'
-            . Text::e(\Mgd\WordPressMcp\Kit\License\LicenseCardTexts::BUY) . '</a> <span class="mgd-tools-note">' . Text::e(\Mgd\WordPressMcp\Kit\License\LicenseCardTexts::BUY_HINT) . '</span></p>' : '';
+        // Pro buchen nur ohne aktives Pro, sonst Konto verwalten (Link zur Plattform)
+        $hasPro = $state['valid'] && $state['entitlements'] !== [];
+        $buy = $allPro !== [] && !$hasPro
+            ? '<p class="mgd-tools-buy"><a class="button mgd-ui-btn mgd-ui-btn--primary" href="' . Text::e(\Mgd\WordPressMcp\Kit\Account\Account::BASE . '/app/kaufen') . '" target="_blank" rel="noopener noreferrer">'
+                . Text::e(\Mgd\WordPressMcp\Kit\License\LicenseCardTexts::BUY) . '</a> <span class="mgd-tools-note">' . Text::e(\Mgd\WordPressMcp\Kit\License\LicenseCardTexts::BUY_HINT) . '</span></p>'
+            : ($hasPro ? '<p class="mgd-tools-buy"><a class="button mgd-ui-btn" href="' . Text::e(\Mgd\WordPressMcp\Kit\Account\Account::BASE . '/app') . '" target="_blank" rel="noopener noreferrer">'
+                . Text::e(\Mgd\WordPressMcp\Kit\License\LicenseCardTexts::MANAGE) . '</a> <span class="mgd-tools-note">' . Text::e(\Mgd\WordPressMcp\Kit\License\LicenseCardTexts::BUY_HINT) . '</span></p>' : '');
+        // Nächster Schritt als eigener Satz unter der Tabelle, nicht als Tabellenzeile
+        $nextHtml = $next !== '' ? '<p class="mgd-tools-next"><strong>' . Text::e(\Mgd\WordPressMcp\Kit\License\LicenseCardTexts::NEXT) . ':</strong> ' . Text::e($next) . '</p>' : '';
 
-        return '<section class="mgd-kit-section" aria-labelledby="mgd-tools-h-licstate"><h2 id="mgd-tools-h-licstate">' . Text::e(ToolsTexts::LIC_CARD) . '</h2>'
-            . '<table class="mgd-tools-table mgd-tools-licstate"><tbody>' . $rows . '</tbody></table>' . $copy . $buy
-            . ($per !== '' ? '<h3>' . Text::e(ToolsTexts::LIC_PER_PLUGIN) . '</h3><table class="mgd-tools-table mgd-tools-per"><tbody>' . $per . '</tbody></table>' : '')
-            . '</section>' . self::script();
+        $head = '<thead><tr><th scope="col">' . Text::e(ToolsTexts::LIC_COL_PLUGIN) . '</th><th scope="col">' . Text::e(ToolsTexts::LIC_COL_WHAT) . '</th><th scope="col">' . Text::e(ToolsTexts::LIC_COL_ART) . '</th><th scope="col">' . Text::e(ToolsTexts::LIC_COL_INCLUDED) . '</th></tr></thead>';
+
+        return [
+            'state' => '<section class="mgd-kit-section mgd-ui-card mgd-tools-stand" aria-labelledby="mgd-tools-h-licstate"><h2 id="mgd-tools-h-licstate">' . Text::e(ToolsTexts::LIC_CARD) . '</h2>'
+                . $rows . $nextHtml . ($copy . $buy !== '' ? '<div class="mgd-tools-stand-actions">' . $copy . $buy . '</div>' : '') . '</section>',
+            'per' => $per !== '' ? '<section class="mgd-kit-section mgd-ui-card" aria-labelledby="mgd-tools-h-licper"><h2 id="mgd-tools-h-licper">' . Text::e(ToolsTexts::LIC_PER_PLUGIN) . '</h2>'
+                . '<table class="mgd-tools-table mgd-ui-table mgd-tools-per">' . $head . '<tbody>' . $per . '</tbody></table></section>' : '',
+        ];
+    }
+
+    /** @return array{state:string,per:string} */
+    public static function partsForClient(LicenseClient $l, string $nonce): array
+    {
+        $plugins = [];
+        foreach (Tools::entries() as $e) {
+            $plugins[] = ['name' => (string) $e['name'], 'pro' => (array) $e['pro'], 'ownPro' => ($e['ownPro'] ?? false) === true];
+        }
+
+        return self::parts($l->state(), $l->packageSku(), $l->periodEnd(), $l->domain(), $l->checkedAt(), $plugins, $l->hasToken(), $nonce);
     }
 
     public static function forClient(LicenseClient $l, string $nonce): string
@@ -80,7 +121,7 @@ final class LicenseStatusCard
     }
 
     // Kopieren im Klick: ClipboardItem mit Promise (Safari), sonst Feld markiert + Hinweis. Schlüssel nicht im DOM lassen
-    private static function script(): string
+    public static function script(): string
     {
         return '<script>(function(){var b=document.querySelector("[data-mgd-keycopy]");if(!b||b.dataset.ready)return;b.dataset.ready="1";var m=document.querySelector("[data-mgd-keycopy-msg]");'
             . 'var get=function(){var f=new FormData();f.append("action","' . self::AJAX . '");f.append("_wpnonce",b.dataset.nonce);return fetch(window.ajaxurl||"admin-ajax.php",{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.success)throw 0;return j.data.key})};'

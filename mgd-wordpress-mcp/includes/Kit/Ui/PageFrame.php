@@ -35,7 +35,7 @@ final class PageFrame
 
     public static function close(): string
     {
-        return '</div>';
+        return '</div>' . Busy::script();
     }
 
     /** ganzer Rahmen, $body = fertiges HTML oder Funktion die HTML liefert */

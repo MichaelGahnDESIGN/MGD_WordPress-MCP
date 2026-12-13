@@ -19,7 +19,23 @@ final class PageFrame
     {
         $out = ToolsView::style() . UiFrame::open(self::CLASSES, $title, $intro, $actions, self::HEADER_END);
 
-        return $out . ($message !== '' ? '<div class="mgd-kit-message" role="status"><p>' . Text::e($message) . '</p></div>' : '');
+        if ($message === '') {
+            return $out;
+        }
+        $tone = self::tone($message);
+
+        // Fehler sagt der Screenreader sofort an (alert), alles andere höflich (status)
+        return $out . '<div class="mgd-kit-message mgd-kit-message--' . $tone . '" role="' . ($tone === 'error' ? 'alert' : 'status') . '"><p>' . Text::e($message) . '</p></div>';
+    }
+
+    // Farbe der Rückmeldung: Fehler rot, geklappt grün, sonst blau (Hinweis)
+    public static function tone(string $message): string
+    {
+        if (preg_match('/nicht geklappt|nicht richtig|nicht erreichbar|fehlgeschlagen|Fehler|Bitte lade die Seite neu/u', $message) === 1) {
+            return 'error';
+        }
+
+        return preg_match('/gespeichert|entfernt|geprüft|installiert|aktiviert|deaktiviert|verbunden|getrennt|aktualisiert/u', $message) === 1 ? 'ok' : 'info';
     }
 
     public static function close(): string

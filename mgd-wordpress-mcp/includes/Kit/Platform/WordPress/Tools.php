@@ -191,7 +191,8 @@ final class Tools
     }
 
     /**
-     * Reihenfolge im Untermenü: Übersicht, Plugins nach Titel, Lizenz, Einstellungen, Weitere Plugins
+     * Reihenfolge im Untermenü: Übersicht, Lizenz, Plugins nach Titel, Einstellungen, Weitere Plugins
+     * + Gruppen-Klassen für die Zwischenüberschriften (ToolsMenu)
      * @param list<array<int,mixed>> $items WP $submenu[PARENT]
      * @return list<array<int,mixed>>
      */
@@ -199,14 +200,14 @@ final class Tools
     {
         $rank = static fn (array $i): int => match ((string) ($i[2] ?? '')) {
             self::PARENT => 0,
-            self::PAGE_LICENSE => 2,
+            self::PAGE_LICENSE => 1,
             self::PAGE_SETTINGS => 3,
             self::PAGE_CATALOG => 4,
-            default => 1,
+            default => 2,
         };
         usort($items, static fn (array $a, array $b): int => [$rank($a), strcasecmp((string) ($a[0] ?? ''), (string) ($b[0] ?? ''))] <=> [$rank($b), 0]);
 
-        return array_values($items);
+        return ToolsMenu::decorate(array_values($items));
     }
 
     // Mischbetrieb: alte Kits (<=1.22.4) setzen das Flag auf true, neuere auf ihre Version > neuestes Kit druckt nochmal (später = gewinnt)
@@ -221,7 +222,7 @@ final class Tools
         }
         $GLOBALS[self::ACCENT_FLAG] = KitInfo::VERSION;
         $id = empty($done) ? 'mgd-tools-accent' : 'mgd-tools-accent-neu';
-        echo '<style id="' . $id . '">' . \Mgd\WordPressMcp\Kit\Ui\Accent::css(ToolsSettings::accent()) . '</style>';
+        echo '<style id="' . $id . '">' . \Mgd\WordPressMcp\Kit\Ui\Accent::css(ToolsSettings::accent()) . ToolsMenu::css() . '</style>';
     }
 
     public static function accentNeeded(mixed $done): bool

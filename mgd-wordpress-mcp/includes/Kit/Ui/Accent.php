@@ -173,11 +173,7 @@ final class Accent
             . $m . '>a.menu-top .wp-menu-name{color:var(--mgd-on-accent)}'
             . $m . ' .wp-menu-image img{opacity:1}' . $m . ' .wp-menu-image:before{color:var(--mgd-on-accent)!important}'
             . $m . '>a.menu-top:focus-visible{outline:2px solid var(--mgd-on-accent);outline-offset:-4px}'
-            // Untermenü dunkel, aktiver Punkt fett+unterstrichen (kein Balken links mehr)
-            . $m . ' .wp-submenu{background:#1d2327}'
-            . $m . ' .wp-submenu li.current a,' . $m . ' .wp-submenu li a:focus{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px}'
-            . $m . ' .wp-submenu a:hover{color:#fff}' . $m . ' .wp-submenu li a:focus-visible{outline:2px solid #fff;outline-offset:-2px}'
-            . $m . '.wp-has-current-submenu .wp-menu-arrow div,' . $m . '.wp-has-current-submenu .wp-menu-arrow{background:var(--mgd-accent)}'
+            // Untermenü (Rahmen, Gruppen, aktiver Punkt) kommt aus Platform/WordPress/ToolsMenu
             // MGD-Seiten: Hauptknopf + Links in der Primärfarbe
             . '.mgd-tools .button-primary,.mgd-tools .button-primary:focus{background:var(--mgd-accent);border-color:var(--mgd-accent);color:var(--mgd-on-accent)}'
             . '.mgd-tools .button-primary:hover{background:var(--mgd-accent-hover);border-color:var(--mgd-accent-hover);color:var(--mgd-on-accent-hover)}'
