@@ -76,7 +76,8 @@ final class ConfigPage
                 $nonce = (string) \wp_nonce_field(self::action($product, 'x'), '_mgd_cfg_nonce', true, false);
                 $body .= ConfigView::section([
                     'product' => $product, 'name' => (string) $e['name'], 'nonce' => $nonce,
-                    'exportUrl' => (string) \wp_nonce_url(\admin_url('admin-post.php?action=' . self::action($product, 'export')), self::action($product, 'export'), '_mgd_cfg_nonce'),
+                    // roh übergeben, ConfigView escaped selbst (wp_nonce_url macht sonst &amp;amp; und die Nonce fehlt)
+                    'exportUrl' => (string) \admin_url('admin-post.php?action=' . self::action($product, 'export') . '&_mgd_cfg_nonce=' . \wp_create_nonce(self::action($product, 'export'))),
                     'importAction' => (string) \admin_url('admin-post.php?action=' . self::action($product, 'import')),
                     'applyAction' => (string) \admin_url('admin-post.php?action=' . self::action($product, 'apply')),
                     'rollbackAction' => (string) \admin_url('admin-post.php?action=' . self::action($product, 'rollback')),

@@ -4,7 +4,7 @@
 
 - Neu: Unter MGD Tools gibt es jetzt die Seite "Konfiguration". Du kannst das Upload-Limit als Datei sichern und wieder einspielen. Vorher siehst du, was sich ändert. Der alte Stand wird als Snapshot gesichert (die letzten 10).
 - Aus Sicherheitsgründen nicht in der Datei: Sicherheitsprofil, alle Freigaben (Schreiben, Divi, Medien-Import, Wartung) und das Audit-Log. Eine fremde Datei kann also keinen Zugang öffnen. Lizenzschlüssel und Zugangsdaten sind nie drin.
-- Neuer Baukasten 1.26.0.
+- Neuer Baukasten 1.26.1.
 
 ## [2.5.5] - 2026-12-13
 

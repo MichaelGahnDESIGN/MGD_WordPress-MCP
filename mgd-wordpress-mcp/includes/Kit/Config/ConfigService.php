@@ -24,6 +24,17 @@ final class ConfigService implements ConfigAdapter
     ) {
     }
 
+    /** config/optionen.json laden, null = fehlt, kaputt oder falsches Produkt */
+    public static function catalogFrom(string $file, string $product): ?OptionCatalog
+    {
+        if (!is_file($file) || is_link($file) || filesize($file) > 524288) {
+            return null;
+        }
+        $cat = OptionCatalog::fromJson((string) file_get_contents($file));
+
+        return $cat !== null && $cat->product === $product ? $cat : null;
+    }
+
     public function catalog(): OptionCatalog
     {
         return $this->catalog;

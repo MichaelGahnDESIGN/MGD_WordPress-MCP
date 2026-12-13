@@ -12,7 +12,8 @@ final class OptionCatalog
     public const ID_RE = '/^[a-z][a-z0-9_]{0,63}$/D';
     // set = Liste aus festen Werten (Reihenfolge zählt), z. B. Netzwerke
     public const TYPES = ['bool', 'int', 'float', 'string', 'enum', 'set', 'color'];
-    public const MAX_OPTIONS = 400;
+    // 700 wegen Infobanner (25 Banner x 22 Felder)
+    public const MAX_OPTIONS = 700;
     public const COLOR_RE = '/^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/D';
 
     /** @param array<string,array<string,mixed>> $options id => Definition */
@@ -98,7 +99,7 @@ final class OptionCatalog
             'id' => $id, 'type' => $type, 'default' => $o['default'] ?? null, 'exportable' => $exportable, 'sensitive' => $sensitive,
             'pro' => isset($o['pro']) && is_string($o['pro']) && preg_match('/^[a-z0-9]+(?:[-:][a-z0-9]+)*$/D', $o['pro']) === 1 ? $o['pro'] : null,
             'min' => is_numeric($o['min'] ?? null) ? $o['min'] + 0 : null, 'max' => is_numeric($o['max'] ?? null) ? $o['max'] + 0 : null,
-            'maxLength' => is_int($o['maxLength'] ?? null) ? min(2000, max(1, $o['maxLength'])) : 200, 'enum' => $enum, 'requires' => null,
+            'maxLength' => is_int($o['maxLength'] ?? null) ? min(8000, max(1, $o['maxLength'])) : 200, 'enum' => $enum, 'requires' => null,
         ];
         if (array_key_exists('pro', $o) && $def['pro'] === null) {
             return null;

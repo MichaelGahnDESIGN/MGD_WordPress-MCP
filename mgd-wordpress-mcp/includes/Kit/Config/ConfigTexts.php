@@ -31,6 +31,8 @@ final class ConfigTexts
     public const LOCKED = 'Diese Einstellungen brauchen Pro und werden nicht übernommen: %s';
     public const OTHER_SCHEMA = 'Die Datei stammt von einer anderen Plugin-Version. Alle Einstellungen sind bekannt, du kannst sie trotzdem prüfen.';
     public const SKIPPED = 'Nicht in der Datei, weil sie wie ein Geheimnis oder eine Adresse aussehen: %s';
+    public const GLOBAL_HINT = 'Gilt für die Werte unter „Alle Verkaufskanäle“. Abweichungen einzelner Verkaufskanäle bleiben unverändert.';
+    public const RELOAD = 'Lade die Seite neu, bevor du in einem anderen Reiter etwas speicherst.';
     public const BOOL_ON = 'an';
     public const BOOL_OFF = 'aus';
     public const EMPTY = '(leer)';
