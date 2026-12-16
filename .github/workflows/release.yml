@@ -74,7 +74,8 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
-            gh release upload "${RELEASE_TAG}" mgd-wordpress-mcp.zip mgd-wordpress-mcp.zip.sha256 --clobber
+            # Release wird von Hand mit getestetem ZIP angelegt, hier nie überschreiben
+            echo "Release ${RELEASE_TAG} existiert schon, Assets bleiben unverändert."
           else
             gh release create "${RELEASE_TAG}" mgd-wordpress-mcp.zip mgd-wordpress-mcp.zip.sha256 --target "${GITHUB_SHA}" --generate-notes --title "MGD WordPress MCP ${RELEASE_TAG}"
           fi
