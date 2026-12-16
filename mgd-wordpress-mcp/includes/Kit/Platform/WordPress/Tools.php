@@ -343,6 +343,12 @@ final class Tools
                 AccountLink::handle();
             }
         });
+        // Stand fürs Verbinden-Fenster (Kit 1.27), nur der Besitzer
+        \add_action('wp_ajax_' . AccountLink::STATE_AJAX, static function () use ($own): void {
+            if ($own()) {
+                AccountLink::stateAjax();
+            }
+        });
         // Kasten "MGD Tools" auf Dashboard > Aktualisierungen (Kit 1.23), nur der Besitzer zeichnet + antwortet
         \add_action('core_upgrade_preamble', static function () use ($own): void {
             if ($own()) {

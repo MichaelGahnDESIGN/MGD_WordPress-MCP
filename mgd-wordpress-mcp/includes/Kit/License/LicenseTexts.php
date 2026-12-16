@@ -7,6 +7,10 @@ namespace Mgd\WordPressMcp\Kit\License;
 // Sätze zum Lizenzstatus, nie mit Schlüssel drin
 final class LicenseTexts
 {
+    // Warnung Tagescheck (Kit 1.29): Pro bleibt an, keine Sperre
+    public const INTEGRITY_WARN = 'Einige Dateien von %s weichen vom Original ab. Pro bleibt aktiv. Bitte das Plugin neu installieren, deine Einstellungen bleiben erhalten.';
+    public const INTEGRITY_MAIL_SUBJECT = '[%s] %s: Dateien weichen vom Original ab';
+    public const INTEGRITY_MAIL_BODY = "Hallo,\n\nder tägliche Check von %s auf %s hat Dateien gefunden, die nicht zum Original-Paket (Version %s) passen:\n\n%s\n\nPro bleibt aktiv, es wurde nichts abgeschaltet und nichts gelöscht.\nWenn du die Dateien nicht selbst geändert hast, installiere das Plugin bitte neu (aktuelles Paket aus deinem Kundenkonto). Deine Einstellungen bleiben dabei erhalten.\n\nDiese Nachricht wurde von deiner eigenen Website verschickt. Es wurden keine Daten an Michael Gahn DESIGN übertragen.\n";
     public const FREE_TAIL = ' Das Plugin läuft mit den Free-Funktionen.';
 
     private const REASONS = [

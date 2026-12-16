@@ -80,7 +80,11 @@ final class ToolsPages
             $nonce = static fn (string $a): string => (string) \wp_create_nonce($a);
             $rows = [...self::rows($fresh, $lic, $nonce), ...self::inactiveRows(Tools::owner(), $nonce)];
             $at = $lic->enabled() ? $lic->checkedAt() : 0;
-            $account = AccountCard::html(AccountLink::status($fresh), (string) \wp_nonce_field(AccountLink::ACTION, AccountLink::NONCE, true, false), (string) \admin_url('admin-post.php'));
+            $account = AccountCard::html(AccountLink::status($fresh), (string) \wp_nonce_field(AccountLink::ACTION, AccountLink::NONCE, true, false), (string) \admin_url('admin-post.php'), [
+                'ajax' => (string) \admin_url('admin-ajax.php'),
+                'nonce' => (string) \wp_create_nonce(AccountLink::STATE_AJAX),
+                'flash' => is_string($_GET['mgd_acc'] ?? null) ? (string) $_GET['mgd_acc'] : '',
+            ]);
             echo ToolsView::overview($rows, (string) \wp_nonce_field(Tools::CHECK_ACTION, Tools::NONCE, true, false), $msg, $installs, $at > 0 ? (string) \wp_date('d.m.Y H:i', $at) : '', $installAll, $account);
         } catch (\Throwable) {
             echo PageFrame::error();

@@ -19,6 +19,7 @@ final class Updater
     public const HOSTS = ['github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com'];
     public const DETAILS_URL = 'https://theme.michael-gahn.de/plugins';
     public const ERR = 'mgd_kit_update';
+    public const NEEDS_LICENSE = 'Lizenz nötig: Für dieses Update braucht der Shop eine gültige Lizenz. Prüfe deine Lizenz und ob „Installation melden“ eingeschaltet ist. Es wurde nichts installiert.';
 
     private readonly string $slug;
     private readonly string $cacheKey;
@@ -280,6 +281,9 @@ final class Updater
             return self::error('Update abgebrochen: Keine temporäre Datei möglich.');
         }
         $url = $u->downloadUrl;
+        if ($u->platform) {
+            return $this->fetchPrivate($u, $tmp);
+        }
         for ($hop = 0; $hop <= self::MAX_HOPS; ++$hop) {
             if (!is_string($url) || !self::allowedUrl($url)) {
                 break;
@@ -300,6 +304,24 @@ final class Updater
         \wp_delete_file($tmp);
 
         return self::error('Update abgebrochen: Der Download von GitHub hat nicht geklappt oder kam von einer nicht erlaubten Adresse.');
+    }
+
+    // eine Anfrage, keine Weiterleitung > Schlüssel geht nirgends anders hin
+    private function fetchPrivate(UpdateInfo $u, string $tmp): mixed
+    {
+        $key = $this->client->downloadKey($u->downloadUrl);
+        $code = 401;
+        if ($key !== null) {
+            $res = \wp_safe_remote_get($u->downloadUrl, ['timeout' => 300, 'redirection' => 0, 'stream' => true, 'filename' => $tmp,
+                'limit_response_size' => $u->size + 1, 'headers' => ['Authorization' => 'Bearer ' . $key]]);
+            $code = \is_wp_error($res) ? 0 : (int) \wp_remote_retrieve_response_code($res);
+        }
+        if ($code === 200) {
+            return $tmp;
+        }
+        \wp_delete_file($tmp);
+
+        return self::error($code === 401 || $code === 403 ? self::NEEDS_LICENSE : 'Update abgebrochen: Der Download hat nicht geklappt. Bitte später noch einmal versuchen.');
     }
 
     private static function error(string $msg): \WP_Error

@@ -12,14 +12,20 @@ final class CatalogState
      * @param array<string,mixed> $plugins wie get_plugins() (Datei => Header)
      * @param list<string> $active aktive Plugin-Dateien
      * @param mixed $updates site_transient update_plugins
+     * @param array<string,string> $themes Theme-Ordner => Version (wp_get_themes), Vergleich ohne Groß/klein
+     * @param list<string> $activeThemes Stylesheet + Template vom aktiven Theme (Child zählt fürs Eltern-Theme mit)
      * @return list<array<string,mixed>> + installed, active, installedVersion, updateFile, file, state
      */
-    public static function apply(array $items, array $plugins, array $active, mixed $updates, bool $canUpdate): array
+    public static function apply(array $items, array $plugins, array $active, mixed $updates, bool $canUpdate, array $themes = [], array $activeThemes = []): array
     {
         $offers = is_object($updates) && is_array($updates->response ?? null) ? $updates->response : [];
         $out = [];
         foreach ($items as $it) {
             $it += ['installed' => false, 'active' => false, 'installedVersion' => '', 'updateFile' => ''];
+            if (($it['kind'] ?? 'plugin') === 'theme') {
+                $out[] = self::theme($it, $themes, $activeThemes);
+                continue;
+            }
             $file = self::match($it, $plugins);
             // Datei fürs An/Aus (PluginToggle)
             $it['file'] = $file;
@@ -45,6 +51,49 @@ final class CatalogState
         return $out;
     }
 
+    // Theme: nur über den Ordnernamen aus dem Feed, nie Update/An-Aus hier (läuft über Design > Themes)
+    private static function theme(array $it, array $themes, array $activeThemes): array
+    {
+        $want = array_values(array_filter((array) ($it['themeDirs'] ?? []), 'is_string'));
+        $lower = [];
+        foreach ($themes as $d => $v) {
+            $lower[strtolower((string) $d)] = (string) $v;
+        }
+        $act = array_map(static fn ($d): string => strtolower((string) $d), $activeThemes);
+        $hit = '';
+        foreach ($want as $d) {
+            if (array_key_exists($d, $lower) && ($hit === '' || in_array($d, $act, true))) {
+                $hit = $d;
+            }
+        }
+        $has = $hit !== '';
+        $it['file'] = '';
+        $it['updateFile'] = '';
+        $it['installed'] = $has;
+        $it['active'] = $has && in_array($hit, $act, true);
+        $it['installedVersion'] = $has ? $lower[$hit] : '';
+        $it['state'] = $has ? 'installed' : 'available';
+
+        return $it;
+    }
+
+    /** @return array{0:array<string,string>,1:list<string>} Ordner => Version, aktive Ordner */
+    public static function wpThemes(): array
+    {
+        $list = [];
+        foreach (function_exists('wp_get_themes') ? (array) \wp_get_themes() : [] as $dir => $t) {
+            $list[(string) $dir] = is_object($t) && method_exists($t, 'get') ? (string) $t->get('Version') : '';
+        }
+        $act = [];
+        foreach (['get_stylesheet', 'get_template'] as $fn) {
+            if (function_exists($fn)) {
+                $act[] = (string) $fn();
+            }
+        }
+
+        return [$list, array_values(array_unique($act))];
+    }
+
     /** @param list<array<string,mixed>> $items */
     public static function fromWp(array $items): array
     {
@@ -58,7 +107,9 @@ final class CatalogState
             }
             $updates = function_exists('get_site_transient') ? \get_site_transient('update_plugins') : null;
 
-            return self::apply($items, $plugins, $active, $updates, \current_user_can('update_plugins'));
+            [$themes, $activeThemes] = self::wpThemes();
+
+            return self::apply($items, $plugins, $active, $updates, \current_user_can('update_plugins'), $themes, $activeThemes);
         } catch (\Throwable) {
             return self::apply($items, [], [], null, false);
         }

@@ -45,7 +45,8 @@ final class CatalogItems
             'description' => is_string($it['description'] ?? null) ? Text::plain($it['description'], 500) : '',
             'version' => is_string($it['version'] ?? null) ? ltrim(Text::plain($it['version'], 30), 'vV') : '',
             // Link immer selbst bauen, nie aus den Daten
-            'url' => Recommendations::DETAILS_PREFIX . $slug,
+            'url' => Recommendations::detailsUrl($slug, $it),
+            'kind' => $f['kind'],
             'category' => $f['category'],
             'features' => $f['features'],
             'tags' => $f['tags'],

@@ -55,10 +55,11 @@ final class ToolsMenu
             . $sub . ' li{margin:0}'
             // Links gleich hoch, alte Unterstreichung weg
             . $sub . ' li>a{display:block;padding:10px 12px;margin:2px 0;border-radius:8px;color:#e2e4e7;font-size:14px;font-weight:400;line-height:1.5;text-decoration:none}'
-            . $sub . ' li>a:hover{background:rgba(255,255,255,.12);color:#fff}'
+            // WP-Kern setzt beim Hover inset-Schatten links (weisser Rand) > weg
+            . $sub . ' li>a:hover{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}'
             . $sub . ' li>a:focus-visible{outline:2px solid #fff;outline-offset:-2px;box-shadow:none;color:#fff}'
             // aktiver Punkt weiss + fett
-            . $sub . ' li.current>a,' . $sub . ' li.current>a:hover,' . $sub . ' li.current>a:focus{background:#fff;color:#1d2327;font-weight:600;text-decoration:none}'
+            . $sub . ' li.current>a,' . $sub . ' li.current>a:hover,' . $sub . ' li.current>a:focus{background:#fff;color:#1d2327;font-weight:600;text-decoration:none;box-shadow:none}'
             . $sub . ' li.current>a:focus-visible{outline:2px solid var(--mgd-accent);outline-offset:-2px}'
             // Kopf im Flyout (Menü eingeklappt)
             . $sub . ' .wp-submenu-head{background:transparent;color:#fff;font-size:14px;font-weight:700;padding:10px 12px}'

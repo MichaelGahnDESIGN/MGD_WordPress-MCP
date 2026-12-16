@@ -191,14 +191,38 @@ final class ToolsView
         . '.mgd-tools .mgd-kit-section h2{font-size:var(--mgd-ui-text-lg);margin:var(--mgd-ui-space-4) 0 var(--mgd-ui-space-3)}'
         . '.mgd-tools .mgd-ui-acc{padding:var(--mgd-ui-space-5)}.mgd-tools .mgd-ui-acc h2{margin:0}'
         . '.mgd-tools-table:not(.mgd-tools-licstate) td:last-child{white-space:nowrap}'
-        // Lizenz je Plugin am Handy untereinander
-        . '@media (max-width:600px){.mgd-tools-per,.mgd-tools-per tbody,.mgd-tools-per tr,.mgd-tools-per th,.mgd-tools-per td{display:block;width:auto;text-align:left}.mgd-tools-per tr{padding:10px 0;border-top:1px solid var(--mgd-ui-border)}.mgd-tools-per th,.mgd-tools-per td{border:0;padding:2px 0;overflow-wrap:break-word}}'
         // Dein Stand: Kacheln kommen aus mgd-ui.css (.mgd-ui-facts)
         . '.mgd-tools-licstate{margin-bottom:var(--mgd-ui-space-4)}'
-        // Tabelle je Plugin: grössere Zeilen, Ja/Nein ruhig, Free/Pro klar getrennt
-        . '.mgd-tools-per th,.mgd-tools-per td{padding:var(--mgd-ui-space-4) var(--mgd-ui-space-3);font-size:var(--mgd-ui-text-md)}.mgd-tools-per thead th{font-size:var(--mgd-ui-text-sm)}'
-        . '.mgd-tools-art{font-weight:650}.mgd-tools-art--free{color:var(--mgd-ui-text-muted);font-weight:400}.mgd-tools-art--pro{color:var(--mgd-ui-heading)}'
-        . '.mgd-tools-incl{font-weight:600;color:var(--mgd-ui-heading);cursor:help}.mgd-tools-incl--no{color:var(--mgd-ui-text-muted);font-weight:400}'
+        // Freigeschaltet je Plugin: Pro-Liste + kostenlose als Namen, grün = frei, blau = Pro ansehen
+        . '.mgd-tools-per-lead{margin:0 0 var(--mgd-ui-space-4);color:var(--mgd-ui-text-muted)}'
+        . '.mgd-tools-per h3{margin:var(--mgd-ui-space-5) 0 var(--mgd-ui-space-2);font-size:var(--mgd-ui-text-sm);font-weight:600;color:var(--mgd-ui-text-muted);text-transform:uppercase;letter-spacing:.05em}'
+        . '.mgd-tools-pro,.mgd-tools-free{list-style:none;margin:0;padding:0}'
+        . '.mgd-tools-pro li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;margin:0;padding:var(--mgd-ui-space-4) 0;border-top:1px solid var(--mgd-ui-border)}.mgd-tools-pro li:first-child{border-top:0}'
+        . '.mgd-tools-pro-name{font-weight:600;font-size:var(--mgd-ui-text-md);color:var(--mgd-ui-heading)}.mgd-tools-pro-what{grid-column:1;color:var(--mgd-ui-text-muted);font-size:var(--mgd-ui-text-sm)}'
+        . '.mgd-tools-pro-side{grid-column:2;grid-row:1/span 2;text-align:right}.mgd-tools-pro-state,.mgd-tools-pro-hint{display:block}.mgd-tools-pro-hint{font-size:var(--mgd-ui-text-sm);color:var(--mgd-ui-text-muted)}'
+        . '.mgd-tools-pro-state{font-weight:600;color:var(--mgd-ui-text-muted)}.mgd-tools-pro-state--on,.mgd-tools-pro-state--on+.mgd-tools-pro-hint{color:var(--mgd-ui-success)}.mgd-tools-pro-state--on::before{content:"\\2713";margin-right:6px;font-weight:700}'
+        . '.mgd-ui a.mgd-tools-pro-link{display:inline-block;margin-top:4px;color:var(--mgd-ui-info);font-weight:600;text-decoration:none}.mgd-ui a.mgd-tools-pro-link:hover,.mgd-ui a.mgd-tools-pro-link:focus-visible{text-decoration:underline}'
+            // Verbinden-Fenster (1.27) Erfolg gruen, Fehler rot, hell+dunkel ueber Tokens
+            . '.mgd-ui .mgd-acc-modal{width:min(420px,calc(100vw - 32px));padding:28px 28px 24px;border:1px solid var(--mgd-ui-border);border-radius:14px;background:var(--mgd-ui-bg);color:var(--mgd-ui-text);box-shadow:0 18px 50px rgba(0,0,0,.35)}'
+            . '.mgd-ui .mgd-acc-modal::backdrop{background:rgba(17,18,20,.6)}'
+            . '.mgd-ui .mgd-acc-modal h2{margin:0 0 6px;font-size:20px;line-height:1.3;color:var(--mgd-ui-heading)}'
+            . '.mgd-ui .mgd-acc-modal p{margin:0 0 20px;color:var(--mgd-ui-text-muted)}'
+            . '.mgd-ui .mgd-acc-modal__mark{width:44px;height:44px;margin-bottom:14px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--mgd-ui-success);color:var(--mgd-ui-success)}'
+            . '.mgd-ui .mgd-acc-modal--fail .mgd-acc-modal__mark{border-color:var(--mgd-ui-accent);color:var(--mgd-ui-accent)}'
+            . '.mgd-ui .mgd-acc-modal__actions{display:flex;flex-wrap:wrap;gap:10px;margin:0}.mgd-ui .mgd-acc-modal__actions form{margin:0}'
+            . '.mgd-ui .mgd-acc-modal__x-form{position:absolute;top:12px;right:12px;margin:0}'
+            . '.mgd-ui .mgd-acc-modal__x{width:36px;height:36px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:var(--mgd-ui-text-muted);cursor:pointer}'
+            . '.mgd-ui .mgd-acc-modal__x:hover{background:var(--mgd-ui-surface);color:var(--mgd-ui-heading)}.mgd-ui .mgd-acc-modal__x:focus-visible{outline:2px solid var(--mgd-ui-heading);outline-offset:2px}'
+            // Knoepfe im Fenster: WP-Kern faerbt sie beim Fokus blau, hier fest
+            . '.mgd-ui .mgd-acc-modal .mgd-ui-btn--primary,.mgd-ui .mgd-acc-modal .mgd-ui-btn--primary:hover,.mgd-ui .mgd-acc-modal .mgd-ui-btn--primary:focus{background:var(--mgd-ui-accent);border-color:var(--mgd-ui-accent);color:var(--mgd-ui-on-accent)}'
+            . '.mgd-ui .mgd-acc-modal .mgd-ui-btn--primary:hover{background:var(--mgd-ui-accent-hover);border-color:var(--mgd-ui-accent-hover)}'
+            . '.mgd-ui .mgd-acc-modal .mgd-ui-btn:not(.mgd-ui-btn--primary),.mgd-ui .mgd-acc-modal .mgd-ui-btn:not(.mgd-ui-btn--primary):focus{background:transparent;border-color:var(--mgd-ui-border-strong);color:var(--mgd-ui-heading)}'
+            . '.mgd-ui .mgd-acc-modal .mgd-ui-btn:focus-visible{outline:2px solid var(--mgd-ui-heading);outline-offset:2px;box-shadow:none}'
+            // Pro ansehen blau, die Linkregeln vom Rahmen färben sonst rot (1.26.10)
+            . '.mgd-tools .mgd-kit-section a.mgd-tools-pro-link,.mgd-tools .mgd-kit-section a.mgd-tools-pro-link:hover{color:var(--mgd-ui-info)!important}'
+        . '.mgd-tools-free{display:flex;flex-wrap:wrap;gap:6px}.mgd-tools-free li{margin:0;padding:3px 10px;border:1px solid var(--mgd-ui-border);border-radius:999px;background:var(--mgd-ui-surface-2);font-size:var(--mgd-ui-text-sm)}'
+        // Handy: Status unter den Namen
+        . '@media (max-width:600px){.mgd-tools-pro li{grid-template-columns:1fr}.mgd-tools-pro-side{grid-column:1;grid-row:auto;text-align:left}}'
         // Sprungleiste oben, Abschnitte rutschen nicht unter die Admin-Leiste
         . '.mgd-tools-anchors{display:flex;flex-wrap:wrap;gap:var(--mgd-ui-space-2) var(--mgd-ui-space-5);margin:0 0 var(--mgd-ui-space-5);padding:0 var(--mgd-ui-space-2)}'
         . '.mgd-tools-anchors a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}.mgd-tools-anchors a:hover{text-decoration:underline}'
@@ -227,7 +251,7 @@ final class ToolsView
         // Vorschau Menüpunkt wie WP-Admin Menü
         . '.mgd-tools .mgd-tools-preview__menu{display:inline-block;padding:6px 12px;border-radius:6px;font-size:14px;font-weight:600;line-height:1.4}'
         // Links in Karten fest (Divi-Admin färbte sie weiß), fremde WP-Hinweise immer lesbar
-        . '.mgd-tools .mgd-kit-section a:not(.button):not(.mgd-ui-btn){color:var(--mgd-tools-link, var(--mgd-ui-accent-text))!important}'
+        . '.mgd-tools .mgd-kit-section a:not(.button):not(.mgd-ui-btn):not(.mgd-tools-pro-link){color:var(--mgd-tools-link, var(--mgd-ui-accent-text))!important}'
         // WP-Textknöpfe (button-link) nicht WP-Blau, auch im Dunkeln lesbar (Abnahme 1.22.1)
         . '.mgd-tools .button-link,.mgd-tools .button-link:hover,.mgd-tools .button-link:focus{color:var(--mgd-tools-link, var(--mgd-ui-accent-text))!important}'
         // Auswahl + Zahlenfelder mind. 44px hoch

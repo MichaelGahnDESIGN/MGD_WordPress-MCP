@@ -54,7 +54,9 @@ final class LicenseClient
         try {
             $st = $this->state();
 
-            return $st['valid'] && ($this->has($entitlement) || in_array($st['tier'], ['pro', 'complete', 'agency'], true));
+            // nur noch entitlements, keine tier-Abkürzung mehr (Befund 14.12. + Michael: Theme-Lizenz und Plugins getrennt)
+            // Bundles (Komplett/Agentur) stehen aufgelöst in entitlements, die verlieren nix
+            return $st['valid'] && $this->has($entitlement);
         } catch (\Throwable) {
             return false;
         }
@@ -73,13 +75,23 @@ final class LicenseClient
         return $this->watermark;
     }
 
-    // Dateien verändert? Dann nur Pro aus, Free bleibt (Kit 1.25.0, DailyCheck::filesChanged)
+    // Dateien verändert? Seit Kit 1.29 nur Warnung, Pro bleibt an (Regel 15.12.: erst warnen, sperren nur nach Michaels Bestätigung)
     public function withIntegrity(\Closure $filesChanged): static
     {
         $this->integrity = $filesChanged;
         $this->memo = null;
 
         return $this;
+    }
+
+    /** Tagescheck hat veränderte Dateien gefunden? Nur für den Hinweis, schaltet nix ab */
+    public function filesChanged(): bool
+    {
+        try {
+            return $this->integrity !== null && ($this->integrity)() === true;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     public function isPro(): bool
@@ -207,16 +219,9 @@ final class LicenseClient
         }
     }
 
-    // Prüfsummen weichen ab > wie keine Lizenz (Free läuft weiter), sonst unverändert
+    // Prüfsummen-Befund ändert den Lizenzstand nicht mehr (nur warnen), Sperre gibts nur serverseitig nach Bestätigung
     private function guard(array $state): array
     {
-        try {
-            if ($state['valid'] && $this->integrity !== null && ($this->integrity)() === true) {
-                return self::free('files_changed');
-            }
-        } catch (\Throwable) {
-        }
-
         return $state;
     }
 

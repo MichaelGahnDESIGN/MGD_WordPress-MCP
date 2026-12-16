@@ -633,3 +633,7 @@
 .mgd-kit-catalog__actions .mgd-tools-toggle .button {
   min-height: 36px;
 }
+
+/* Tag-Pillen auf Theme-Karten (Template, Theme) */
+.mgd-kit-catalog__pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.mgd-kit-catalog__pills li{margin:0;padding:2px 10px;border:1px solid currentColor;border-radius:999px;font-size:12px;line-height:1.5;opacity:.85}

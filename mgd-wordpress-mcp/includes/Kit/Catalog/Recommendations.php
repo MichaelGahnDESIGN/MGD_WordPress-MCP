@@ -15,11 +15,19 @@ final class Recommendations
     public const SHARED_REPOS = ['michathemev5_jtl-shop-5'];
     public const URL_PREFIX = 'https://theme.michael-gahn.de/api/v1/recommendations/';
     public const DETAILS_PREFIX = 'https://theme.michael-gahn.de/plugins/';
+    // Themes in der Kollektion (kind=theme im Feed) > Detailseite unter /downloads/ (Plattform CatalogDetailPage), nie Installieren
+    public const THEME_DETAILS_PREFIX = 'https://theme.michael-gahn.de/downloads/';
+    public const MAX_THEME_DIRS = 5;
+    public const THEME_CATEGORY = 'Template';
+    public const THEME_TAGS = ['Template', 'Theme'];
+    // WP-Theme-Ordner (MichaTheme), Groß/klein erlaubt, kein Punkt vorne
+    public const THEME_DIR_RE = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/D';
     public const CATALOG_PREFIX = 'https://theme.michael-gahn.de/downloads?plattform=';
     public const TTL = 900;
     // Speicher-Format: alter Speicher (ohne Bilder/Kategorien) gilt nach Update nicht mehr als frisch > sofort neu holen
     // 3 = eigene Karte bleibt drin, wenn hideSelf aus (Kit 1.16.1)
-    public const FORMAT = 3;
+    // 4 = kind/themeDirs (Themes in der Kollektion, Kit 1.28)
+    public const FORMAT = 4;
     public const PAUSE = 300;
     public const STALE_MAX = 604800;
     public const MAX_ITEMS = 80;
@@ -28,7 +36,7 @@ final class Recommendations
     public const REPO_RE = '/^[A-Za-z0-9_.-]{1,100}$/D';
     public const REPO_FIELDS = ['repo', 'repository', 'github'];
     // Katalog-Felder für die Karten (Kategorie, Häkchen, Erkennung installiert, Update-Datei, Bilder)
-    public const CATEGORIES = ['Marketing', 'Medien', 'Administration', 'Kommunikation', 'Gestaltung', 'Barrierefreiheit', 'Weitere'];
+    public const CATEGORIES = ['Marketing', 'Medien', 'Administration', 'Kommunikation', 'Gestaltung', 'Barrierefreiheit', 'Template', 'Weitere'];
     public const CATEGORY_DEFAULT = 'Weitere';
     public const MAX_FEATURES = 5;
     public const FEATURE_LEN = 80;
@@ -225,13 +233,48 @@ final class Recommendations
             'name' => $name,
             'description' => is_string($row['description'] ?? null) ? Text::plain($row['description'], 500) : '',
             'version' => is_string($row['version'] ?? null) ? ltrim(Text::plain($row['version'], 30), 'vV') : '',
-            'url' => self::DETAILS_PREFIX . $slug,
+            'url' => self::detailsUrl($slug, $row),
         ] + self::catalogFields($row);
+    }
+
+    // Link immer selbst bauen: Theme > /themes/, sonst /plugins/
+    public static function detailsUrl(string $slug, array $row): string
+    {
+        return (self::isTheme($row) ? self::THEME_DETAILS_PREFIX : self::DETAILS_PREFIX) . $slug;
+    }
+
+    // Preis-Text auf der Karte (Theme: Free + Pro freigegeben von Michael 15.12.)
+    public static function priceLabel(array $it): string
+    {
+        if (($it['kind'] ?? 'plugin') === 'theme') {
+            return ($it['tier'] ?? 'paid') === 'free' ? 'Kostenlos' : 'Free + Pro';
+        }
+
+        return ($it['tier'] ?? 'paid') === 'free' ? 'Kostenlos' : 'Kostenpflichtig';
+    }
+
+    // Tag-Pillen nur bei Themes (Template, Theme), Plugins wie gehabt ohne
+    public static function pills(array $it): string
+    {
+        if (($it['kind'] ?? 'plugin') !== 'theme') {
+            return '';
+        }
+        $li = '';
+        foreach (array_slice((array) ($it['tags'] ?? []), 0, 2) as $t) {
+            $li .= '<li>' . Text::e((string) $t) . '</li>';
+        }
+
+        return $li === '' ? '' : '<ul class="mgd-kit-catalog__pills" aria-label="Tags">' . $li . '</ul>';
+    }
+
+    public static function isTheme(array $row): bool
+    {
+        return ($row['kind'] ?? null) === 'theme';
     }
 
     /**
      * neue Katalog-Felder, alles optional. Alte Speicherstände ohne die Felder kriegen die Standards
-     * @return array{category:string,features:list<string>,tags:list<string>,basenames:list<string>,updateProduct:?string,tier:string,iconUrl:?string,imageUrl:?string,imageAlt:string,accent:?string}
+     * @return array{kind:string,themeDirs:list<string>,category:string,features:list<string>,tags:list<string>,basenames:list<string>,updateProduct:?string,tier:string,iconUrl:?string,imageUrl:?string,imageAlt:string,accent:?string}
      */
     public static function catalogFields(array $row): array
     {
@@ -239,8 +282,37 @@ final class Recommendations
         $image = self::mediaUrl($row['imageUrl'] ?? null);
         $upd = $row['updateProduct'] ?? null;
         $tier = $row['tier'] ?? 'free';
+        if (self::isTheme($row)) {
+            // Theme: Kategorie + Tags fest, nix zum Installieren/Updaten über den Plugin-Weg
+            // Ordnername aus dem ZIP (michatheme-v5-woocommerce) und alte Namen (MichaThemeV5), String oder Liste
+            // aus dem Zwischenspeicher kommt schon themeDirs (bereinigt), vom Server themeDir > beides lesen, sonst ist der Ordner nach 15 Min weg
+            $dirs = [];
+            $raw = $row['themeDir'] ?? ($row['themeDirs'] ?? null);
+            foreach (array_slice(is_array($raw) ? array_values($raw) : [$raw], 0, 10) as $d) {
+                if (is_string($d) && preg_match(self::THEME_DIR_RE, $d) === 1 && !in_array(strtolower($d), $dirs, true)) {
+                    $dirs[] = strtolower($d);
+                }
+            }
+
+            return [
+                'kind' => 'theme',
+                'themeDirs' => array_slice($dirs, 0, self::MAX_THEME_DIRS),
+                'category' => self::THEME_CATEGORY,
+                'features' => self::features($row['features'] ?? null),
+                'tags' => array_slice(array_values(array_unique([...self::THEME_TAGS, ...self::tags($row['tags'] ?? null)])), 0, self::MAX_TAGS),
+                'basenames' => [],
+                'updateProduct' => null,
+                'tier' => $tier === 'free' ? 'free' : 'paid',
+                'iconUrl' => self::mediaUrl($row['iconUrl'] ?? null),
+                'imageUrl' => $image,
+                'imageAlt' => $image !== null && is_string($row['imageAlt'] ?? null) ? Text::plain($row['imageAlt'], 160) : '',
+                'accent' => is_string($row['accent'] ?? null) && preg_match(self::ACCENT_RE, $row['accent']) === 1 ? strtolower($row['accent']) : null,
+            ];
+        }
 
         return [
+            'kind' => 'plugin',
+            'themeDirs' => [],
             'category' => is_string($cat) && in_array($cat, self::CATEGORIES, true) ? $cat : self::CATEGORY_DEFAULT,
             'features' => self::features($row['features'] ?? null),
             // Tags (Feed ab Plattform 1.14.1), fehlt = leer

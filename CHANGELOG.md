@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.5.7] - 2026-12-16
+
+- Neu: Einmal am Tag wird geprüft, ob die Dateien des Plugins noch dem Original entsprechen. Weicht etwas ab, bekommst du einen Hinweis im Admin und eine E-Mail. Es wird nichts abgeschaltet. Baukasten 1.32.0.
+
 ## [2.5.6] - 2026-12-13
 
 - Neu: Unter MGD Tools gibt es jetzt die Seite "Konfiguration". Du kannst das Upload-Limit als Datei sichern und wieder einspielen. Vorher siehst du, was sich ändert. Der alte Stand wird als Snapshot gesichert (die letzten 10).

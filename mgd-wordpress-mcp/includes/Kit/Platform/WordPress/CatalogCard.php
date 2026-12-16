@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mgd\WordPressMcp\Kit\Platform\WordPress;
 
+use Mgd\WordPressMcp\Kit\Catalog\Recommendations;
 use Mgd\WordPressMcp\Kit\Support\Text;
 
 // eine Karte Weitere Plugins + Inhalt fürn Details-Dialog (template, kein Skript)
@@ -39,22 +40,33 @@ final class CatalogCard
             . RecommendationsView::icon($it, 'mgd-kit-catalog__card-icon', 78)
             . ($it['version'] !== '' ? '<span class="mgd-kit-catalog__version">v' . Text::e((string) $it['version']) . '</span>' : '')
             . '</div><div class="mgd-kit-catalog__card-body"><div class="mgd-kit-catalog__card-heading"><h4>' . Text::e($name) . '</h4>'
-            . '<span class="mgd-kit-catalog__price">' . ($it['tier'] === 'free' ? 'Kostenlos' : 'Kostenpflichtig') . '</span></div>'
+            . '<span class="mgd-kit-catalog__price">' . Text::e(Recommendations::priceLabel($it)) . '</span></div>'
             . '<p class="mgd-kit-catalog__description">' . Text::e((string) $it['description']) . '</p>'
             . ($li !== '' ? '<ul class="mgd-kit-catalog__features">' . $li . '</ul>' : '')
             . self::status($it)
+            . Recommendations::pills($it)
             . self::license($it, $ctx)
-            . '<div class="mgd-kit-catalog__actions"><a class="mgd-kit-catalog__details" href="' . Text::e((string) $it['url']) . '" data-details="' . Text::e($did) . '" data-title="' . Text::e($name)
+            . '<div class="mgd-kit-catalog__actions"><a class="mgd-kit-catalog__details" href="' . Text::e((string) $it['url']) . '" target="_blank" rel="noopener noreferrer" data-details="' . Text::e($did) . '" data-title="' . Text::e($name)
             . '" aria-label="' . Text::e('Details zu ' . $name) . '">Details <span aria-hidden="true">↗</span></a>' . self::action($it, $ctx) . '</div></div>'
             . '<template id="' . Text::e($did) . '"><p>' . Text::e((string) $it['description']) . '</p>' . ($li !== '' ? '<ul>' . $li . '</ul>' : '')
-            . '<p>' . ($it['tier'] === 'free' ? 'Kostenlos erhältlich.' : 'Kostenpflichtige Erweiterung. Informationen und Konditionen findest du beim Anbieter.') . ' Installation und Aktivierung bleiben getrennte Schritte.</p>'
+            . '<p>' . self::note($it) . '</p>'
             . '<a class="mgd-kit-catalog__button" href="' . Text::e((string) $it['url']) . '" target="_blank" rel="noopener noreferrer">Mehr erfahren <span class="screen-reader-text">(neuer Tab)</span></a></template>'
             . '</article>';
     }
 
+    private static function note(array $it): string
+    {
+        if (($it['kind'] ?? 'plugin') === 'theme') {
+            return 'Theme für deinen Shop. Installieren und Aktivieren geht unter Design > Themes.';
+        }
+
+        return ($it['tier'] === 'free' ? 'Kostenlos erhältlich.' : 'Kostenpflichtige Erweiterung. Informationen und Konditionen findest du beim Anbieter.') . ' Installation und Aktivierung bleiben getrennte Schritte.';
+    }
+
     private static function status(array $it): string
     {
-        $label = $it['state'] === 'update' ? 'Update verfügbar' : ($it['active'] ? 'Aktiv' : ($it['installed'] ? 'Installiert, inaktiv' : 'Für deine Website'));
+        $theme = ($it['kind'] ?? 'plugin') === 'theme';
+        $label = $it['state'] === 'update' ? 'Update verfügbar' : ($it['active'] ? ($theme ? 'Aktives Theme' : 'Aktiv') : ($it['installed'] ? ($theme ? 'Installiert, nicht aktiv' : 'Installiert, inaktiv') : 'Für deine Website'));
 
         return '<div class="mgd-kit-catalog__card-status"><span class="mgd-kit-catalog__status mgd-kit-catalog__status--' . Text::e((string) $it['state']) . '">' . $label . '</span>'
             . ($it['installedVersion'] !== '' ? '<span>v' . Text::e(ltrim((string) $it['installedVersion'], 'vV')) . ' installiert</span>' : '') . '</div>';
@@ -64,7 +76,8 @@ final class CatalogCard
     private static function license(array $it, array $ctx): string
     {
         $state = $ctx['license'] ?? null;
-        if (!$it['installed'] || !is_array($state)) {
+        // Theme hat eigenen Lizenzcode (Reiter Lizenzen im Theme)
+        if (!$it['installed'] || !is_array($state) || ($it['kind'] ?? 'plugin') === 'theme') {
             return '';
         }
         $file = (string) ($it['file'] ?? '');
@@ -85,6 +98,12 @@ final class CatalogCard
         $nonce = ($ctx['nonce'] ?? null) instanceof \Closure ? $ctx['nonce'] : null;
         $product = (string) ($ctx['product'] ?? '');
         $name = (string) $it['name'];
+        // Theme zuerst: nie Installieren/Aktualisieren über den Plugin-Weg, nur Ansehen oder Themes verwalten
+        if (($it['kind'] ?? 'plugin') === 'theme') {
+            return $it['installed']
+                ? '<a class="mgd-kit-catalog__button mgd-kit-catalog__button--quiet" href="themes.php">Themes verwalten</a>'
+                : '<a class="mgd-kit-catalog__button" href="' . Text::e((string) $it['url']) . '" target="_blank" rel="noopener noreferrer">Ansehen <span class="screen-reader-text">(neuer Tab)</span></a>';
+        }
         if ($it['state'] === 'update' && $nonce !== null) {
             // inaktiv lädt keinen Updater (Befund A19e), InactiveUpdates springt ein
             // ohne Update-Kennung kann auch InactiveUpdates nix anmelden > Hinweis statt Knopf ohne Wirkung

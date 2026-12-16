@@ -8,7 +8,7 @@ use Mgd\WordPressMcp\Kit\Install\{Store, Transport};
 
 // Tagescheck (kit-125-schnittstelle.md Abschnitt 3): Lizenz fragen + lokal Prüfsummen vergleichen
 // Gesendet wird nur Domain + Schlüssel (macht der LicenseClient), die Prüfsummen-Liste holt man ohne Schlüssel
-// Server weg oder Liste 404 > nix abschalten. Dateien verändert > nur Pro aus, Free bleibt, nie löschen, nie melden
+// Server weg oder Liste 404 > nix tun. Dateien verändert > nur warnen (Hinweis + einmal Mail an den Admin), Pro bleibt, nie löschen, nie an uns melden
 final class DailyCheck
 {
     public const URL_PREFIX = 'https://theme.michael-gahn.de/api/v1/checksums/';
@@ -26,7 +26,8 @@ final class DailyCheck
      * @param array<string,string> $keys kid => öffentlicher Schlüssel base64 (fest im Plugin)
      */
     public function __construct(
-        private readonly LicenseClient $license,
+        // null = Theme/Gratis-Plugin, dann keine Lizenzfrage
+        private readonly ?LicenseClient $license,
         private readonly Store $state,
         private readonly ?Transport $http,
         private readonly array $keys,
@@ -65,7 +66,7 @@ final class DailyCheck
         return ($this->now)() - (int) ($this->state->load()['checked'] ?? 0) >= self::INTERVAL;
     }
 
-    /** Dateien als verändert erkannt > LicenseClient schaltet Pro aus */
+    /** Dateien als verändert erkannt > Hinweis im Admin (schaltet seit 1.29 nix mehr ab) */
     public function filesChanged(): bool
     {
         return self::changedIn($this->state);
@@ -73,39 +74,57 @@ final class DailyCheck
 
     /**
      * Ein Lauf. Rückgabe: Ergebnis für die Anzeige, nie eine Ausnahme
-     * @return array{integrity:string,changed:list<string>,valid:bool,reason:string,checked:int}
+     * @return array{integrity:string,changed:list<string>,valid:bool,reason:string,checked:int,notify:bool}
      */
-    public function run(string $sku, string $version, string $pluginDir): array
+    public function run(string $sku, string $version, string $pluginDir, string $prefix = ''): array
     {
         try {
-            return $this->work($sku, $version, $pluginDir);
+            return $this->work($sku, $version, $pluginDir, $prefix);
         } catch (\Throwable) {
-            return ['integrity' => self::NONE, 'changed' => [], 'valid' => false, 'reason' => 'error', 'checked' => ($this->now)()];
+            return ['integrity' => self::NONE, 'changed' => [], 'valid' => false, 'reason' => 'error', 'checked' => ($this->now)(), 'notify' => false];
         }
     }
 
-    private function work(string $sku, string $version, string $dir): array
+    private function work(string $sku, string $version, string $dir, string $prefix): array
     {
         $now = ($this->now)();
         $prev = $this->state->load();
-        $this->license->refresh();
-        $st = $this->license->state();
-        $integrity = is_string($prev['integrity'] ?? null) ? $prev['integrity'] : self::NONE;
-        $changed = is_array($prev['changed'] ?? null) ? array_values(array_filter($prev['changed'], 'is_string')) : [];
+        $st = ['valid' => true, 'reason' => 'free'];
+        if ($this->license !== null) {
+            $this->license->refresh();
+            $st = $this->license->state();
+        }
+        // nach einem Update zählt der alte Befund nicht mehr
+        $same = ($prev['version'] ?? $version) === $version;
+        $integrity = $same && is_string($prev['integrity'] ?? null) ? $prev['integrity'] : self::NONE;
+        $fresh = false;
+        $changed = $same && is_array($prev['changed'] ?? null) ? array_values(array_filter($prev['changed'], 'is_string')) : [];
         if (!$st['valid']) {
             // ohne gültige Lizenz gibt es nichts zu prüfen, alten Befund nicht mitschleppen
             $integrity = self::NONE;
             $changed = [];
         } else {
             $list = $this->list($sku, $version, $prev);
-            if ($list !== null) {
-                $changed = ChecksumList::changed($dir, $list);
+            $scope = $list !== null && $this->license === null ? FreeIntegrity::scope($list, $prefix) : $list;
+            $fresh = $scope !== null && $scope !== [];
+            if ($fresh) {
+                $changed = ChecksumList::changed($dir, $scope);
                 $integrity = $changed === [] ? self::OK : self::CHANGED;
                 $prev['list'] = ['sku' => $sku, 'version' => $version, 'files' => $list];
             }
         }
-        $out = ['integrity' => $integrity, 'changed' => array_slice($changed, 0, 20), 'valid' => $st['valid'], 'reason' => $st['reason'], 'checked' => $now];
-        $this->state->save($out + ['list' => $prev['list'] ?? null]);
+        // Mail nur einmal je Befund: gleiche Dateien + Version = schon gemeldet. Heil = vergessen, Netz weg = nix ändern
+        $notified = is_string($prev['notified'] ?? null) ? $prev['notified'] : '';
+        $notify = false;
+        if ($fresh && $integrity === self::CHANGED) {
+            $fp = hash('sha256', $version . "\n" . implode("\n", $changed));
+            $notify = $fp !== $notified;
+            $notified = $fp;
+        } elseif ($fresh && $integrity === self::OK) {
+            $notified = '';
+        }
+        $out = ['integrity' => $integrity, 'changed' => array_slice($changed, 0, 20), 'valid' => $st['valid'], 'reason' => $st['reason'], 'checked' => $now, 'notify' => $notify];
+        $this->state->save($out + ['list' => $prev['list'] ?? null, 'notified' => $notified, 'version' => $version]);
 
         return $out;
     }

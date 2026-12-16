@@ -24,6 +24,8 @@ final class UpdateInfo
         public readonly string $downloadUrl,
         public readonly string $changelog,
         public readonly ?Notice $notice,
+        // true = liegt auf unserer Plattform, Download nur mit Schlüssel
+        public readonly bool $platform = false,
     ) {
     }
 
@@ -58,6 +60,14 @@ final class UpdateInfo
             && preg_match('#^/MichaelGahnDESIGN/[A-Za-z0-9_.-]+/releases/download/[A-Za-z0-9_.+-]+/[A-Za-z0-9_.-]+\.zip$#D', $path) === 1;
     }
 
+    /** private Produkte: genau /download/<slug> bei uns, sonst nix */
+    public static function isPlatformUrl(string $url): bool
+    {
+        $p = 'https://theme.michael-gahn.de/download/';
+
+        return str_starts_with($url, $p) && preg_match('/^[a-z0-9-]{1,80}$/D', substr($url, strlen($p))) === 1;
+    }
+
     private static function build(mixed $json, string $product): ?self
     {
         if (!is_string($json) || $json === '' || strlen($json) > self::MAX_JSON || $product === '') {
@@ -85,12 +95,13 @@ final class UpdateInfo
         if (!is_string($root) || preg_match('/^[A-Za-z0-9_.-]{1,80}$/D', $root) !== 1 || trim($root, '.') === '') {
             return null;
         }
-        if (!is_string($url) || !self::isReleaseUrl($url) || basename($url) !== $file) {
+        $platform = is_string($url) && ($d['private'] ?? false) === true && self::isPlatformUrl($url);
+        if (!is_string($url) || (!$platform && (!self::isReleaseUrl($url) || basename($url) !== $file))) {
             return null;
         }
         $log = is_string($d['changelog'] ?? null) ? Text::plain($d['changelog'], 300) : '';
 
         // kaputter Hinweis killt nicht das Update, der fällt dann halt weg
-        return new self($product, $version, $file, $size, $sha, $root, $url, $log, Notice::fromArray($d['notice'] ?? null));
+        return new self($product, $version, $file, $size, $sha, $root, $url, $log, Notice::fromArray($d['notice'] ?? null), $platform);
     }
 }

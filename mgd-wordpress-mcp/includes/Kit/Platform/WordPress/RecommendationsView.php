@@ -117,6 +117,10 @@ final class RecommendationsView
         };
         $image = $local($f['imageUrl']);
         $state = in_array($it['state'] ?? '', ['update', 'installed'], true) ? (string) $it['state'] : 'available';
+        // Theme kennt kein Update/Datei über den Plugin-Weg
+        if ($f['kind'] === 'theme' && $state === 'update') {
+            $state = 'installed';
+        }
         $file = is_string($it['updateFile'] ?? null) && preg_match(Recommendations::BASENAME_RE, $it['updateFile']) === 1 ? $it['updateFile'] : '';
         $installedVersion = is_string($it['installedVersion'] ?? null) ? Text::plain($it['installedVersion'], 30) : '';
 
@@ -126,7 +130,7 @@ final class RecommendationsView
             'description' => is_string($it['description'] ?? null) ? Text::plain($it['description'], 500) : '',
             'version' => is_string($it['version'] ?? null) ? ltrim(Text::plain($it['version'], 30), 'vV') : '',
             // Link immer selbst bauen, nie aus den Daten übernehmen
-            'url' => Recommendations::DETAILS_PREFIX . $slug,
+            'url' => Recommendations::detailsUrl($slug, $it),
             'icon' => $local($f['iconUrl']),
             'image' => $image,
             'imageAlt' => $image !== '' ? $f['imageAlt'] : '',

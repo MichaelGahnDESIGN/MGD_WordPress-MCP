@@ -13,6 +13,8 @@ final class InstallClient
     public const PLATFORMS = ['jtl5', 'shopware6', 'woocommerce', 'wordpress'];
     public const DAY = 86400;
     public const RETRY_MIN = 3600;
+    // private Produkte: NUR diese Adresse bekommt den Schlüssel
+    public const DOWNLOAD_PREFIX = self::BASE_URL . '/download/';
 
     /** @var \Closure():int */
     private \Closure $clock;
@@ -63,6 +65,16 @@ final class InstallClient
             unset($next['install_id'], $next['key'], $next['last_ping'], $next['fails'], $next['next_try']);
         }
         $this->save($next);
+    }
+
+    /** Schlüssel fürs Laden eines privaten Pakets, für jede andere Adresse null */
+    public function downloadKey(string $url): ?string
+    {
+        $key = $this->state()['key'] ?? null;
+
+        $ours = str_starts_with($url, self::DOWNLOAD_PREFIX) && preg_match('/^[a-z0-9-]{1,80}$/D', substr($url, strlen(self::DOWNLOAD_PREFIX))) === 1;
+
+        return $ours && is_string($key) && preg_match('/^[A-Za-z0-9_-]{20,100}$/D', $key) === 1 ? $key : null;
     }
 
     /**
