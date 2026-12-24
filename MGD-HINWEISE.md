@@ -1,4 +1,4 @@
-> Entwurf – anwaltlich zu prüfen. Diese Datei ändert die GPL nicht.
+> Diese Datei ändert die GPL nicht.
 
 # MGD WordPress MCP
 
@@ -16,5 +16,5 @@ Nutzen, ändern, weitergeben und verkaufen nach den Regeln der GPL. Du brauchst 
 ## Offizieller Update-Service (optional)
 Updates, Support und Premium-Inhalte gibt es über das Kundenkonto auf https://theme.michael-gahn.de (Konto, E-Mail, Domain). Das ist ein Dienst, nicht Teil der GPL. Support gibt es nur mit Konto und nur für unveränderte Installationen. Gewerbliche Nutzung auf Kundendomains: über die Agentur-Lizenz (domain-gebundene Schlüssel). Ohne Konto läuft das Plugin mit allen Free-Funktionen weiter. Bei veränderten Dateien liefert der Dienst keine Updates, das Plugin bleibt aktiv.
 
-Bedingungen: https://theme.michael-gahn.de/lizenzvertrag · /nutzungsbedingungen · /agb · /datenschutz (ab Veröffentlichung)
+Bedingungen: https://theme.michael-gahn.de/lizenzvertrag · /nutzungsbedingungen · /agb · /datenschutz
 
