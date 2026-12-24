@@ -80,6 +80,9 @@ final class ToolsView
         if (($r['details'] ?? '') !== '') {
             $links[] = '<a href="' . Text::e((string) $r['details']) . '" target="_blank" rel="noopener noreferrer">' . Text::e(ToolsTexts::DETAILS) . '</a>';
         }
+        if (($r['reset'] ?? '') !== '') {
+            $links[] = '<a href="' . Text::e((string) $r['reset']) . '">' . Text::e(OriginalReset::LINK) . '</a>';
+        }
         // data-label: auf dem Handy wird jede Zeile eine Karte mit Beschriftung
         $c = ToolsTexts::COLS;
         $td = static fn (int $i, string $html): string => '<td data-label="' . Text::e($c[$i]) . '">' . $html . '</td>';

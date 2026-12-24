@@ -69,6 +69,29 @@ final class ChecksumList
     }
 
     /**
+     * Gesamt-Hash (Manifest-Hash) über alle Programmdateien der Liste. Die Plattform rechnet dasselbe aus ihrer signierten Liste nach.
+     * Dateien, die lokal abweichen, tragen "!" statt ihres Hashes. Ohne Abweichung ist das Ergebnis genau der Soll-Hash.
+     * Zeilenenden, Sprachdateien, custom*.css/js (Gratis) und Kundenordner sind schon vorher aus $changed herausgefiltert, hier zählen sie nie.
+     * @param array<string,string> $files Pfad => sha256 (volle Liste)
+     * @param list<string> $changed Pfade, die abweichen (mit Ordner-Präfix wie in der Liste)
+     */
+    public static function manifest(string $sku, string $version, array $files, array $changed = []): string
+    {
+        ksort($files, SORT_STRING);
+        $bad = array_flip($changed);
+        $lines = [];
+        foreach ($files as $path => $hash) {
+            $path = (string) $path;
+            if (basename($path) === '.mgd-license' || str_starts_with($path, 'languages/')) {
+                continue;
+            }
+            $lines[] = $path . "\t" . (isset($bad[$path]) ? '!' : $hash);
+        }
+
+        return hash('sha256', "MGDM1\n" . $sku . "\n" . $version . "\n" . implode("\n", $lines));
+    }
+
+    /**
      * Soll-Liste gegen die Dateien im Plugin-Ordner (nur lesen, nie löschen oder ändern)
      * @param array<string,string> $files Pfad => sha256
      * @return list<string> Pfade, die fehlen oder anders sind (zusätzliche Dateien zählen nicht)
@@ -83,13 +106,24 @@ final class ChecksumList
                 continue;
             }
             $f = $dir . '/' . $path;
-            if (!is_file($f) || !hash_equals($hash, (string) hash_file('sha256', $f))) {
+            if (!is_file($f) || !(hash_equals($hash, (string) hash_file('sha256', $f)) || self::sameWithoutCr($f, $hash))) {
                 $bad[] = $path;
             }
         }
         sort($bad);
 
         return $bad;
+    }
+
+    // Windows-Zeilenenden (FTP im Textmodus, Git autocrlf) sind keine Änderung: bei Textdateien nochmal mit LF vergleichen
+    private static function sameWithoutCr(string $file, string $hash): bool
+    {
+        if (preg_match('/\.(php|js|css|json|txt|md|xml|html|twig|tpl|svg|yml|yaml|sql|po|pot)$/i', $file) !== 1 || (int) filesize($file) > 2097152) {
+            return false;
+        }
+        $raw = (string) file_get_contents($file);
+
+        return str_contains($raw, "\r") && hash_equals($hash, hash('sha256', str_replace("\r\n", "\n", $raw)));
     }
 
     private static function b64url(mixed $s): ?string

@@ -7,15 +7,15 @@ namespace Mgd\WordPressMcp\Kit\License;
 use Mgd\WordPressMcp\Kit\Install\{Store, Transport};
 
 // Manipulationsschutz für Themes + Gratis-Plugins (Kit 1.32): gleiche Liste wie bei Pro, nur ohne Lizenz
-// Geholt wird nur die Liste (Produkt + Version), verglichen wird lokal. Nur warnen, nie abschalten, nie melden
+// Geholt wird nur die Liste (Produkt + Version), verglichen wird lokal. Nie abschalten. Ab Kit 1.33 geht ein Gesamt-Hash (keine Dateinamen) beim Update-Check mit, nur bei eingeschaltetem „Installation melden“, der Dienst liefert dann keine Updates an veränderte Installationen
 final class FreeIntegrity
 {
     // öffentlicher Schlüssel der Plattform, fest eingebaut
     public const KEYS = ['b0e52763fa05333a' => 'tKS+FLEtNAzlu8Me1bce5Q604j8e7APywmWPZF5tGRo='];
 
-    public const WARN = 'Einige Dateien von %s weichen vom Original ab. Es wurde nichts abgeschaltet. Wenn du sie nicht selbst geändert hast, installiere bitte das Original neu, deine Einstellungen bleiben erhalten.';
+    public const WARN = 'Einige Dateien von %s weichen vom Original ab. Es wurde nichts abgeschaltet, das Plugin läuft normal weiter. Der offizielle Update-Dienst liefert aber keine Updates, solange die Dateien abweichen. Installiere bitte das Original neu, in MGD Tools geht das mit „Auf Originalzustand zurücksetzen“ (deine Einstellungen bleiben erhalten) oder melde dich bei uns.';
     public const SUBJECT = '[%s] %s: Dateien weichen vom Original ab';
-    public const BODY = "Hallo,\n\nder tägliche Check von %s auf %s hat Dateien gefunden, die nicht zum Original-Paket (Version %s) passen:\n\n%s\n\nEs wurde nichts abgeschaltet und nichts gelöscht.\nHast du die Dateien selbst angepasst, ist alles gut, diese Nachricht kommt dafür nur einmal. Wenn nicht, installiere bitte die Original-Version neu. Deine Einstellungen bleiben dabei erhalten.\n\nDiese Nachricht wurde von deinem eigenen Server verschickt. Es wurden keine Daten über den Befund an Michael Gahn DESIGN übertragen.\n";
+    public const BODY = "Hallo,\n\nder tägliche Check von %s auf %s hat Dateien gefunden, die nicht zum Original-Paket (Version %s) passen:\n\n%s\n\nEs wurde nichts abgeschaltet und nichts gelöscht, das Plugin läuft normal weiter. Der offizielle Update-Dienst liefert für diese Installation aber keine Updates, solange die Dateien abweichen.\nHast du die Dateien selbst angepasst, ist alles gut, diese Nachricht kommt dafür nur einmal. Wenn nicht, installiere bitte die Original-Version neu (in MGD Tools: „Auf Originalzustand zurücksetzen“). Deine Einstellungen bleiben dabei erhalten.\n\nDiese Nachricht wurde von deinem eigenen Server verschickt. Beim Update-Check meldet das Plugin an Michael Gahn DESIGN nur Domain, Version und einen Gesamt-Hash über die Programmdateien (keine Dateinamen, keine Inhalte, keine Kundendaten). Abschalten: Schalter „Installation melden“, dann gibt es aber auch keine Updates über den offiziellen Dienst.\n";
 
     // Pro-Pakete haben ihren eigenen Check mit Lizenz
     public static function applies(string $product): bool

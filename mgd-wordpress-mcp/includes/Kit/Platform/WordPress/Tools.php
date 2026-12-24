@@ -98,6 +98,10 @@ final class Tools
             'settings' => $settings,
             'status' => ($e['status'] ?? null) instanceof \Closure ? $e['status'] : null,
             'install' => ($e['install'] ?? null) instanceof \Closure ? $e['install'] : null,
+            // Kit 1.33: Auf Originalzustand zurücksetzen (nur Plugins mit Updater), je Closure aus der Kopie des Plugins
+            'reset' => ($e['reset'] ?? null) instanceof \Closure ? $e['reset'] : null,
+            'restore' => ($e['restore'] ?? null) instanceof \Closure ? $e['restore'] : null,
+            'backup' => ($e['backup'] ?? null) instanceof \Closure ? $e['backup'] : null,
             'license' => ($e['license'] ?? false) === true,
             'pro' => $pro,
             // Pro läuft über eigene Lizenzseite im Plugin (Themes)
@@ -331,6 +335,12 @@ final class Tools
         }, 20);
         // nach dem Update aktive Plugins wieder an (jede Kopie, Transient sorgt für nur 1x)
         \add_action('upgrader_process_complete', [UpdateNow::class, 'reactivate'], 20, 2);
+        // Zurücksetzen auf das Original (Kit 1.33), nur der Besitzer antwortet
+        \add_action('admin_post_' . OriginalReset::ACTION, static function () use ($own, $product): void {
+            if ($own()) {
+                OriginalReset::handle($product);
+            }
+        });
         // Aktualisieren-Knopf (UpdateNow), nur der Besitzer antwortet
         \add_action('admin_post_' . UpdateNow::ACTION, static function () use ($own, $product): void {
             if ($own()) {

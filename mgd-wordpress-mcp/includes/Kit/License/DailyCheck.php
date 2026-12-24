@@ -8,12 +8,15 @@ use Mgd\WordPressMcp\Kit\Install\{Store, Transport};
 
 // Tagescheck (kit-125-schnittstelle.md Abschnitt 3): Lizenz fragen + lokal Prüfsummen vergleichen
 // Gesendet wird nur Domain + Schlüssel (macht der LicenseClient), die Prüfsummen-Liste holt man ohne Schlüssel
-// Server weg oder Liste 404 > nix tun. Dateien verändert > nur warnen (Hinweis + einmal Mail an den Admin), Pro bleibt, nie löschen, nie an uns melden
+// Server weg oder Liste 404 > nix tun. Dateien verändert > nur warnen (Hinweis + einmal Mail an den Admin), Pro bleibt, nie löschen. An den Update-Dienst geht höchstens ein Gesamt-Hash (kein Dateiname)
 final class DailyCheck
 {
     public const URL_PREFIX = 'https://theme.michael-gahn.de/api/v1/checksums/';
     public const INTERVAL = 86400;
     public const MAX_JITTER = 3600;
+    // Befund erst melden, wenn er bei zwei Läufen hintereinander da war (Dateien mitten im Update, Cache-Plugins usw. = kein Fehlalarm)
+    public const CONFIRM_AFTER = 43200;
+    public const MAX_REPORT_FILES = 20;
 
     public const OK = 'ok';
     public const CHANGED = 'changed';
@@ -60,6 +63,57 @@ final class DailyCheck
         }
     }
 
+    /**
+     * Befund für den Update-Dienst: nur ein Gesamt-Hash (keine Dateinamen). null = nichts melden:
+     * kein Befund, Liste fehlt/leer, andere Version oder Veränderung noch nicht bestätigt
+     * @return array{state:string,files:list<string>,manifest:string}|null files = nur lokal nutzbar, geht nie an den Server
+     */
+    public static function reportIn(Store $state, string $version, int $now): ?array
+    {
+        return self::reportAll([$state], $version, $now);
+    }
+
+    /**
+     * Mehrere Ordner (Plugin + mitgeliefertes Theme): irgendwo bestätigt verändert = verändert, sonst irgendwo ok = ok
+     * @param list<Store> $stores
+     * @return array{state:string,files:list<string>,manifest:string}|null
+     */
+    public static function reportAll(array $stores, string $version, int $now): ?array
+    {
+        $ok = false;
+        $changed = [];
+        $list = null;
+        foreach ($stores as $st) {
+            try {
+                $s = $st->load();
+                if (($s['version'] ?? null) !== $version || !is_array($s['list'] ?? null) || !is_array($s['list']['files'] ?? null) || !is_string($s['list']['sku'] ?? null)
+                    || ($s['list']['version'] ?? null) !== $version) {
+                    continue;
+                }
+                $prefix = is_string($s['prefix'] ?? null) && preg_match('/^[A-Za-z0-9._\-\/]{0,120}$/D', $s['prefix']) === 1 ? $s['prefix'] : '';
+                $files = array_values(array_filter((array) ($s['changed'] ?? []), static fn (mixed $f): bool => is_string($f) && preg_match(ChecksumList::PATH_RE, $f) === 1));
+                $since = (int) ($s['changed_since'] ?? 0);
+                if (($s['integrity'] ?? null) === self::OK) {
+                    $ok = true;
+                    $list ??= $s['list'];
+                } elseif (($s['integrity'] ?? null) === self::CHANGED && $files !== [] && $since > 0 && $now - $since >= self::CONFIRM_AFTER) {
+                    $list ??= $s['list'];
+                    foreach ($files as $f) {
+                        $changed[] = $prefix . $f;
+                    }
+                }
+            } catch (\Throwable) {
+            }
+        }
+        if ($list === null || (!$ok && $changed === [])) {
+            return null;
+        }
+        $changed = array_slice(array_values(array_unique($changed)), 0, ChecksumList::MAX_FILES);
+        $hash = ChecksumList::manifest((string) $list['sku'], $version, $list['files'], $changed);
+
+        return ['state' => $changed === [] ? 'ok' : 'changed', 'files' => array_slice($changed, 0, self::MAX_REPORT_FILES), 'manifest' => $hash];
+    }
+
     /** schon 24 Stunden her? Für Plattformen ohne eigenen Cron (JTL) */
     public function due(): bool
     {
@@ -88,6 +142,10 @@ final class DailyCheck
     private function work(string $sku, string $version, string $dir, string $prefix): array
     {
         $now = ($this->now)();
+        // Git-Checkout = Entwickler, da nicht meckern und nichts melden
+        if (file_exists(rtrim($dir, '/') . '/.git')) {
+            return ['integrity' => self::NONE, 'changed' => [], 'valid' => true, 'reason' => 'git', 'checked' => $now, 'notify' => false];
+        }
         $prev = $this->state->load();
         $st = ['valid' => true, 'reason' => 'free'];
         if ($this->license !== null) {
@@ -123,8 +181,10 @@ final class DailyCheck
         } elseif ($fresh && $integrity === self::OK) {
             $notified = '';
         }
+        // seit wann steht der Befund "verändert" (für die Bestätigung, bevor etwas gemeldet wird)
+        $since = $integrity === self::CHANGED ? (($prev['integrity'] ?? null) === self::CHANGED && $same && (int) ($prev['changed_since'] ?? 0) > 0 ? (int) $prev['changed_since'] : $now) : 0;
         $out = ['integrity' => $integrity, 'changed' => array_slice($changed, 0, 20), 'valid' => $st['valid'], 'reason' => $st['reason'], 'checked' => $now, 'notify' => $notify];
-        $this->state->save($out + ['list' => $prev['list'] ?? null, 'notified' => $notified, 'version' => $version]);
+        $this->state->save($out + ['list' => $prev['list'] ?? null, 'notified' => $notified, 'version' => $version, 'changed_since' => $since, 'prefix' => $prefix]);
 
         return $out;
     }

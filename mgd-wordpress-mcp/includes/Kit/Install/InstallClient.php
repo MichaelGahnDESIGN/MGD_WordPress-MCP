@@ -12,6 +12,8 @@ final class InstallClient
     public const BASE_URL = 'https://theme.michael-gahn.de';
     public const PLATFORMS = ['jtl5', 'shopware6', 'woocommerce', 'wordpress'];
     public const DAY = 86400;
+    // nach "verändert" nach 6 Stunden wieder fragen (nach dem Zurücksetzen der Dateien)
+    public const WITHHELD_RETRY = 21600;
     public const RETRY_MIN = 3600;
     // private Produkte: NUR diese Adresse bekommt den Schlüssel
     public const DOWNLOAD_PREFIX = self::BASE_URL . '/download/';
@@ -89,6 +91,14 @@ final class InstallClient
                 return $body;
             }
         }
+        // verändert gemeldet / Konto nötig: kein Ausweichen auf die feste Datei, sonst wäre die Sperre sinnlos
+        if ($this->isEnabled() && $this->withheld() !== null) {
+            return null;
+        }
+        // Dienst verlangt ein Konto (Schalter in der Plattform-Admin) und die Meldung ist aus: dann gibt es über den Dienst keine Updates
+        if (!$this->isEnabled() && $this->accountRequired()) {
+            return null;
+        }
         try {
             $r = $this->http->send('GET', self::BASE_URL . '/plugin-updates/' . $this->product . '.json', []);
 
@@ -116,6 +126,39 @@ final class InstallClient
         return $this->report() !== null;
     }
 
+    /**
+     * Update wird vom Dienst nicht angeboten (null = alles normal). why: modified = Dateien weichen vom Original ab, account = Seite ist mit keinem Konto verbunden
+     * @return array{at:int,why:string}|null
+     */
+    public function withheld(): ?array
+    {
+        $w = $this->state()['withheld'] ?? null;
+        if (!is_array($w) || !isset($w['at']) || (int) $w['at'] < ($this->clock)() - 30 * self::DAY) {
+            return null;
+        }
+
+        return ['at' => (int) $w['at'], 'why' => ($w['why'] ?? 'modified') === 'account' ? 'account' : 'modified'];
+    }
+
+    /** Plattform hat zuletzt gemeldet, dass Updates ein Konto brauchen (30 Tage gültig) */
+    public function accountRequired(): bool
+    {
+        return (int) ($this->state()['account_required'] ?? 0) > ($this->clock)() - 30 * self::DAY;
+    }
+
+    /**
+     * Original neu holen (Knopf "Auf Originalzustand zurücksetzen"): Update-JSON auch für veränderte Installationen.
+     * Braucht einen gültigen Schlüssel und eine eingeschaltete Meldung. Null = geht gerade nicht
+     */
+    public function fetchOriginal(): ?string
+    {
+        if (!$this->isEnabled() || !is_string($this->state()['key'] ?? null)) {
+            return null;
+        }
+
+        return $this->report(true);
+    }
+
     /** Statuszeile für die Update-Seite */
     public function status(): string
     {
@@ -130,7 +173,7 @@ final class InstallClient
         return isset($st['fails']) ? 'Plattform gerade nicht erreichbar, neuer Versuch später.' : 'Noch nicht gemeldet.';
     }
 
-    private function report(): ?string
+    private function report(bool $reset = false): ?string
     {
         $st = $this->state();
         $id = is_string($st['install_id'] ?? null) && self::isUuid($st['install_id']) ? $st['install_id'] : self::uuid();
@@ -142,6 +185,11 @@ final class InstallClient
         ];
         if (is_string($st['key'] ?? null) && $st['key'] !== '') {
             $h['Authorization'] = 'Bearer ' . $st['key'];
+            // Manipulationsschutz: nur mit Schlüssel und nur, wenn das Kit einen bestätigten Befund hat
+            $h += IntegrityReport::headers($this->product, $this->version);
+            if ($reset) {
+                $h['X-MGD-Reset'] = '1';
+            }
         }
         $now = ($this->clock)();
         try {
@@ -156,6 +204,17 @@ final class InstallClient
 
             return null;
         }
+        $key = $r->headers['x-mgd-install-key'] ?? '';
+        $keyOk = preg_match('/^[A-Za-z0-9_-]{20,100}$/D', $key) === 1;
+        $needAccount = ($r->headers['x-mgd-account-required'] ?? '') === '1';
+        $why = $r->headers['x-mgd-update-withheld'] ?? '';
+        if ($r->status === 403 && in_array($why, ['modified', 'account'], true)) {
+            // Dateien verändert / kein Konto: der offizielle Dienst bietet kein Update an. Das Plugin läuft normal weiter (kein Sperren)
+            $this->save(['install_id' => $id, 'withheld' => ['at' => $now, 'why' => $why], 'next_try' => $now + self::WITHHELD_RETRY]
+                + ($keyOk ? ['key' => $key] : []) + ($needAccount ? ['account_required' => $now] : []) + $st);
+
+            return null;
+        }
         if ($r->status !== 200) {
             // 404/429/3xx: nicht bei jedem Admin-Aufruf neu fragen
             $this->save(['install_id' => $id, 'next_try' => $now + self::DAY] + $st);
@@ -163,9 +222,9 @@ final class InstallClient
             return null;
         }
         $next = ['install_id' => $id, 'last_ping' => $now] + $st;
-        unset($next['fails'], $next['next_try']);
-        $key = $r->headers['x-mgd-install-key'] ?? '';
-        if (preg_match('/^[A-Za-z0-9_-]{20,100}$/D', $key) === 1) {
+        unset($next['fails'], $next['next_try'], $next['withheld']);
+        $needAccount ? $next['account_required'] = $now : $next = array_diff_key($next, ['account_required' => 1]);
+        if ($keyOk) {
             $next['key'] = $key;
         } elseif (($r->headers['x-mgd-install-key-invalid'] ?? '') === '1') {
             // Schlüssel passt nicht mehr (z. B. zwei Tabs gleichzeitig) > wegwerfen, nächste Meldung holt einen neuen

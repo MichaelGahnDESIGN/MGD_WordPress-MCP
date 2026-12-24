@@ -52,7 +52,7 @@ $offen = ['permission_profile' => 'full_access', 'writes_enabled' => true, 'main
 // Export hier (alles offen), nur das Limit geht raus
 $st = new Mem();
 $st->v = array_merge($defaults, $offen, ['max_upload_mb' => 16]);
-$r = (new ConfigService($cat, $st, null, $clean))->export('wordpress', '2.5.7');
+$r = (new ConfigService($cat, $st, null, $clean))->export('wordpress', '2.5.8');
 check($r['skipped'] === [], 'nix übersprungen');
 check($r['file']['options'] === ['max_upload_mb' => 16], 'nur Upload Limit im Export');
 $json = ConfigFile::toJson($r['file']);

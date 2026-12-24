@@ -36,6 +36,8 @@ final class DailyCron
             $check = new DailyCheck($license, $state, new CurlTransport('MGDKit/1.0 (' . $platform . ')'), $keys);
             // Dateien verändert > nur warnen (Kit 1.29), Pro bleibt an
             $license->withIntegrity(static fn (): bool => $check->filesChanged());
+            // Befund geht beim Update-Check mit (nur ok/verändert + Dateinamen), siehe InstallClient
+            \Mgd\WordPressMcp\Kit\Install\IntegrityReport::provide($product, static fn (string $v): ?array => DailyCheck::reportIn($state, $v, time()));
             $hook = self::HOOK_PREFIX . str_replace('-', '_', $product);
             $dir = \dirname($pluginFile);
             $name = self::name($pluginFile, $product);
@@ -84,6 +86,7 @@ final class DailyCron
                     \update_option($key($i), $v, false);
                 },
             );
+            \Mgd\WordPressMcp\Kit\Install\IntegrityReport::provide($product, static fn (string $v): ?array => DailyCheck::reportAll([$store(0), $store(1), $store(2)], $v, time()));
             $dir = \dirname($pluginFile);
             $hook = self::HOOK_PREFIX . str_replace('-', '_', $product);
             $targets = static fn (): array => FreeIntegrity::targets($dir, $version, 'theme', function_exists('get_theme_root') ? (string) \get_theme_root() : '', 'style.css');

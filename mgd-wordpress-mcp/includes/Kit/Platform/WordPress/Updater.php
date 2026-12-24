@@ -21,6 +21,14 @@ final class Updater
     public const ERR = 'mgd_kit_update';
     public const NEEDS_LICENSE = 'Lizenz nötig: Für dieses Update braucht der Shop eine gültige Lizenz. Prüfe deine Lizenz und ob „Installation melden“ eingeschaltet ist. Es wurde nichts installiert.';
 
+    // "Auf Originalzustand zurücksetzen" (Kit 1.33): Download mit X-MGD-Reset, nur für diesen einen Lauf
+    private bool $resetting = false;
+    public const RESET_NO_ORIGINAL = 'Das Original konnte nicht geholt werden. Bitte prüfe, ob „Installation melden“ eingeschaltet ist, diese Seite mit deinem Konto verbunden ist und theme.michael-gahn.de erreichbar ist. Es wurde nichts geändert.';
+    public const RESET_NO_BACKUP = 'Die Sicherung der alten Dateien war nicht möglich (Speicherplatz, Rechte oder mehr als 100 MB). Deshalb wurde nichts geändert.';
+    public const RESET_NO_FILES = 'WordPress darf die Plugin-Dateien hier nicht selbst ersetzen (Dateirechte oder FTP-Zugang nötig). Es wurde nichts geändert.';
+    public const RESET_FAILED = 'Das Ersetzen hat nicht geklappt. Die alten Dateien wurden aus der Sicherung zurückgespielt.';
+    public const RESET_OK = 'Fertig: %s ist wieder im Originalzustand (Version %s). Deine Einstellungen und Uploads sind unverändert. Die alten Dateien liegen als Sicherung in deinem Uploads-Ordner, du kannst sie über „Sicherung zurückspielen“ zurückholen.';
+
     private readonly string $slug;
     private readonly string $cacheKey;
     private readonly string $okKey;
@@ -313,7 +321,7 @@ final class Updater
         $code = 401;
         if ($key !== null) {
             $res = \wp_safe_remote_get($u->downloadUrl, ['timeout' => 300, 'redirection' => 0, 'stream' => true, 'filename' => $tmp,
-                'limit_response_size' => $u->size + 1, 'headers' => ['Authorization' => 'Bearer ' . $key]]);
+                'limit_response_size' => $u->size + 1, 'headers' => ['Authorization' => 'Bearer ' . $key] + ($this->resetting ? ['X-MGD-Reset' => '1'] : [])]);
             $code = \is_wp_error($res) ? 0 : (int) \wp_remote_retrieve_response_code($res);
         }
         if ($code === 200) {
@@ -322,6 +330,134 @@ final class Updater
         \wp_delete_file($tmp);
 
         return self::error($code === 401 || $code === 403 ? self::NEEDS_LICENSE : 'Update abgebrochen: Der Download hat nicht geklappt. Bitte später noch einmal versuchen.');
+    }
+
+    /**
+     * Auf Originalzustand zurücksetzen: Original über den Dienst holen (Konto/Domain, Prüfsumme), Ordner sichern,
+     * ersetzen. Nur dieser Plugin-Ordner, nie Einstellungen oder Uploads. Klappt etwas nicht, wird die Sicherung zurückgespielt
+     * @return array{ok:bool,msg:string}
+     */
+    public function resetToOriginal(): array
+    {
+        $tmp = null;
+        try {
+            if (!\current_user_can('update_plugins') || !\current_user_can('manage_options')) {
+                return ['ok' => false, 'msg' => 'Dafür fehlen dir die Rechte.'];
+            }
+            $raw = $this->client->fetchOriginal();
+            $u = $raw === null ? null : $this->parse($raw);
+            if ($u === null) {
+                return ['ok' => false, 'msg' => self::RESET_NO_ORIGINAL];
+            }
+            $this->resetting = true;
+            $tmp = $this->fetchZip($u);
+            $this->resetting = false;
+            if (\is_wp_error($tmp)) {
+                return ['ok' => false, 'msg' => $tmp->get_error_message()];
+            }
+            if (!self::verify($tmp, $u) || !PluginBackup::safe($tmp, $this->slug)) {
+                \wp_delete_file($tmp);
+
+                return ['ok' => false, 'msg' => 'Reset abgebrochen: Die Prüfsumme des Originals stimmt nicht. Es wurde nichts geändert.'];
+            }
+            self::adminIncludes();
+            if (!\WP_Filesystem()) {
+                \wp_delete_file($tmp);
+
+                return ['ok' => false, 'msg' => self::RESET_NO_FILES];
+            }
+            $dir = rtrim((string) \WP_PLUGIN_DIR, '/') . '/' . $this->slug;
+            $backup = PluginBackup::create($dir, $this->slug, $this->version);
+            if ($backup === null) {
+                \wp_delete_file($tmp);
+
+                return ['ok' => false, 'msg' => self::RESET_NO_BACKUP];
+            }
+            $network = function_exists('is_plugin_active_for_network') && \is_plugin_active_for_network($this->basename);
+            $was = \is_plugin_active($this->basename);
+            \deactivate_plugins($this->basename, true, $network);
+            $up = new \Plugin_Upgrader(new \Automatic_Upgrader_Skin());
+            $res = $up->install($tmp, ['overwrite_package' => true, 'clear_update_cache' => true]);
+            \wp_delete_file($tmp);
+            $good = $res === true && is_file($dir . '/' . basename($this->basename));
+            if (!$good) {
+                $this->unzipBackup($backup, $dir);
+            }
+            if ($was) {
+                \activate_plugin($this->basename, '', $network, true);
+            }
+            \delete_site_transient('update_plugins');
+            \delete_site_transient($this->cacheKey);
+
+            return $good ? ['ok' => true, 'msg' => sprintf(self::RESET_OK, $this->name !== '' ? $this->name : $this->slug, $u->version)] : ['ok' => false, 'msg' => self::RESET_FAILED];
+        } catch (\Throwable) {
+            $this->resetting = false;
+            if (is_string($tmp)) {
+                \wp_delete_file($tmp);
+            }
+
+            return ['ok' => false, 'msg' => 'Reset abgebrochen: Unerwarteter Fehler. Bitte prüfe das Plugin, ggf. über „Sicherung zurückspielen“.'];
+        }
+    }
+
+    /** letzte Sicherung zurückspielen (Rückweg nach dem Zurücksetzen) @return array{ok:bool,msg:string} */
+    public function restoreBackup(): array
+    {
+        try {
+            if (!\current_user_can('update_plugins') || !\current_user_can('manage_options')) {
+                return ['ok' => false, 'msg' => 'Dafür fehlen dir die Rechte.'];
+            }
+            $b = PluginBackup::latest($this->slug);
+            if ($b === null || !PluginBackup::safe($b['file'], $this->slug)) {
+                return ['ok' => false, 'msg' => 'Es gibt keine Sicherung für dieses Plugin.'];
+            }
+            self::adminIncludes();
+            if (!\WP_Filesystem()) {
+                return ['ok' => false, 'msg' => self::RESET_NO_FILES];
+            }
+            $network = function_exists('is_plugin_active_for_network') && \is_plugin_active_for_network($this->basename);
+            $was = \is_plugin_active($this->basename);
+            \deactivate_plugins($this->basename, true, $network);
+            $ok = $this->unzipBackup($b['file'], rtrim((string) \WP_PLUGIN_DIR, '/') . '/' . $this->slug);
+            if ($was) {
+                \activate_plugin($this->basename, '', $network, true);
+            }
+            \delete_site_transient('update_plugins');
+
+            return $ok ? ['ok' => true, 'msg' => 'Die Sicherung wurde zurückgespielt. Die Dateien sind wieder so wie vor dem Zurücksetzen.'] : ['ok' => false, 'msg' => 'Das Zurückspielen hat nicht geklappt. Die Sicherung liegt weiter in deinem Uploads-Ordner.'];
+        } catch (\Throwable) {
+            return ['ok' => false, 'msg' => 'Das Zurückspielen hat nicht geklappt.'];
+        }
+    }
+
+    /** Zeit der letzten Sicherung (für den Knopf "Sicherung zurückspielen") */
+    public function backupTime(): ?int
+    {
+        try {
+            return PluginBackup::latest($this->slug)['time'] ?? null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    private function unzipBackup(string $zip, string $dir): bool
+    {
+        global $wp_filesystem;
+        if (!PluginBackup::safe($zip, $this->slug) || !is_object($wp_filesystem)) {
+            return false;
+        }
+        if (is_dir($dir)) {
+            $wp_filesystem->delete($dir, true);
+        }
+
+        return !\is_wp_error(\unzip_file($zip, rtrim((string) \WP_PLUGIN_DIR, '/')));
+    }
+
+    private static function adminIncludes(): void
+    {
+        foreach (['file.php', 'plugin.php', 'misc.php', 'class-wp-upgrader.php'] as $f) {
+            require_once \ABSPATH . 'wp-admin/includes/' . $f;
+        }
     }
 
     private static function error(string $msg): \WP_Error

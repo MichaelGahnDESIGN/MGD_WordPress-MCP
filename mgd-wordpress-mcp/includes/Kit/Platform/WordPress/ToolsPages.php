@@ -42,6 +42,7 @@ final class ToolsPages
             }
             $msg = PluginToggle::message($_GET, CatalogState::wpPlugins());
             $msg = $msg !== '' ? $msg : AccountCard::message($_GET);
+            $msg = $msg !== '' ? $msg : OriginalReset::message($_GET);
             $fresh = false;
             $lic = self::central(Tools::owner());
             if (($_POST['mgd_tools_do'] ?? '') === 'check') {
@@ -141,6 +142,8 @@ final class ToolsPages
                 'license' => $state !== null ? LicenseBadge::of(array_keys($e['pro']), $state, $end, ($e['ownPro'] ?? false) === true) : null,
                 // in der Übersicht nur aktive Plugins > nur Deaktivieren
                 'toggle' => PluginToggle::form((string) $e['basename'], (string) $e['name'], true, Tools::PARENT, $nonce),
+                // Zurücksetzen auf das Original: nur mit Updater und mit Nonce, Link führt erst auf eine Bestätigungsseite
+                'reset' => ($e['reset'] ?? null) instanceof \Closure && $nonce !== null ? OriginalReset::url((string) $e['basename'], $nonce) : '',
             ];
         }
 
