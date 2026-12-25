@@ -46,6 +46,8 @@ final class MGD_WordPress_MCP_Abilities {
             'mgd-wordpress-mcp/update-theme',
             'mgd-wordpress-mcp/request-approval',
             'mgd-wordpress-mcp/audit-log',
+            'mgd-wordpress-mcp/skills-list',
+            'mgd-wordpress-mcp/skills-get',
         );
     }
 
@@ -210,17 +212,24 @@ final class MGD_WordPress_MCP_Abilities {
             'approval_token' => array( 'type' => 'string' ),
         ), array( $this, 'update_theme' ), array( $this, 'can_maintain_theme' ), false, true, false, array( 'theme', 'confirmation' ) );
 
-        $this->register( 'request-approval', 'Request approval token', 'Issue a short-lived, single-use approval token for a risky action (trash-content, update-plugin, update-theme, updraft-backup). The token must then be passed as approval_token to the target ability.', array(
+        $this->register( 'request-approval', 'Request approval token', 'Explain how to request human approval by calling the exact target tool. Cannot issue approval automatically.', array(
             'action' => array( 'type' => 'string', 'enum' => array( 'trash-content', 'update-plugin', 'update-theme', 'updraft-backup' ) ),
             'object' => array( 'type' => 'string', 'default' => '' ),
-        ), array( $this, 'request_approval' ), array( $this, 'can_manage' ), false, false, false, array( 'action' ) );
+        ), array( $this, 'request_approval' ), array( $this, 'can_read' ), false, false, false, array( 'action' ) );
+
+        $this->register( 'skills-list', 'Skills catalog', 'List local versioned agent skills and their applicability.', array(), array( $this, 'skills_list' ), array( $this, 'can_read' ), true, false, true );
+        $this->register( 'skills-get', 'Read skill', 'Read one local versioned skill by ID. Never installs software.', array( 'id' => array( 'type' => 'string' ) ), array( $this, 'skills_get' ), array( $this, 'can_read' ), true, false, true, array( 'id' ) );
 
         $this->register( 'audit-log', 'Read MCP audit log', 'Read recent MGD WordPress MCP audit entries.', array(
             'limit' => array( 'type' => 'integer', 'default' => 50, 'minimum' => 1, 'maximum' => 200 ),
         ), array( $this, 'audit_log' ), array( $this, 'can_manage' ), true, false, true );
     }
 
+    public function skills_list() { return MGD_WordPress_MCP_Skills::catalog(); }
+    public function skills_get( $input ) { return MGD_WordPress_MCP_Skills::get( $input['id'] ); }
+
     private function register( $slug, $label, $description, $properties, $callback, $permission, $readonly, $destructive, $idempotent, $required = array() ) {
+        $properties['approval_token'] = array( 'type' => 'string', 'description' => 'One-time human-approved request ID, only when requested by the server.' );
         $schema = array(
             'type'                 => 'object',
             'properties'           => $properties,
@@ -237,8 +246,15 @@ final class MGD_WordPress_MCP_Abilities {
                 'description'         => __( $description, 'mgd-wordpress-mcp' ),
                 'category'            => 'mgd-wordpress-mcp',
                 'input_schema'        => $schema,
-                'execute_callback'    => $callback,
-                'permission_callback' => $permission,
+                'execute_callback'    => static function( $input = array() ) use ( $slug, $callback ) {
+                    $guard = MGD_WordPress_MCP_Security::authorize( $slug, $input );
+                    if ( is_wp_error( $guard ) ) { return $guard; }
+                    if ( is_array( $input ) ) { unset( $input['approval_token'] ); }
+                    return call_user_func( $callback, $input );
+                },
+                'permission_callback' => static function( $input = array() ) use ( $slug, $permission ) {
+                    return MGD_WordPress_MCP_Security::permitted( $slug ) && call_user_func( $permission, $input );
+                },
                 'meta'                => array(
                     'public'       => true,
                     'show_in_rest' => true,
@@ -269,7 +285,7 @@ final class MGD_WordPress_MCP_Abilities {
     }
 
     public function can_write() {
-        return MGD_WordPress_MCP::setting( 'writes_enabled', false ) && is_user_logged_in() && current_user_can( 'edit_posts' );
+        return MGD_WordPress_MCP_Security::can_write();
     }
 
     public function can_write_media() {
@@ -290,11 +306,11 @@ final class MGD_WordPress_MCP_Abilities {
     }
 
     public function can_maintain_plugin() {
-        return MGD_WordPress_MCP::setting( 'maintenance_enabled', false ) && is_user_logged_in() && current_user_can( 'update_plugins' );
+        return MGD_WordPress_MCP_Security::can_admin() && current_user_can( 'update_plugins' );
     }
 
     public function can_maintain_theme() {
-        return MGD_WordPress_MCP::setting( 'maintenance_enabled', false ) && is_user_logged_in() && current_user_can( 'update_themes' );
+        return MGD_WordPress_MCP_Security::can_admin() && current_user_can( 'update_themes' );
     }
 
     public function can_read_post( $input ) {
@@ -322,21 +338,7 @@ final class MGD_WordPress_MCP_Abilities {
     }
 
     public function request_approval( $input ) {
-        $action = sanitize_key( $input['action'] );
-        $object = isset( $input['object'] ) ? (string) $input['object'] : '';
-        return MGD_WordPress_MCP_Approvals::issue( $action, $object );
-    }
-
-    private function approval_error( $action ) {
-        return new WP_Error(
-            'mgd_mcp_approval_required',
-            sprintf(
-                /* translators: %s: action key */
-                __( 'Für diese Aktion wird ein gültiges Bestätigungstoken benötigt. Rufe zuerst mgd-wordpress-mcp/request-approval mit action="%s" auf.', 'mgd-wordpress-mcp' ),
-                $action
-            ),
-            array( 'status' => 403 )
-        );
+        return array( 'instruction' => 'Rufe das konkrete Tool mit allen Argumenten auf. Wenn eine menschliche Freigabe nötig ist, gibt der Server eine Anfrage-ID zurück. Ein Administrator muss diese Anfrage im Backend bestätigen.' );
     }
 
     private function write_error() {
@@ -374,9 +376,10 @@ final class MGD_WordPress_MCP_Abilities {
             'theme_version'    => $theme->get( 'Version' ),
             'mcp_adapter'      => class_exists( '\\WP\\MCP\\Core\\McpAdapter' ),
             'mcp_endpoint'     => MGD_WordPress_MCP::adapter_endpoint_url(),
-            'writes_enabled'   => (bool) MGD_WordPress_MCP::setting( 'writes_enabled', false ),
-            'divi_writes'      => (bool) MGD_WordPress_MCP::setting( 'divi_writes_enabled', false ),
-            'maintenance'      => (bool) MGD_WordPress_MCP::setting( 'maintenance_enabled', false ),
+            'effective_profile'=> MGD_WordPress_MCP_Security::effective_profile(),
+            'writes_enabled'   => MGD_WordPress_MCP_Security::can_write(),
+            'divi_writes'      => $this->can_write_divi(),
+            'maintenance'      => MGD_WordPress_MCP_Security::can_admin(),
             'https'            => is_ssl(),
         );
     }
@@ -534,9 +537,6 @@ final class MGD_WordPress_MCP_Abilities {
             return new WP_Error( 'mgd_mcp_confirmation', __( 'Bestätigung fehlt.', 'mgd-wordpress-mcp' ) );
         }
         $post_id = absint( $input['post_id'] );
-        if ( MGD_WordPress_MCP_Security::approval_required() && ! MGD_WordPress_MCP_Approvals::consume( isset( $input['approval_token'] ) ? $input['approval_token'] : '', 'trash-content', (string) $post_id ) ) {
-            return $this->approval_error( 'trash-content' );
-        }
         $post = get_post( $post_id );
         if ( ! $post ) { return new WP_Error( 'mgd_mcp_not_found', __( 'Inhalt nicht gefunden.', 'mgd-wordpress-mcp' ) ); }
         $result = wp_trash_post( $post_id );
@@ -764,15 +764,12 @@ final class MGD_WordPress_MCP_Abilities {
         if ( ! $ability ) { return new WP_Error( 'mgd_mcp_wpforms_ability_missing', __( 'Die angeforderte WPForms Ability ist nicht verfügbar. Prüfe WPForms-Version und AI/MCP-Einstellungen.', 'mgd-wordpress-mcp' ) ); }
         $params = isset( $input['parameters'] ) && is_array( $input['parameters'] ) ? $input['parameters'] : array();
         $result = $ability->execute( $params );
-        MGD_WordPress_MCP_Audit::log( 'wpforms-run:' . $action, in_array( $action, $write_actions, true ) ? 'write' : 'read', ! is_wp_error( $result ), is_wp_error( $result ) ? $result->get_error_message() : 'WPForms ability executed' );
+        MGD_WordPress_MCP_Audit::log( 'wpforms-run:' . $action, in_array( $action, $write_actions, true ) ? 'write' : 'read', ! is_wp_error( $result ), is_wp_error( $result ) ? 'WPForms ability failed' : 'WPForms ability executed' );
         return $result;
     }
 
     public function updraft_backup( $input ) {
         if ( 'BACKUP_NOW' !== $input['confirmation'] ) { return new WP_Error( 'mgd_mcp_confirmation', __( 'Bestätigung fehlt.', 'mgd-wordpress-mcp' ) ); }
-        if ( MGD_WordPress_MCP_Security::approval_required() && ! MGD_WordPress_MCP_Approvals::consume( isset( $input['approval_token'] ) ? $input['approval_token'] : '', 'updraft-backup', '' ) ) {
-            return $this->approval_error( 'updraft-backup' );
-        }
         if ( ! has_action( 'updraft_backupnow_backup_all' ) ) { return new WP_Error( 'mgd_mcp_updraft_missing', __( 'UpdraftPlus oder der Backup-Hook wurde nicht erkannt.', 'mgd-wordpress-mcp' ) ); }
         $nocloud = ( isset( $input['include_cloud'] ) && ! $input['include_cloud'] ) ? 1 : 0;
         do_action( 'updraft_backupnow_backup_all', array( 'nocloud' => $nocloud ) );
@@ -818,9 +815,7 @@ final class MGD_WordPress_MCP_Abilities {
         if ( ! $this->can_maintain_plugin() ) { return $this->maintenance_error(); }
         if ( 'UPDATE_PLUGIN' !== $input['confirmation'] ) { return new WP_Error( 'mgd_mcp_confirmation', __( 'Bestätigung fehlt.', 'mgd-wordpress-mcp' ) ); }
         $plugin = sanitize_text_field( $input['plugin'] );
-        if ( MGD_WordPress_MCP_Security::approval_required() && ! MGD_WordPress_MCP_Approvals::consume( isset( $input['approval_token'] ) ? $input['approval_token'] : '', 'update-plugin', $plugin ) ) {
-            return $this->approval_error( 'update-plugin' );
-        }
+        if ( $plugin === MGD_WPMCP_BASENAME && is_array( MGD_WordPress_MCP_Connect::connection() ) ) { return MGD_WordPress_MCP_Connect::error( 'self_update', 'Bitte MGD WordPress MCP selbst im WordPress-Backend aktualisieren.' ); }
         require_once ABSPATH . 'wp-admin/includes/plugin.php';
         if ( ! array_key_exists( $plugin, get_plugins() ) ) { return new WP_Error( 'mgd_mcp_plugin_missing', __( 'Plugin nicht gefunden.', 'mgd-wordpress-mcp' ) ); }
         require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
@@ -843,9 +838,6 @@ final class MGD_WordPress_MCP_Abilities {
         $theme = isset( $input['theme'] ) ? sanitize_text_field( wp_unslash( $input['theme'] ) ) : '';
         if ( '' === $theme || basename( $theme ) !== $theme || false !== strpos( $theme, '..' ) ) {
             return new WP_Error( 'mgd_mcp_theme_invalid', __( 'Ungültiger Theme-Slug.', 'mgd-wordpress-mcp' ) );
-        }
-        if ( MGD_WordPress_MCP_Security::approval_required() && ! MGD_WordPress_MCP_Approvals::consume( isset( $input['approval_token'] ) ? $input['approval_token'] : '', 'update-theme', $theme ) ) {
-            return $this->approval_error( 'update-theme' );
         }
         if ( ! wp_get_theme( $theme )->exists() ) { return new WP_Error( 'mgd_mcp_theme_missing', __( 'Theme nicht gefunden.', 'mgd-wordpress-mcp' ) ); }
         require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';

@@ -26,6 +26,15 @@ Es gibt schon eine Wiki-Seite: [Datenschutz und Rechtliches](wiki/Datenschutz-un
 - Das Plugin zeigt Links zu GitHub (Anleitung, WordPress MCP Adapter). Sie werden nur auf Klick geöffnet.
 - Der WordPress MCP Adapter ist ein eigenes Programm und hier nicht geprüft.
 
+## 2a. Connect, Control & Skills (2.6.0)
+
+- Setup-Schlüssel sind 30 Minuten gültig. Nur ihr SHA-256-Hash, Benutzer-ID, Name und Ablauf werden lokal gespeichert. Das einmalige Geheimnis erscheint im Copy-Prompt; der gewählte Agent bzw. dessen Anbieter verarbeitet es.
+- WordPress erzeugt und hasht ein eigenes Application Password. Die Klartextantwort wird einmalig per HTTPS gesendet und vom Plugin nicht gespeichert. WordPress Core protokolliert bei Verwendung ggf. letzten Nutzungszeitpunkt und IP-Adresse.
+- Lokale Verbindung enthält Kennwort-UUID, Benutzer-ID, Bezeichnung, Zeitpunkt, Profil, Freigaben und letzten bestätigten Tool-Abruf. Pause und Widerruf sind möglich.
+- Freigabeanfragen speichern bis zu fünf Minuten eine Vorschau der Argumente (Schlüssel mit typischen Geheimnisnamen werden maskiert) sowie einen Hash der exakten Argumente, Kennwortbezug und Nutzer. Freitext kann dennoch personenbezogene Daten enthalten. Keine Geheimnisse in Tool-Argumenten verwenden. Die Freigaben werden bei Zugriff und zusätzlich stündlich per WP-Cron bereinigt; bei deaktiviertem WP-Cron kann die physische Löschung später erfolgen. Abgelaufene Datensätze sind nicht mehr nutzbar.
+- Die neue Einrichtung führt keine externen HTTP-Aufrufe aus; der MCP-Client selbst verbindet sich mit der Website. Beim nativen Divi MCP besteht eine separate Verbindung.
+- Normale Plugin-Deaktivierung und Deinstallation widerrufen verwaltete Application Passwords und löschen Setup-/Approval-Daten. Vor manuellem Entfernen der Dateien alle Zugänge im WordPress-Profil widerrufen.
+
 ## 3. Was gespeichert wird
 
 | Ort | Inhalt | Dauer | Beim Löschen des Plugins |

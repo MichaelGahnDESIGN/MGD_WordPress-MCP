@@ -5,6 +5,7 @@ on:
     branches:
       - main
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -36,7 +37,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          find tests -maxdepth 1 -type f -name '*-test.php' -print0 | xargs -0 -n1 php
+          find tests -maxdepth 1 -type f -name '*.php' -print0 | xargs -0 -n1 php
 
       - name: Validate version metadata
         if: matrix.php == '8.3'
@@ -47,3 +48,24 @@ jobs:
           STABLE_TAG="$(sed -n 's/^Stable tag: //p' mgd-wordpress-mcp/readme.txt | head -n1 | tr -d '\r')"
           test -n "${PLUGIN_VERSION}"
           test "${PLUGIN_VERSION}" = "${STABLE_TAG}"
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: sqlite3, pdo_sqlite, mysqli, mbstring, curl, xml
+          coverage: none
+      - name: WordPress and MCP adapter integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          export MGD_TEST_WP="$(mktemp -d)"
+          bash tests/integration/install.sh
+          php -S 127.0.0.1:8765 tests/integration/router.php > "$RUNNER_TEMP/mgd-mcp-http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; rm -rf "$MGD_TEST_WP"' EXIT
+          sleep 1
+          python3 tests/integration/http-test.py

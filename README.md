@@ -31,9 +31,21 @@ Alle MGD-Plugins findest Du an einer Stelle: im Menü **MGD Tools**.
 2. Bei jedem Plugin gibt es einen Schalter **Aktivieren / Deaktivieren**. So schaltest Du es an oder aus, ohne die Plugin-Liste zu öffnen.
 3. Daneben steht die **Lizenz**: Free oder Pro, und ob sie gültig ist.
 
-## Aktueller Stand: 0.6.2
+## Aktueller Stand: 2.6.0 · Connect, Control & Skills
 
-Installation, Admin-Oberfläche, Release-Build und GitHub-Self-Update-Kette sind getestet. Der nächste verbindliche Praxisschritt ist ein echter MCP-Handshake mit einem separaten WordPress-Testkonto: zuerst lesend, danach mit einem ungefährlichen Entwurf. Bis dieser Test dokumentiert ist, wird keine vollständige Client-Kompatibilität behauptet.
+Der schnellste Weg zu einer kontrollierten MCP-Verbindung:
+
+1. Installiere den [offiziellen WordPress MCP Adapter](https://github.com/WordPress/mcp-adapter/releases) ab 0.7.4 und aktiviere MGD WordPress MCP.
+2. Öffne **MGD Tools → WordPress MCP → Verbindung**. Gib dem Zugang einen Namen und optional den Benutzernamen eines separaten WordPress-Kontos.
+3. Klicke **Setup-Prompt erstellen**, kopiere den vertraulichen Text in deinen MCP-kompatiblen Agenten und lass ihn die Verbindung prüfen.
+4. Der Agent löst den Schlüssel genau einmal innerhalb von 30 Minuten ein und verifiziert den MCP-Handshake sowie die Tool-Liste. Erst danach speichert er seine Client-Konfiguration.
+5. Der neue Zugang ist zunächst **Nur lesen**. Unter Verbindung kannst du ihn pausieren, widerrufen, das maximale Profil auswählen und einzelne Tools sperren oder unter menschliche Einzelfreigabe stellen.
+
+Die vier Profile Nur lesen, Inhalte bearbeiten, Administration und Vollzugriff wirken zusammen mit den globalen Schaltern und WordPress-Capabilities. Ein Verbindungsprofil kann Rechte nur einschränken, nicht erweitern. Unterhalb von Vollzugriff brauchen kritische Aktionen eine echte menschliche Freigabe im Backend; ein Agent kann sie nicht selbst erteilen. Auch Vollzugriff kann einzelne Tools unter Freigabe stellen.
+
+Der lokale Skill-Katalog enthält WordPress-, Divi- und Wartungsregeln, abrufbar über `skills-list` und `skills-get`. Wird der native Divi MCP erkannt, kann der Prompt zusätzlich um eine getrennte Verbindung mit eigenem Divi-Setup ergänzt werden.
+
+**Verifiziert:** tatsächlicher HTTP-Handshake (MCP 2025-11-25 angeboten, ausgehandelte Version übernommen), Tool Discovery, Entwurfserstellung, Ablauf und Replay des Einmal-Schlüssels, Beschränkung auf den MGD-Endpunkt, Profile und menschliche Einzelfreigaben, Pause/Fortsetzen/Widerruf auf lokalem WordPress 7.1 mit PHP 8.4.28, offiziellem Adapter 0.7.4 und SQLite-Datenbank. HTTPS wurde in der lokalen Testumgebung simuliert. Nicht geprüft: produktive TLS-/WAF-Konfiguration, echte Codex-/Claude-Client-Installation, native Divi-Live-Verbindung und weitere Drittanbieter-Integrationen. Details in [Connect, Control & Skills](wiki/Connect-Control-Skills.md) und [Testprotokoll](docs/CONNECT-TESTS.md).
 
 > **Wichtig:** MGD WordPress MCP ergänzt den offiziellen WordPress MCP Adapter. Der Adapter stellt die technische MCP-Schnittstelle bereit; MGD WordPress MCP ergänzt Sicherheitsprofile, WordPress-Abilities, Audit-Log, Einrichtungsassistent und clientgerechte Anleitung.
 
@@ -49,7 +61,7 @@ Die Admin-Oberfläche benötigt für ihre Darstellung keine externen UI-Ressourc
 
 Externe Ziele wie GitHub, Wiki oder Michael-Gahn.de werden erst nach einem bewussten Klick geöffnet. Die optionale GitHub-Release-Prüfung für Updates ist eine funktionale Server-zu-Server-Abfrage und kann deaktiviert werden.
 
-Das Plugin enthält keine Telemetrie, keine Werbung und kein Tracking.
+Die neue MCP-Verbindungsfunktion enthält keine Telemetrie. Der vorhandene MGD-Baukasten kann Installations- und Integritätsmeldungen an theme.michael-gahn.de senden; siehe [Datenschutz](DATENSCHUTZ.md). Keine externen UI-Schriften oder Icon-CDNs.
 
 ## Sicherheitsmodell
 
@@ -71,7 +83,7 @@ Der direkte Base64-Medienupload bleibt fail-closed deaktiviert, bis tatsächlich
 | offizieller MCP Adapter | erkannt |
 | HTTPS | erkannt |
 | Builder-Erkennung | Divi 5 real erkannt; weitere Builder implementiert |
-| WordPress Inhalte | implementiert, MCP-End-to-End-Test offen |
+| WordPress Inhalte | MCP-Entwurf und Papierkorb in lokaler Integration getestet |
 | Mediathek / Beitragsbild | implementiert, Base64-Direktupload deaktiviert |
 | Rank Math / Yoast | implementiert, Praxistest offen |
 | Divi 5 | konservative Integration implementiert, Schreibtest offen |
@@ -97,7 +109,7 @@ Der direkte Base64-Medienupload bleibt fail-closed deaktiviert, bis tatsächlich
 4. Installiere und aktiviere das Plugin.
 5. Folge dem Einrichtungs-Assistenten.
 6. Prüfe MCP Adapter, Builder und Sicherheitsfreigaben.
-7. Erstelle für den MCP-Client ein separates Application Password.
+7. Erstelle den einmaligen Setup-Prompt im Tab Verbindung (alternativ bleibt die manuelle Einrichtung bestehen).
 
 Nach erfolgreicher Erstinstallation können spätere Releases direkt über die normale WordPress-Updateoberfläche angeboten werden.
 
@@ -111,9 +123,11 @@ Der Endpoint folgt diesem Schema:
 https://DEINE-DOMAIN.TLD/wp-json/mgd-wordpress-mcp/v1/mcp
 ```
 
-Für Remote-Zugriffe sollte ein separater WordPress-Benutzer mit minimal erforderlichen Rechten verwendet werden. Das Application Password gehört ausschließlich in den Secret-/Environment-Speicher des jeweiligen MCP-Clients. Zugangsdaten dürfen nicht in Chats, GitHub-Repositories, Skills, Screenshots oder Dokumentationen gespeichert werden.
+Für Remote-Zugriffe sollte ein separater WordPress-Benutzer mit minimal erforderlichen Rechten verwendet werden. Das Application Password gehört ausschließlich in den Secret-/Environment-Speicher des jeweiligen MCP-Clients. Der einmalige Setup-Prompt enthält einen kurzlebigen Schlüssel und darf ausschließlich mit dem gewählten autorisierten Agenten geteilt werden. Keine langfristigen Zugangsdaten in Chats, GitHub, Skills oder Screenshots.
 
 ### Codex verbinden
+
+Empfohlen: den einmaligen Connect-Prompt verwenden (HTTP MCP mit lokalem Secret über `env_http_headers`). Der Agent prüft zuerst die Verbindung und muss die Konfiguration seiner installierten Codex-Version berücksichtigen. Der nachfolgende manuelle Proxy-Weg bleibt als Alternative verfügbar.
 
 Im Einrichtungs-Assistenten unter **MGD Tools → WordPress MCP → Einrichtungs-Assistent** befindet sich eine separate Codex-Konfiguration. Sie ist absichtlich TOML, weil Codex seine MCP-Server in `~/.codex/config.toml` verwaltet. Nur auf dem eigenen Rechner werden der WordPress-Benutzername und das zugehörige Application Password eingesetzt.
 
@@ -192,13 +206,15 @@ Der GitHub-Workflow prüft die Release-Metadaten und PHP-Syntax und erzeugt ansc
 
 CI prüft PHP 8.1, 8.3 und 8.4. Das Plugin wurde zusätzlich real mit WordPress 7.1 und PHP 8.5.x betrieben. Auf dieser Testinstallation wurden Abilities API, offizieller MCP Adapter, HTTPS und Divi 5 erkannt.
 
-Der Self-Updater ist real verifiziert. MCP Read-/Write- und Integrationsprüfungen sind die nächste Teststufe und werden transparent in `agent-readme.md` geführt.
+Der Self-Updater ist real verifiziert. MCP Read-/Write, Setup und Approvals sind lokal automatisiert getestet; Live-Client- und Drittanbieterprüfungen werden in `agent-readme.md` geführt.
 
 ## Dokumentation
 
 Die ausführliche Dokumentation liegt im Ordner [`wiki/`](wiki/).
 
 * [Wiki Home](wiki/Home.md)
+* [Connect, Control & Skills](wiki/Connect-Control-Skills.md)
+* [Testprotokoll 2.6.0](docs/CONNECT-TESTS.md)
 * [Installation und Voraussetzungen](wiki/Installation-und-Voraussetzungen.md)
 * [Einrichtungs-Assistent](wiki/Einrichtungs-Assistent.md)
 * [MCP und Architektur](wiki/MCP-und-Architektur.md)

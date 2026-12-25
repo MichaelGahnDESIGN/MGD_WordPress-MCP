@@ -1,5 +1,7 @@
 # Builder und Agent Skills
 
+**Neu ab 2.6.0:** Die MCP-Tools `skills-list` und `skills-get` liefern lokale, versionierte Markdown-Skills plus SHA-256. Keine automatische Installation auf dem Client.
+
 MGD WordPress MCP trennt bewusst zwischen **Werkzeugen** und **Wissen**.
 
 Das WordPress-Plugin stellt MCP-Werkzeuge bereit. Ein Agent Skill kann zusätzlich festlegen, wie ein bestimmter Builder professionell verwendet werden soll.

@@ -1,6 +1,8 @@
 # Datenschutz und Rechtliches
 
-MGD WordPress MCP enthält **keine Telemetrie, keine Werbung und keine externen Tracker**. Das Plugin sendet nicht selbstständig Website-Inhalte an einen KI-Anbieter.
+**Aktualisierung 2.6.0:** Siehe [Datenschutz](../DATENSCHUTZ.md) für tatsächliche Verbindungen des MGD-Baukastens und [Connect, Control & Skills](Connect-Control-Skills.md) für die neuen lokalen Daten und Aufbewahrung.
+
+MGD WordPress MCP enthält **keine Telemetrie durch die neue MCP-Verbindungsfunktion, keine Werbung und keine externen Tracker**. Das Plugin sendet nicht selbstständig Website-Inhalte an einen KI-Anbieter.
 
 ## Welche Daten verarbeitet das Plugin lokal?
 

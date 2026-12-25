@@ -4,7 +4,11 @@ Willkommen im Wiki von **MGD WordPress MCP**.
 
 MGD WordPress MCP verbindet WordPress über die WordPress Abilities API und den offiziellen WordPress MCP Adapter mit MCP-kompatiblen Agenten wie Claude Code, Codex und anderen Clients. Ziel ist eine nachvollziehbare, granular freigegebene Werkzeugschicht statt eines unkontrollierten Administratorzugriffs.
 
-## Aktueller Entwicklungsstand: 0.2.8
+## Aktueller Entwicklungsstand: 2.6.0 · Connect, Control & Skills
+
+[Einmalige Einrichtung, Verbindungsverwaltung, Tool-Freigaben und lokale Skills](Connect-Control-Skills.md). Der lokale echte HTTP-MCP-Test auf WordPress 7.1, PHP 8.4.28 und MCP Adapter 0.7.4 ist bestanden. Details: [Testprotokoll](../docs/CONNECT-TESTS.md).
+
+## Historischer Stand 0.2.8
 
 Der Plugin-Kern läuft auf einer realen WordPress-7.1-/PHP-8.5.x-Testinstallation. Abilities API, MCP Adapter, HTTPS und Divi 5 werden dort erkannt.
 
@@ -47,9 +51,9 @@ Die vollständige technische Checkliste steht in [`../agent-readme.md`](../agent
 
 Die Admin-Oberfläche lädt keine Google Fonts, Font-CDNs, Icon-CDNs, JavaScript-CDNs oder extern eingebetteten UI-Bilder. Schrift wird über lokale System-/WordPress-Fonts dargestellt. Branding-Assets liegen im Plugin.
 
-Es gibt keine Telemetrie, keine Werbung und kein Tracking.
+Die MCP-Verbindung selbst sendet keine Telemetrie. Die bestehende MGD-Tools-Installationsmeldung ist separat abschaltbar; siehe [Datenschutz](../DATENSCHUTZ.md).
 
-Die optionale GitHub-Release-Prüfung ist eine funktionale Server-zu-Server-Verbindung und kann deaktiviert werden.
+Der bestehende MGD-Baukasten verwendet theme.michael-gahn.de für Update-Metadaten und GitHub für das geprüfte Release-ZIP.
 
 ## Sicherheitsprinzip
 

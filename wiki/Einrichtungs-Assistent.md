@@ -1,5 +1,7 @@
 # Einrichtungs-Assistent
 
+**Neu ab 2.6.0:** [Schnelle Verbindung per einmaligem Setup-Prompt](Connect-Control-Skills.md). Der manuelle Weg bleibt als Alternative bestehen.
+
 Der Einrichtungs-Assistent führt nach der Aktivierung durch die wichtigsten Entscheidungen, bevor ein KI-Agent Zugriff erhält.
 
 ## Warum ein Assistent?

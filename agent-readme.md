@@ -4,11 +4,35 @@ Diese Datei ist die zentrale Arbeits- und Übergabedokumentation für KI-Agenten
 
 Repository: `MichaelGahnDESIGN/MGD_WordPress-MCP`  
 Projekt: **MGD WordPress MCP**  
-Aktueller Entwicklungsstand im Repository: **0.2.2**  
+Aktueller Entwicklungsstand im Repository: **2.6.0 (Connect, Control & Skills)**
 Lizenz: **GPL-2.0-or-later**  
 Autor: **Michael Gahn DESIGN**
 
 > Diese Checkliste unterscheidet bewusst zwischen implementiert, technisch geprüft und real auf einer WordPress-Installation verifiziert. Ein vorhandener Codepfad ist nicht automatisch ein bestandener End-to-End-Test.
+
+## 0. Übergabe Connect, Control & Skills (2.6.0)
+
+- [x] Aktuellen Stand 2.5.8 und vorhandenes historisches Tag v0.6.0 geprüft; neue monotone Version 2.6.0.
+- [x] Eigenständiger One-time-Setup-Endpunkt, 256-Bit-Schlüssel nur gehasht, 30 Minuten Gültigkeit, atomarer Einmalverbrauch.
+- [x] WordPress Application Password über Core erzeugt, nur dessen UUID und lokale Policy gespeichert, HTTPS-only.
+- [x] Verwaltete Zugangsdaten auf die MGD-REST-Route beschränkt; außerhalb keine Verwendung während aktiver Plugin-Schutzschicht.
+- [x] UI mit Prompt, Profil, per-Tool Sperren und Approvals, Pause, Fortsetzen und Widerruf.
+- [x] Human-in-the-loop, an Nutzer, Kennwort, Tool, kanonische Argumente und Ablaufzeit gebunden; keine selbst erteilten Tokens.
+- [x] Vier Profile als Schnittmenge der globalen und verbindungsspezifischen Freigaben; Capability-Prüfung bleibt erhalten.
+- [x] Lokale Skills mit Version und SHA-256; kein automatischer Download oder lokale Installation.
+- [x] Registrierte Divi-MCP-Route erkennen und separaten Setup-Prompt erfragen.
+- [x] PHP 8.4.28 Syntax und fünf vorhandene Regressionstests lokal bestanden.
+- [x] WordPress 7.1 + Adapter 0.7.4 + SQLite: tatsächlicher HTTP-Handshake, Discovery, Profile, Einzelfreigaben, Entwurf, Papierkorb, Scope, Replay, Pause, Widerruf bestanden.
+- [x] CI-Integration und Release-Gate im Code vorgesehen.
+- [ ] GitHub CI/Release-Status anhand konkreter Run-ID und Asset überprüfen, nicht aus Tags ableiten.
+- [ ] Produktiver Katalog-Feed auf theme.michael-gahn.de muss Version und SHA-256 übernehmen; danach echtes WordPress-Update von 2.5.8 verifizieren.
+- [ ] HTTPS mit echtem Zertifikat, Proxy/WAF, echtes Codex-/Claude-Setup und native Divi Live-Verbindung testen.
+- [ ] WordPress MySQL/MariaDB und Multisite prüfen (Schnelleinrichtung in Multisite bewusst gesperrt).
+- [ ] Gezielte Tests für WPForms, SEO, UpdraftPlus, Divi-Schreiboperationen und Updates auf realen Integrationen ausführen.
+- [ ] Accessibility und UI im echten Browser überprüfen.
+- [ ] Alte normale WP Application Passwords separat widerrufen; sie sind nicht durch die neue MGD-Route eingeschränkt.
+
+Die historische Checkliste darunter bleibt als Projektverlauf erhalten. Bei Widersprüchen gilt der Abschnitt 0 sowie [das Testprotokoll](docs/CONNECT-TESTS.md). Keine echten Zugangsdaten in Repo oder Logs.
 
 ## 1. Projektziel
 
@@ -27,9 +51,9 @@ Autor: **Michael Gahn DESIGN**
 - [x] Plugin-Slug: `mgd-wordpress-mcp`.
 - [x] Repository fest auf `MichaelGahnDESIGN/MGD_WordPress-MCP` ausgerichtet.
 - [x] WordPress 6.9+ als Mindestversion festgelegt.
-- [x] PHP 7.4+ als Mindestversion festgelegt.
+- [x] PHP 8.1+ als Mindestversion festgelegt.
 - [x] WordPress 7.1 als getestete Metadaten-Version eingetragen.
-- [x] GitHub CI prüft PHP 7.4, 8.1, 8.3 und 8.4.
+- [x] GitHub CI prüft PHP 8.1, 8.3 und 8.4.
 - [x] Plugin wurde real auf WordPress 7.1 und PHP 8.5.x aktiviert und die Admin-Oberfläche geladen.
 - [x] Abilities API wurde auf der Testinstallation erkannt.
 - [x] offizieller WordPress MCP Adapter wurde auf der Testinstallation erkannt.

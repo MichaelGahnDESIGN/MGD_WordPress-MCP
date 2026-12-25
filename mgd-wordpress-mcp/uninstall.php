@@ -15,6 +15,9 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
     exit;
 }
 
+require_once __DIR__ . '/includes/class-mgd-wordpress-mcp-connect.php';
+MGD_WordPress_MCP_Connect::revoke_all();
+
 // Abmelden bei theme.michael-gahn.de (Baukasten), läuft immer - auch ohne PURGE
 {
     spl_autoload_register( static function ( $class ) {

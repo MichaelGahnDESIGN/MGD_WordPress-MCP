@@ -29,7 +29,7 @@ final class MGD_WordPress_MCP_Environment_Ability {
                 'label'               => __( 'Environment status', 'mgd-wordpress-mcp' ),
                 'description'         => __( 'Detect page builder and common frontend locks. Never exposes PINs or passwords.', 'mgd-wordpress-mcp' ),
                 'category'            => 'mgd-wordpress-mcp',
-                'input_schema'        => array( 'type' => 'object', 'properties' => array(), 'additionalProperties' => false ),
+                'input_schema'        => array( 'type' => 'object', 'properties' => array( 'approval_token' => array( 'type' => 'string' ) ), 'additionalProperties' => false ),
                 'execute_callback'    => array( $this, 'execute' ),
                 'permission_callback' => array( $this, 'permission' ),
                 'meta'                => array(
@@ -43,10 +43,12 @@ final class MGD_WordPress_MCP_Environment_Ability {
     }
 
     public function permission() {
-        return is_user_logged_in() && current_user_can( 'read' );
+        return is_user_logged_in() && current_user_can( 'read' ) && MGD_WordPress_MCP_Security::permitted( 'environment-status' );
     }
 
-    public function execute() {
+    public function execute( $input = array() ) {
+        $guard = MGD_WordPress_MCP_Security::authorize( 'environment-status', $input );
+        if ( is_wp_error( $guard ) ) { return $guard; }
         return MGD_WordPress_MCP_Environment::summary();
     }
 }

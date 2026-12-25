@@ -1,5 +1,7 @@
 # Divi 5 Integration
 
+**Neu ab 2.6.0:** Ist die native Divi-MCP-REST-Route registriert, kann sie optional als separater Server eingerichtet werden. Sie benötigt ihren eigenen Setup-Prompt aus Divi; MGD-Kennwörter funktionieren absichtlich nicht dort. Eine Routenerkennung ist kein Nachweis einer erfolgreichen Authentifizierung.
+
 MGD WordPress MCP erkennt Divi und stellt eine bewusst konservative Bridge bereit.
 
 ## Aktuelle Werkzeuge

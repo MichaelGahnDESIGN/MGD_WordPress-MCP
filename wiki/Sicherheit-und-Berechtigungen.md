@@ -2,7 +2,7 @@
 
 MGD WordPress MCP ist bewusst **deny by default** aufgebaut.
 
-## Drei Freigabestufen
+## Vier Freigabestufen
 
 Nach Aktivierung sind normale Schreibaktionen deaktiviert. Zusätzlich existieren eigene Schalter für Divi-Schreibzugriffe und Wartungsaktionen.
 
@@ -15,6 +15,18 @@ Nach Aktivierung sind normale Schreibaktionen deaktiviert. Zusätzlich existiere
 | Plugins/Themes aktualisieren | aus | eigene Wartungsfreigabe + Update-Capability |
 | Audit lesen | Admin | `manage_options` |
 
+## Verbindungen und menschliche Freigaben ab 2.6.0
+
+Es gilt immer die strengere Kombination aus globalem Profil, Verbindungsprofil,
+WordPress-Capability, objektspezifischen Rechten und Zusatzschaltern. Neue verwaltete
+Verbindungen sind grundsätzlich nur lesend. Individuelle Sperren und Freigaben wirken
+auch beim direkten Tool-Aufruf. Administration erfordert bei kritischen Aktionen
+eine menschliche Freigabe; Vollzugriff kann darauf verzichten, sofern nicht das
+einzelne Tool auf Einzelfreigabe steht. Die Freigabe ist an Nutzer, Anwendungspasswort,
+Tool und exakt dieselben Argumente gebunden und einmalig verbrauchbar.
+
+Details: [Connect, Control & Skills](Connect-Control-Skills.md).
+
 ## Explizite Bestätigung
 
 Riskantere Aktionen verlangen zusätzlich einen festen Confirmation-Wert. Beispiele:
@@ -26,7 +38,7 @@ UPDATE_THEME
 BACKUP_NOW
 ```
 
-Der Token ersetzt keine Benutzerrechte. Er verhindert vor allem, dass ein Agent eine riskante Funktion durch eine missverständliche Formulierung versehentlich ausführt.
+Der feste Confirmation-Wert ersetzt keine Benutzerrechte oder menschliche Freigabe. Ein Agent kann eine Anfrage stellen, aber niemals selbst genehmigen.
 
 ## Keine permanente Inhaltslöschung
 

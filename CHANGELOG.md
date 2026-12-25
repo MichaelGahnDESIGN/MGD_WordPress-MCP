@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.6.0] - 2026-12-25 — Connect, Control & Skills
+
+- Einmaliger HTTPS-Setup-Prompt mit 30 Minuten Gültigkeit; separates WordPress-Application-Password ausschließlich für den MGD-MCP-Endpunkt.
+- Verbindungsverwaltung mit Pause, Widerruf, maximalem Sicherheitsprofil und individuellen Tool-Sperren bzw. menschlichen Einzelfreigaben.
+- Kritische Tools im Profil Administration verlangen eine menschliche Bestätigung der konkreten Argumente; Vollzugriff respektiert weiterhin WordPress-Capabilities und Einzelregeln.
+- Lokaler versionierter Skill-Katalog; Erkennung des registrierten nativen Divi-MCP-Endpunkts und separater Verbindungsweg.
+- Echter HTTP-Integrationstest mit WordPress 7.1, MCP Adapter 0.7.4 und PHP 8.4; Release-Workflow verlangt CI-Erfolg. Vorhandener MGD-Baukasten, Branding und ZIP-Vertrag unverändert.
+
 ## [2.5.8] - 2026-12-24
 
 - Baukasten 1.33.0: Die freiwillige Integritätsmeldung sendet nur noch einen Gesamt-Wert der Programmdateien (keine Dateinamen). Neu: Hinweise zu Lizenz und Diensten (MGD-HINWEISE.md). Dein Plugin läuft wie bisher ohne Konto weiter.
