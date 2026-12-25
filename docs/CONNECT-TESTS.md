@@ -47,6 +47,11 @@ Der Workflow führt Syntax-, Regressionstests und Integrationstest vor der
 Release-Erstellung aus. Kein Release aufgrund eines bloßen Tags behaupten:
 Workflow-Status und existierende Release-Assets kontrollieren.
 
+## GitHub CI
+
+- [PR-CI 51777944726](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/actions/runs/51777944726): PHP 8.1, 8.3, 8.4 und Integration bestanden.
+- [Main-CI 51778064666](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/actions/runs/51778064666): bestanden.
+
 ## Noch offen vor Produktivfreigabe
 
 - Live-Clients Codex und Claude Code, echte TLS-/Proxy-/WAF-Konfiguration.

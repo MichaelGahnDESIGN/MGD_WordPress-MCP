@@ -23,7 +23,7 @@ Autor: **Michael Gahn DESIGN**
 - [x] Registrierte Divi-MCP-Route erkennen und separaten Setup-Prompt erfragen.
 - [x] PHP 8.4.28 Syntax und fünf vorhandene Regressionstests lokal bestanden.
 - [x] WordPress 7.1 + Adapter 0.7.4 + SQLite: tatsächlicher HTTP-Handshake, Discovery, Profile, Einzelfreigaben, Entwurf, Papierkorb, Scope, Replay, Pause, Widerruf bestanden.
-- [x] CI-Integration und Release-Gate im Code vorgesehen.
+- [x] CI-Integration und Release-Gate: GitHub CI [Run 51777944726](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/actions/runs/51777944726) und Main-CI [Run 51778064666](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/actions/runs/51778064666) bestanden.
 - [ ] GitHub CI/Release-Status anhand konkreter Run-ID und Asset überprüfen, nicht aus Tags ableiten.
 - [ ] Produktiver Katalog-Feed auf theme.michael-gahn.de muss Version und SHA-256 übernehmen; danach echtes WordPress-Update von 2.5.8 verifizieren.
 - [ ] HTTPS mit echtem Zertifikat, Proxy/WAF, echtes Codex-/Claude-Setup und native Divi Live-Verbindung testen.

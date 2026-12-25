@@ -1,0 +1,46 @@
+name: Sync repository documentation to GitHub Wiki
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'wiki/**'
+      - '.github/workflows/wiki.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Publish canonical wiki pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          target="$(mktemp -d)"
+          trap 'rm -rf "$target"' EXIT
+          git clone "https://github.com/${GITHUB_REPOSITORY}.wiki.git" "$target/wiki"
+          python3 - "$target/wiki" <<'PY'
+          import os, pathlib, re, sys
+          target = pathlib.Path(sys.argv[1])
+          base = 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/blob/main/'
+          for source in pathlib.Path('wiki').glob('*.md'):
+              text = source.read_text()
+              text = re.sub(r'\]\(\.\./([^ )]+)\)', lambda m: '](' + base + m[1] + ')', text)
+              text = re.sub(r'\]\((?:\./)?([\w-]+)\.md(#[^ )]+)?\)', lambda m: '](' + m[1] + (m[2] or '') + ')', text)
+              (target / source.name).write_text(text)
+          PY
+          git -C "$target/wiki" config user.name "github-actions[bot]"
+          git -C "$target/wiki" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$target/wiki" add -- '*.md'
+          if ! git -C "$target/wiki" diff --cached --quiet; then
+            git -C "$target/wiki" commit -m "Sync wiki from main ${GITHUB_SHA:0:12}"
+            git -C "$target/wiki" push origin HEAD
+          fi
