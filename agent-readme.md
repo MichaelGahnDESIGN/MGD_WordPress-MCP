@@ -13,7 +13,10 @@ Autor: **Michael Gahn DESIGN**
 ## 0a. Übergabe 2.6.1
 - [x] Schnelleinrichtung als Standard, verständliche Übersichten und gruppierte Tool-Rechte.
 - [x] Lokales JavaScript für Kopieren und Status; keine externen UI-Ressourcen.
-- [x] WooCommerce-Integrationstest ergänzt: Erkennung, Testprodukt, Abgrenzung der REST-Zugangsdaten.
+- [x] WooCommerce-Integrationstest bestanden: Erkennung, Testprodukt, Abgrenzung der REST-Zugangsdaten.
+- [x] Reale WP-Admin-HTTP-Tests, PHP-Matrix und Release-Workflow erfolgreich; veröffentlichte ZIP und SHA-256 geprüft.
+- [x] GitHub-Wiki synchronisiert.
+- [ ] Visuelle Desktop-/Mobilbrowser-Abnahme noch offen (Chromium nicht verfügbar).
 - [ ] Bestehenden externen WooCommerce-Testshop separat testen, falls Zugang bereitgestellt wird.
 - [ ] Produktiven Update-Feed separat aktualisieren und WordPress-Update verifizieren.
 - [ ] Native Divi- und konkrete Desktop-Client-Installationen separat validieren.

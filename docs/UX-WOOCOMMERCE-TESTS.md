@@ -14,3 +14,10 @@ Getestet wurde eine neue isolierte WordPress-Installation (WordPress 7.1, PHP 8.
 - Produktiver Update-Feed und tatsächliches Update von einer älteren Installation: separat zu prüfen; der letzte verifizierte Feed zeigte 2.5.8.
 
 GitHub Actions wiederholt PHP-Checks, Integration und Admin-HTTP-Test vor dem Release. Nur nach erfolgreichen Pflichtprüfungen wird die ZIP veröffentlicht.
+
+## Release-Nachweis
+
+- [Pull Request #13](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/pull/13), [CI](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/actions/runs/51783827437) erfolgreich.
+- [Release-Workflow](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/actions/runs/51783929101): alle fünf Jobs erfolgreich.
+- [Wiki-Synchronisation](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/actions/runs/51783926728) erfolgreich.
+- ZIP und SHA-256 vom veröffentlichten Release geladen; SHA stimmt, ZIP fehlerfrei, Plugin-Header und Stable tag 2.6.1, 529107 Bytes. [Update-Manifest vorbereitet](update-manifest-v2.6.1.json), nicht auf Produktivserver bereitgestellt.

@@ -35,7 +35,7 @@ Alle MGD-Plugins findest Du an einer Stelle: im Menü **MGD Tools**.
 
 [Installierbare Plugin-ZIP herunterladen](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/releases/latest/download/mgd-wordpress-mcp.zip) · [Release](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/releases/latest) · [Natives GitHub-Wiki](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/wiki)
 
-Der Release-Workflow prüft ZIP und SHA-256 vor der Veröffentlichung. Der bestehende WordPress-Updater benötigt zusätzlich das aktualisierte MGD-Update-Manifest. Beim letzten verifizierten Live-Abruf zeigte der Feed noch Version 2.5.8; bis zur Freigabe auf dem Update-Server kann die aktuelle Version manuell als ZIP installiert werden.
+Die veröffentlichte ZIP 2.6.1 wurde heruntergeladen und ihre SHA-256-Prüfsumme, Struktur und Version wurden verifiziert. [Update-Manifest für den zentralen Feed](docs/update-manifest-v2.6.1.json). Der bestehende WordPress-Updater benötigt zusätzlich das aktualisierte MGD-Update-Manifest. Beim letzten verifizierten Live-Abruf zeigte der Feed noch Version 2.5.8; bis zur Freigabe auf dem Update-Server kann die aktuelle Version manuell als ZIP installiert werden.
 
 Die Startseite bietet einen direkten Einstieg, zeigt die offenen Anfragen und Schlüssel sowie die verwalteten Verbindungen. Tool-Rechte sind nach Aufgaben gruppiert. Die manuelle Einrichtung und technische Diagnose bleiben verfügbar. WooCommerce wird erkannt; spezifische WooCommerce-Bestell- und Zahlungswerkzeuge werden dadurch nicht freigeschaltet.
 

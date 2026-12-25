@@ -1,0 +1,11 @@
+{
+    "schema": 1,
+    "product": "mgd-mcp-wordpress",
+    "version": "2.6.1",
+    "filename": "mgd-wordpress-mcp.zip",
+    "size": 529107,
+    "sha256": "8c5dd5f883feb1b0c76a9e3237c79b8fea9e5b431bf05cd41e9ef3e8f36ce009",
+    "root_dir": "mgd-wordpress-mcp",
+    "download_url": "https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/releases/download/v2.6.1/mgd-wordpress-mcp.zip",
+    "changelog": "Schnelleinrichtung, neue Verbindungsübersicht, gruppierte Tool-Freigaben und echte WooCommerce-Integrationstests."
+}
