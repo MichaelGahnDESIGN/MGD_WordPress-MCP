@@ -238,7 +238,7 @@ final class MGD_WordPress_MCP_Connect {
             return;
         }
         if ( ! preg_match( '/\A[a-f0-9-]{36,64}\z/D', $id ) ) { return; }
-        if ( 'cancel' === $action ) { delete_option( self::key( 'setup', $id ) ); return; }
+        if ( 'cancel' === $action ) { delete_option( self::key( 'setup', $id ) ); self::$notice = 'Setup-Schlüssel ungültig gemacht.'; return; }
         if ( in_array( $action, array( 'approve', 'reject' ), true ) ) {
             self::$notice = MGD_WordPress_MCP_Approvals::decide( $id, 'approve' === $action ) ? 'Anfrage bearbeitet.' : 'Anfrage ist nicht mehr verfügbar.';
             return;
@@ -259,7 +259,7 @@ final class MGD_WordPress_MCP_Connect {
             }
         } else { return; }
         update_option( self::key( 'connection', $id ), $row, false );
-        self::$notice = 'Freigaben gespeichert.';
+        self::$notice = 'policy' === $action ? 'Freigaben gespeichert.' : ( 'pause' === $action ? 'Verbindung pausiert.' : 'Verbindung fortgesetzt.' );
     }
 
     public static function tool_names() {
@@ -272,46 +272,96 @@ final class MGD_WordPress_MCP_Connect {
         echo '<input type="hidden" name="connection_id" value="' . esc_attr( $id ) . '">';
     }
 
+    /** UI-only grouping: actual tool permissions remain server-side. */
+    private static function tool_groups() {
+        return array(
+            'Website & Wissen' => array( 'site-status'=>'Website-Status', 'environment-status'=>'Website-Umgebung', 'integrations'=>'Erkannte Plugins', 'skills-list'=>'Skills auflisten', 'skills-get'=>'Skill lesen' ),
+            'Inhalte & Medien' => array( 'list-content'=>'Inhalte auflisten', 'get-content'=>'Inhalt lesen', 'create-content'=>'Inhalt erstellen', 'update-content'=>'Inhalt ändern', 'trash-content'=>'In Papierkorb verschieben', 'list-media'=>'Medien auflisten', 'import-media'=>'Medium importieren', 'set-featured-image'=>'Beitragsbild setzen' ),
+            'Design, SEO & Formulare' => array( 'divi-status'=>'Divi-Status', 'divi-get-layout'=>'Divi-Layout lesen', 'divi-save-layout'=>'Divi-Layout speichern', 'divi-replace-text'=>'Divi-Text ersetzen', 'seo-get'=>'SEO-Daten lesen', 'seo-set'=>'SEO-Daten ändern', 'wpforms-run'=>'WPForms-Funktion ausführen' ),
+            'Wartung & Sicherheit' => array( 'updraft-backup'=>'Backup starten', 'list-plugins'=>'Plugins auflisten', 'check-updates'=>'Updates prüfen', 'update-plugin'=>'Plugin aktualisieren', 'update-theme'=>'Theme aktualisieren', 'request-approval'=>'Freigabe anfragen', 'audit-log'=>'Audit-Log lesen' ),
+        );
+    }
+
     public static function render() {
         $divi = self::native_divi();
         $profiles = array( 'read_only' => 'Nur lesen', 'content_editor' => 'Inhalte bearbeiten', 'admin' => 'Administration', 'full_access' => 'Vollzugriff' );
+        $global = MGD_WordPress_MCP_Security::profile();
+        $connections = self::records( 'connection' );
+        $setups = self::records( 'setup' );
+        $pending = self::records( 'pending' );
+        $known = self::tool_names();
+        $groups = self::tool_groups();
+        $grouped = array_merge( ...array_values( $groups ) );
+        foreach ( array_diff( $known, array_keys( $grouped ) ) as $slug ) { $groups['Weitere Tools'][$slug] = $slug; }
         ?>
-        <section class="mgd-wpmcp-card">
-            <h2>KI-Agent verbinden</h2>
-            <p>Erstelle einen einmaligen Schlüssel, kopiere den Prompt in deinen Agenten und lass ihn die Verbindung prüfen. Es wird ein eigener Zugang mit zunächst nur Leserechten eingerichtet.</p>
-            <?php if ( self::$notice ) : ?><p role="status"><?php echo esc_html( self::$notice ); ?></p><?php endif; ?>
-            <?php if ( self::ready() ) : ?>
+        <div class="mgd-connect">
+        <section class="mgd-wpmcp-card mgd-connect-hero">
+            <div><h2>Deine Website. Dein KI-Agent.</h2><p>Verbinde einen Agenten in wenigen Minuten. Du entscheidest, was er lesen oder ändern darf.</p></div>
+            <span class="mgd-connect-pill"><?php echo self::ready() ? 'Bereit zur Einrichtung' : 'Einrichtung prüfen'; ?></span>
+        </section>
+        <div class="mgd-connect-summary">
+            <a href="#mgd-connections"><strong><?php echo esc_html( count( $connections ) ); ?></strong><span>Verbindungen</span></a>
+            <a href="#mgd-approvals"><strong><?php echo esc_html( count( $pending ) ); ?></strong><span>Offene Freigaben</span></a>
+            <a href="#mgd-setup-keys"><strong><?php echo esc_html( count( $setups ) ); ?></strong><span>Offene Setup-Schlüssel</span></a>
+        </div>
+        <?php if ( self::$notice ) : ?><div class="mgd-wpmcp-card mgd-connect-notice" role="status"><?php echo esc_html( self::$notice ); ?></div><?php endif; ?>
+        <section class="mgd-wpmcp-card" id="mgd-quick-connect">
+            <h2><?php echo self::$prompt ? 'Prompt an deinen Agenten übergeben' : 'Neuen Agenten verbinden'; ?></h2>
+            <ol class="mgd-connect-steps"><li>Prompt erstellen</li><li>In deinen Agenten einfügen</li><li>Verbindung prüfen lassen</li></ol>
+            <?php if ( self::$prompt ) : ?>
+                <p>Der Schlüssel ist einmalig und 30 Minuten gültig. Kopiere den vollständigen Text in deinen MCP-kompatiblen Agenten. Teile ihn nicht öffentlich.</p>
+                <label for="mgd-connect-prompt"><strong>Vertraulicher Setup-Prompt</strong></label>
+                <textarea id="mgd-connect-prompt" class="large-text code" rows="8" readonly autocomplete="off" spellcheck="false"><?php echo esc_textarea( self::$prompt ); ?></textarea>
+                <p class="mgd-connect-actions"><button class="button button-primary" type="button" data-mgd-copy-prompt>Prompt kopieren</button><span data-mgd-copy-status role="status"></span></p>
+                <p><a class="button" href="<?php echo esc_url( remove_query_arg( array( '_wpnonce' ) ) . '#mgd-connections' ); ?>">Verbindungen aktualisieren</a></p>
+            <?php elseif ( self::ready() ) : ?>
                 <form method="post"><?php self::fields(); ?>
-                    <p><label>Verbindungsname <input name="client_label" type="text" maxlength="100" placeholder="Codex auf meinem Mac"></label></p>
-                    <p><label>WordPress-Benutzername <input name="connect_user" type="text" autocomplete="off" placeholder="Leer = eigenes Konto"></label></p>
-                    <p class="description">Empfohlen: ein separates Konto mit möglichst wenigen Rechten. Der Einmal-Schlüssel ist 30 Minuten gültig und so vertraulich wie ein Passwort.</p>
-                    <?php if ( $divi['detected'] ) : ?><p><label><input type="checkbox" name="native_divi" value="1"> Nativen Divi MCP zusätzlich verbinden (eigener Divi-Zugang erforderlich)</label></p><?php endif; ?>
+                    <label class="mgd-connect-field"><strong>Wie heißt dein Agent?</strong><input name="client_label" type="text" maxlength="100" placeholder="z. B. Codex auf meinem Mac"></label>
+                    <details class="mgd-connect-advanced"><summary>Anderes WordPress-Konto verwenden</summary>
+                    <label class="mgd-connect-field">WordPress-Benutzername<input name="connect_user" type="text" autocomplete="off" placeholder="Leer = eigenes Konto"></label>
+                    <p class="description">Ein separates Konto mit möglichst wenigen Rechten wird empfohlen. Ohne Angabe wird dein aktuelles Konto verwendet.</p></details>
+                    <?php if ( $divi['detected'] ) : ?><p><label><input type="checkbox" name="native_divi" value="1"> Nativen Divi MCP zusätzlich verbinden</label><br><span class="description">Divi benötigt seinen eigenen Setup-Prompt und Zugang.</span></p><?php endif; ?>
                     <button class="button button-primary" name="mgd_connect_action" value="generate">Setup-Prompt erstellen</button>
+                    <p class="description">Neue Verbindungen beginnen mit Nur lesen. Du kannst später gezielt Rechte vergeben.</p>
                 </form>
-            <?php else : ?><p>Für die Schnelleinrichtung sind HTTPS, der offizielle MCP Adapter ab 0.7.4 und verfügbare Application Passwords erforderlich. Multisite wird hierfür noch nicht unterstützt.</p><?php endif; ?>
-            <?php if ( self::$prompt ) : ?><label for="mgd-connect-prompt"><strong>Setup-Prompt</strong></label><textarea id="mgd-connect-prompt" class="large-text code" rows="12" readonly autocomplete="off"><?php echo esc_textarea( self::$prompt ); ?></textarea><p><button class="button button-primary" type="button" onclick="const field=document.getElementById('mgd-connect-prompt');navigator.clipboard.writeText(field.value).then(()=>{field.value='';this.disabled=true;this.textContent='Kopiert';})">Prompt kopieren</button></p><?php endif; ?>
-            <p>Nativer Divi MCP: <?php echo esc_html( $divi['detected'] ? 'Endpunkt registriert; Authentifizierung separat prüfen.' : 'Nicht erkannt.' ); ?></p>
+            <?php else : ?><div class="mgd-connect-notice"><strong>Die Schnelleinrichtung ist noch nicht verfügbar.</strong><p>Benötigt werden HTTPS, der <a href="https://github.com/WordPress/mcp-adapter/releases" target="_blank" rel="noopener noreferrer">offizielle MCP Adapter ab 0.7.4</a> und verfügbare Application Passwords. Multisite wird nicht unterstützt. Die technische Diagnose findest du weiter unten.</p></div><?php endif; ?>
         </section>
-        <section class="mgd-wpmcp-card"><h2>Verbindungen</h2>
-        <?php foreach ( self::records( 'connection' ) as $id => $row ) : $password_exists = (bool) WP_Application_Passwords::get_user_application_password( $row['user'], $id ); ?>
-            <details><summary><strong><?php echo esc_html( $row['label'] ?: 'KI-Agent' ); ?></strong> · <?php echo esc_html( ! $password_exists ? 'Kennwort in WordPress widerrufen' : ( empty( $row['active'] ) ? 'Pausiert' : 'Aktiv' ) ); ?> · <?php echo esc_html( get_option( self::key( 'seen', $id ) ) ? 'Tool Discovery empfangen' : 'Noch kein bestätigter Tool-Abruf' ); ?></summary>
-                <p>Konto: <?php echo esc_html( ( get_userdata( $row['user'] )->user_login ?? 'Gelöscht' ) ); ?> · <?php echo esc_html( $id ); ?></p>
-                <form method="post"><?php self::fields( $id ); ?>
-                    <p><label>Maximales Profil <select name="connect_profile"><?php foreach ( $profiles as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( $row['profile'], $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></label></p>
-                    <p>Das globale Profil, WordPress-Rechte und zusätzliche Freigaben bleiben Obergrenzen. „Erben“ kann keine Rechte hinzufügen.</p>
-                    <div class="mgd-wpmcp-table-wrap"><table class="widefat striped"><thead><tr><th>Tool</th><th>Zugriff</th></tr></thead><tbody>
-                    <?php foreach ( self::tool_names() as $slug ) : ?><tr><td><code><?php echo esc_html( $slug ); ?></code></td><td><select aria-label="<?php echo esc_attr( 'Zugriff ' . $slug ); ?>" name="tools[<?php echo esc_attr( $slug ); ?>]"><?php foreach ( array( 'inherit' => 'Erben', 'deny' => 'Sperren', 'approve' => 'Einzeln bestätigen' ) as $policy => $label ) : ?><option value="<?php echo esc_attr( $policy ); ?>" <?php selected( $row['tools'][$slug] ?? 'inherit', $policy ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></td></tr><?php endforeach; ?>
-                    </tbody></table></div><p><button class="button button-primary" name="mgd_connect_action" value="policy">Speichern</button></p>
-                </form><form method="post"><?php self::fields( $id ); ?><button class="button" name="mgd_connect_action" value="<?php echo empty( $row['active'] ) ? 'resume' : 'pause'; ?>"><?php echo empty( $row['active'] ) ? 'Fortsetzen' : 'Pausieren'; ?></button> <button class="button" name="mgd_connect_action" value="revoke" onclick="return confirm('Diesen Zugang endgültig widerrufen?')">Widerrufen</button></form>
-            </details>
-        <?php endforeach; ?>
-        <?php if ( ! self::records( 'connection' ) ) : ?><p>Noch keine verwalteten Verbindungen.</p><?php endif; ?>
-        <h3>Offene Setup-Schlüssel</h3><?php foreach ( self::records( 'setup' ) as $id => $row ) : ?><form method="post"><?php self::fields( $id ); ?><p><?php echo esc_html( $row['label'] . ' · ' . max( 0, (int) ceil( ( $row['expires'] - time() ) / 60 ) ) . ' Min.' ); ?> <button class="button" name="mgd_connect_action" value="cancel">Ungültig machen</button></p></form><?php endforeach; ?>
+        <section class="mgd-wpmcp-card" id="mgd-approvals"><h2>Freigabeanfragen</h2>
+            <p>Bestätige nur eine von dir erwartete konkrete Aktion. Die Freigabe ist einmalig und fünf Minuten gültig.</p>
+            <?php foreach ( $pending as $id => $row ) : ?><form class="mgd-connect-record" method="post"><?php self::fields( $id ); ?><p><strong><?php echo esc_html( $row['tool'] ); ?></strong> · Konto <?php echo esc_html( $row['user'] ); ?> · ID <?php echo esc_html( $id ); ?></p><pre class="mgd-connect-preview"><?php echo esc_html( $row['preview'] ); ?></pre><p class="mgd-connect-actions"><button class="button button-primary" name="mgd_connect_action" value="approve">Bestätigen</button><button class="button" name="mgd_connect_action" value="reject">Ablehnen</button></p></form><?php endforeach; ?>
+            <?php if ( ! $pending ) : ?><p class="mgd-connect-empty">Keine offenen Anfragen. Hier erscheinen Aktionen, die deine Zustimmung brauchen.</p><?php endif; ?>
         </section>
-        <section class="mgd-wpmcp-card"><h2>Freigabeanfragen</h2><p>Bestätige nur eine von dir erwartete konkrete Aktion. Die Freigabe ist einmalig und fünf Minuten gültig.</p>
-        <?php foreach ( self::records( 'pending' ) as $id => $row ) : ?><form method="post"><?php self::fields( $id ); ?><p><strong><?php echo esc_html( $row['tool'] ); ?></strong> · Konto <?php echo esc_html( $row['user'] ); ?> · ID <?php echo esc_html( $id ); ?></p><pre style="white-space:pre-wrap;overflow-wrap:anywhere"><?php echo esc_html( $row['preview'] ); ?></pre><p><button class="button button-primary" name="mgd_connect_action" value="approve">Bestätigen</button> <button class="button" name="mgd_connect_action" value="reject">Ablehnen</button></p></form><?php endforeach; ?>
-        <?php if ( ! self::records( 'pending' ) ) : ?><p>Keine offenen Anfragen.</p><?php endif; ?>
+        <section class="mgd-wpmcp-card" id="mgd-connections"><h2>Deine Verbindungen</h2>
+            <p>Globales Sicherheitsprofil: <strong><?php echo esc_html( $profiles[$global] ); ?></strong>. Jede Verbindung kann diesen Rahmen nur einschränken.</p>
+            <?php foreach ( $connections as $id => $row ) :
+                $password_exists = (bool) WP_Application_Passwords::get_user_application_password( $row['user'], $id );
+                $active = $password_exists && ! empty( $row['active'] );
+                $seen = (bool) get_option( self::key( 'seen', $id ) );
+                $profile = $row['profile'] ?? 'read_only';
+                $ranks = array_keys( $profiles );
+                $effective = $ranks[min( (int) array_search( $global, $ranks, true ), (int) array_search( $profile, $ranks, true ) )];
+                ?>
+                <details class="mgd-connect-record">
+                    <summary><span><strong><?php echo esc_html( $row['label'] ?: 'KI-Agent' ); ?></strong><small><?php echo esc_html( get_userdata( $row['user'] )->user_login ?? 'Konto gelöscht' ); ?> · <?php echo esc_html( $profiles[$effective] ); ?></small></span><span class="mgd-connect-pill <?php echo $active && $seen ? 'is-ready' : ''; ?>"><?php echo esc_html( ! $password_exists ? 'Kennwort widerrufen' : ( ! $active ? 'Pausiert' : ( $seen ? 'Tool-Abruf bestätigt' : 'Wartet auf Tool-Abruf' ) ) ); ?></span></summary>
+                    <p class="description">Die Anzeige bestätigt einen früheren Tool-Abruf, keine dauerhafte Live-Verbindung. WordPress-Rechte, globale Schalter und zusätzliche Freigaben gelten weiterhin.</p>
+                    <form method="post"><?php self::fields( $id ); ?>
+                        <label class="mgd-connect-field"><strong>Maximales Profil dieser Verbindung</strong><select name="connect_profile"><?php foreach ( $profiles as $key => $label ) : ?><option value="<?php echo esc_attr( $key ); ?>" <?php selected( $profile, $key ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></label>
+                        <details class="mgd-connect-advanced"><summary>Einzelne Tools verwalten (<?php echo esc_html( count( $known ) ); ?>)</summary><p>„Profil übernehmen“ nutzt die bestehenden Rechte. „Sperren“ entzieht Zugriff. „Bestätigen lassen“ verlangt eine Freigabe pro Aktion.</p>
+                        <?php foreach ( $groups as $group => $tools ) : ?><fieldset class="mgd-connect-tool-group"><legend><?php echo esc_html( $group ); ?></legend>
+                            <?php foreach ( $tools as $slug => $name ) : if ( ! in_array( $slug, $known, true ) ) { continue; } ?><label class="mgd-connect-tool"><span><strong><?php echo esc_html( $name ); ?></strong><small><?php echo esc_html( $slug ); ?></small></span><select name="tools[<?php echo esc_attr( $slug ); ?>]" aria-label="<?php echo esc_attr( 'Zugriff: ' . $name ); ?>"><?php foreach ( array( 'inherit' => 'Profil übernehmen', 'deny' => 'Sperren', 'approve' => 'Bestätigen lassen' ) as $policy => $label ) : ?><option value="<?php echo esc_attr( $policy ); ?>" <?php selected( $row['tools'][$slug] ?? 'inherit', $policy ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></label><?php endforeach; ?>
+                        </fieldset><?php endforeach; ?></details>
+                        <p><button class="button button-primary" name="mgd_connect_action" value="policy">Freigaben speichern</button></p>
+                    </form>
+                    <form method="post" class="mgd-connect-actions"><?php self::fields( $id ); ?><?php if ( $password_exists ) : ?><button class="button" name="mgd_connect_action" value="<?php echo empty( $row['active'] ) ? 'resume' : 'pause'; ?>"><?php echo empty( $row['active'] ) ? 'Fortsetzen' : 'Pausieren'; ?></button><?php endif; ?><button class="button mgd-connect-danger" name="mgd_connect_action" value="revoke" data-mgd-confirm="Diesen Zugang endgültig widerrufen?">Zugang widerrufen</button></form>
+                </details>
+            <?php endforeach; ?>
+            <?php if ( ! $connections ) : ?><p class="mgd-connect-empty">Noch keine verwalteten Verbindungen. Sobald dein Agent den Setup-Schlüssel einlöst, erscheint er hier.</p><?php endif; ?>
         </section>
+        <section class="mgd-wpmcp-card" id="mgd-setup-keys"><h2>Offene Setup-Schlüssel</h2>
+            <?php foreach ( $setups as $id => $row ) : ?><form method="post" class="mgd-connect-record mgd-connect-actions"><?php self::fields( $id ); ?><span><?php echo esc_html( $row['label'] . ' · noch ' . max( 0, (int) ceil( ( $row['expires'] - time() ) / 60 ) ) . ' Min.' ); ?></span><button class="button" name="mgd_connect_action" value="cancel">Ungültig machen</button></form><?php endforeach; ?>
+            <?php if ( ! $setups ) : ?><p class="mgd-connect-empty">Keine ungenutzten Schlüssel.</p><?php endif; ?>
+            <p class="description">Nativer Divi MCP: <?php echo esc_html( $divi['detected'] ? 'Endpunkt erkannt. Authentifizierung separat prüfen.' : 'Nicht erkannt. Du kannst MGD WordPress MCP unabhängig davon verwenden.' ); ?></p>
+        </section></div>
         <?php
     }
 }

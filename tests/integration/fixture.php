@@ -17,9 +17,32 @@ if ( 'install' === $command ) {
         $result = activate_plugin( $plugin );
         if ( is_wp_error( $result ) ) { throw new RuntimeException( $result->get_error_message() ); }
     }
+    if ( getenv( 'MGD_TEST_WOO' ) === '1' ) {
+        $result = activate_plugin( 'woocommerce/woocommerce.php' );
+        if ( is_wp_error( $result ) ) { throw new RuntimeException( $result->get_error_message() ); }
+    }
     echo "installed\n"; exit;
 }
 wp_set_current_user( 1 );
+if ( 'admin-cookie' === $command ) {
+    $expiry = time() + 600;
+    $token = WP_Session_Tokens::get_instance( 1 )->create( $expiry );
+    echo SECURE_AUTH_COOKIE . '=' . wp_generate_auth_cookie( 1, $expiry, 'secure_auth', $token ) . '; ' . LOGGED_IN_COOKIE . '=' . wp_generate_auth_cookie( 1, $expiry, 'logged_in', $token ); exit;
+}
+if ( 'woo-product' === $command ) {
+    if ( ! class_exists( 'WC_Product_Simple' ) ) { throw new RuntimeException( 'WooCommerce is not active' ); }
+    $product = new WC_Product_Simple();
+    $product->set_name( 'MGD Testprodukt' );
+    $product->set_regular_price( '19.90' );
+    $product->set_status( 'publish' );
+    $product->save();
+    echo $product->get_id(); exit;
+}
+if ( 'woo-check' === $command ) {
+    $product = wc_get_product( (int) $argv[2] );
+    if ( ! $product || $product->get_name() !== 'MGD Testprodukt' || (float) $product->get_regular_price() !== 19.9 || $product->get_status() !== 'publish' ) { throw new RuntimeException( 'Product changed' ); }
+    echo 'PASS WooCommerce product preserved'; exit;
+}
 if ( 'updater' === $command ) {
     $product = 'mgd-mcp-wordpress';
     $client = \Mgd\WordPressMcp\Kit\Install\Platform\WordPress::client( $product, 'wordpress', '2.5.8' );

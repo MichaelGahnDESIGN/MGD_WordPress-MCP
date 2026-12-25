@@ -4,11 +4,19 @@ Diese Datei ist die zentrale Arbeits- und Übergabedokumentation für KI-Agenten
 
 Repository: `MichaelGahnDESIGN/MGD_WordPress-MCP`  
 Projekt: **MGD WordPress MCP**  
-Aktueller Entwicklungsstand im Repository: **2.6.0 (Connect, Control & Skills)**
+Aktueller Entwicklungsstand im Repository: **2.6.1 (Einfach verbinden)**
 Lizenz: **GPL-2.0-or-later**  
 Autor: **Michael Gahn DESIGN**
 
 > Diese Checkliste unterscheidet bewusst zwischen implementiert, technisch geprüft und real auf einer WordPress-Installation verifiziert. Ein vorhandener Codepfad ist nicht automatisch ein bestandener End-to-End-Test.
+
+## 0a. Übergabe 2.6.1
+- [x] Schnelleinrichtung als Standard, verständliche Übersichten und gruppierte Tool-Rechte.
+- [x] Lokales JavaScript für Kopieren und Status; keine externen UI-Ressourcen.
+- [x] WooCommerce-Integrationstest ergänzt: Erkennung, Testprodukt, Abgrenzung der REST-Zugangsdaten.
+- [ ] Bestehenden externen WooCommerce-Testshop separat testen, falls Zugang bereitgestellt wird.
+- [ ] Produktiven Update-Feed separat aktualisieren und WordPress-Update verifizieren.
+- [ ] Native Divi- und konkrete Desktop-Client-Installationen separat validieren.
 
 ## 0. Übergabe Connect, Control & Skills (2.6.0)
 

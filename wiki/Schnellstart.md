@@ -44,3 +44,8 @@ Erstelle einen neuen WordPress-Beitrag als Entwurf mit dem Titel "MCP Test" und 
 ```
 
 Kontrolliere danach den Entwurf im WordPress-Backend und den Audit-Log.
+
+
+### Seit 2.6.1: Schnelleinrichtung
+
+Die Startseite **KI verbinden** führt direkt zum Setup-Prompt. Verbindungen, Freigabeanfragen und ungenutzte Schlüssel sind getrennt sichtbar. Tool-Rechte sind nach Aufgaben gruppiert; die globale Sicherheitsobergrenze und WordPress-Rechte gelten unverändert. Manuelle Einrichtung und technische Diagnose bleiben verfügbar. Ein bestätigter Tool-Abruf ist keine Live-Verbindungsanzeige. WooCommerce-Erkennung wird im isolierten Testshop geprüft, nicht die Ausführung von Bestellungen oder Zahlungen.

@@ -15,6 +15,10 @@ curl -fsSL https://github.com/WordPress/mcp-adapter/releases/download/v0.7.4/mcp
 curl -fsSL https://downloads.wordpress.org/plugin/sqlite-database-integration.3.2.1.zip -o "$TMP/sqlite.zip"
 unzip -q "$TMP/adapter.zip" -d "$MGD_TEST_WP/wp-content/plugins/"
 unzip -q "$TMP/sqlite.zip" -d "$MGD_TEST_WP/wp-content/plugins/"
+if [[ "${MGD_TEST_WOO:-0}" == 1 ]]; then
+    curl -fsSL https://downloads.wordpress.org/plugin/woocommerce.11.2.2.zip -o "$TMP/woo.zip"
+    unzip -q "$TMP/woo.zip" -d "$MGD_TEST_WP/wp-content/plugins/"
+fi
 cp "$MGD_TEST_WP/wp-content/plugins/sqlite-database-integration/db.copy" "$MGD_TEST_WP/wp-content/db.php"
 cp -a "$ROOT/mgd-wordpress-mcp" "$MGD_TEST_WP/wp-content/plugins/"
 cat > "$MGD_TEST_WP/wp-config.php" <<'PHP'

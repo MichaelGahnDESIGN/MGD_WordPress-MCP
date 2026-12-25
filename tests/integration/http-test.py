@@ -62,6 +62,7 @@ def unwrap(result):
 
 assert fixture("updater").startswith("PASS")
 assert fixture("divi-detection").startswith("PASS")
+woo_product=fixture("woo-product") if os.environ.get("MGD_TEST_WOO")=="1" else None
 fixture("global","read_only")
 expired=fixture("generate"); fixture("expire",expired); assert redeem(expired)[0]==410
 assert redeem("invalid")[0]==400
@@ -77,6 +78,11 @@ assert "mgd-wordpress-mcp-site-status" in tools and "mgd-wordpress-mcp-skills-ge
 assert "mgd-wordpress-mcp-upload-media-base64" not in tools
 assert "mgd-wordpress-mcp-create-content" not in tools
 success(call(auth,h,"site-status"))
+if woo_product:
+    integrations=unwrap(success(call(auth,h,"integrations")))
+    assert integrations["woocommerce"]["active"] and integrations["woocommerce"]["version"]=="11.2.2"
+    assert request("/wc/v3/products",auth=auth)[0]>=400, "Credential escaped into WooCommerce REST"
+    print("PASS: actual WooCommerce detected; managed credentials blocked on WooCommerce REST")
 skills=unwrap(success(call(auth,h,"skills-get",{"id":"wordpress"})))
 assert "content" in skills and "sha256" in skills
 failure(call(auth,h,"skills-get",{"id":"../../wp-config"}))
@@ -131,3 +137,5 @@ fixture("pause",cid); failure(request(ROUTE,rpc("tools/list"),auth,h))
 fixture("resume",cid); h,_=connect(auth)
 fixture("revoke",cid); failure(request(ROUTE,rpc("tools/list"),auth,h))
 print("PASS: real WP setup, replay, scoped credentials, MCP handshake, discovery, skills, policies, approvals, draft, pause/resume/revoke")
+
+if woo_product: assert fixture("woo-check",woo_product).startswith("PASS")

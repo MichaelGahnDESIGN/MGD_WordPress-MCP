@@ -89,3 +89,8 @@ Siehe [Frontend-Sperren und Zugang](Frontend-Sperren-und-Zugang.md).
 ## Was der Assistent nicht macht
 
 Er speichert keine WordPress-Passwörter, PINs, API-Keys oder Application Passwords. Er veröffentlicht nichts, führt keine Updates aus und aktiviert keine Schreibrechte automatisch. Der Connection Doctor prüft nur die WordPress-Seite; der tatsächliche Handshake wird bewusst im jeweiligen MCP-Client geprüft.
+
+
+### Seit 2.6.1: Schnelleinrichtung
+
+Die Startseite **KI verbinden** führt direkt zum Setup-Prompt. Verbindungen, Freigabeanfragen und ungenutzte Schlüssel sind getrennt sichtbar. Tool-Rechte sind nach Aufgaben gruppiert; die globale Sicherheitsobergrenze und WordPress-Rechte gelten unverändert. Manuelle Einrichtung und technische Diagnose bleiben verfügbar. Ein bestätigter Tool-Abruf ist keine Live-Verbindungsanzeige. WooCommerce-Erkennung wird im isolierten Testshop geprüft, nicht die Ausführung von Bestellungen oder Zahlungen.

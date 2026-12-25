@@ -156,3 +156,8 @@ Website: https://Michael-Gahn.de
 
 Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz: **DE288143343**  
 Steuernummer: **223/222/02451**
+
+
+### Seit 2.6.1: Schnelleinrichtung
+
+Die Startseite **KI verbinden** führt direkt zum Setup-Prompt. Verbindungen, Freigabeanfragen und ungenutzte Schlüssel sind getrennt sichtbar. Tool-Rechte sind nach Aufgaben gruppiert; die globale Sicherheitsobergrenze und WordPress-Rechte gelten unverändert. Manuelle Einrichtung und technische Diagnose bleiben verfügbar. Ein bestätigter Tool-Abruf ist keine Live-Verbindungsanzeige. WooCommerce-Erkennung wird im isolierten Testshop geprüft, nicht die Ausführung von Bestellungen oder Zahlungen.

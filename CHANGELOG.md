@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.1] - 2026-12-25 — Einfach verbinden
+- KI verbinden als Startseite; Start-Prompt direkt daneben.
+- Geführter Setup-Prompt, geschützte Zwischenablage, klare Statusanzeigen und getrennte Freigaben.
+- Gruppen und verständliche Bezeichnungen für Tool-Rechte, manuelle Einrichtung separat.
+- Automatisierter Integrationstest mit echtem WooCommerce und Testprodukt, inklusive REST-Abgrenzung.
+- Unveränderte Sicherheitsprofile, lokale Assets, bestehender Update-Workflow.
+
 ## [2.6.0] - 2026-12-25 — Connect, Control & Skills
 
 - Einmaliger HTTPS-Setup-Prompt mit 30 Minuten Gültigkeit; separates WordPress-Application-Password ausschließlich für den MGD-MCP-Endpunkt.

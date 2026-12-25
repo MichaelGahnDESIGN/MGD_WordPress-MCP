@@ -31,19 +31,21 @@ Alle MGD-Plugins findest Du an einer Stelle: im Menü **MGD Tools**.
 2. Bei jedem Plugin gibt es einen Schalter **Aktivieren / Deaktivieren**. So schaltest Du es an oder aus, ohne die Plugin-Liste zu öffnen.
 3. Daneben steht die **Lizenz**: Free oder Pro, und ob sie gültig ist.
 
-## Aktueller Stand: 2.6.0 · Connect, Control & Skills
+## Aktueller Stand: 2.6.1 · Einfache Verbindung & WooCommerce-Tests
 
-[Installierbare Plugin-ZIP herunterladen](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/releases/download/v2.6.0/mgd-wordpress-mcp.zip) · [Release](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/releases/tag/v2.6.0) · [Natives GitHub-Wiki](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/wiki)
+[Installierbare Plugin-ZIP herunterladen](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/releases/latest/download/mgd-wordpress-mcp.zip) · [Release](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/releases/latest) · [Natives GitHub-Wiki](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/wiki)
 
-ZIP und SHA-256 sind verifiziert. Der bestehende WordPress-Updater benötigt zusätzlich das aktualisierte MGD-Update-Manifest. Beim letzten verifizierten Live-Abruf zeigte der Feed noch Version 2.5.8; bis zur Freigabe auf dem Update-Server kann 2.6.0 manuell als ZIP installiert werden.
+Der Release-Workflow prüft ZIP und SHA-256 vor der Veröffentlichung. Der bestehende WordPress-Updater benötigt zusätzlich das aktualisierte MGD-Update-Manifest. Beim letzten verifizierten Live-Abruf zeigte der Feed noch Version 2.5.8; bis zur Freigabe auf dem Update-Server kann die aktuelle Version manuell als ZIP installiert werden.
+
+Die Startseite bietet einen direkten Einstieg, zeigt die offenen Anfragen und Schlüssel sowie die verwalteten Verbindungen. Tool-Rechte sind nach Aufgaben gruppiert. Die manuelle Einrichtung und technische Diagnose bleiben verfügbar. WooCommerce wird erkannt; spezifische WooCommerce-Bestell- und Zahlungswerkzeuge werden dadurch nicht freigeschaltet.
 
 Der schnellste Weg zu einer kontrollierten MCP-Verbindung:
 
 1. Installiere den [offiziellen WordPress MCP Adapter](https://github.com/WordPress/mcp-adapter/releases) ab 0.7.4 und aktiviere MGD WordPress MCP.
-2. Öffne **MGD Tools → WordPress MCP → Verbindung**. Gib dem Zugang einen Namen und optional den Benutzernamen eines separaten WordPress-Kontos.
+2. Öffne **MGD Tools → WordPress MCP → KI verbinden**. Gib dem Zugang einen Namen und optional den Benutzernamen eines separaten WordPress-Kontos.
 3. Klicke **Setup-Prompt erstellen**, kopiere den vertraulichen Text in deinen MCP-kompatiblen Agenten und lass ihn die Verbindung prüfen.
 4. Der Agent löst den Schlüssel genau einmal innerhalb von 30 Minuten ein und verifiziert den MCP-Handshake sowie die Tool-Liste. Erst danach speichert er seine Client-Konfiguration.
-5. Der neue Zugang ist zunächst **Nur lesen**. Unter Verbindung kannst du ihn pausieren, widerrufen, das maximale Profil auswählen und einzelne Tools sperren oder unter menschliche Einzelfreigabe stellen.
+5. Der neue Zugang ist zunächst **Nur lesen**. Unter KI verbinden kannst du ihn pausieren, widerrufen, das maximale Profil auswählen und einzelne Tools sperren oder unter menschliche Einzelfreigabe stellen.
 
 Die vier Profile Nur lesen, Inhalte bearbeiten, Administration und Vollzugriff wirken zusammen mit den globalen Schaltern und WordPress-Capabilities. Ein Verbindungsprofil kann Rechte nur einschränken, nicht erweitern. Unterhalb von Vollzugriff brauchen kritische Aktionen eine echte menschliche Freigabe im Backend; ein Agent kann sie nicht selbst erteilen. Auch Vollzugriff kann einzelne Tools unter Freigabe stellen.
 
@@ -219,6 +221,7 @@ Die ausführliche Dokumentation liegt im Ordner [`wiki/`](wiki/).
 * [Wiki Home](wiki/Home.md)
 * [Connect, Control & Skills](wiki/Connect-Control-Skills.md)
 * [Testprotokoll 2.6.0](docs/CONNECT-TESTS.md)
+* [Testprotokoll 2.6.1 mit WooCommerce](docs/UX-WOOCOMMERCE-TESTS.md)
 * [Installation und Voraussetzungen](wiki/Installation-und-Voraussetzungen.md)
 * [Einrichtungs-Assistent](wiki/Einrichtungs-Assistent.md)
 * [MCP und Architektur](wiki/MCP-und-Architektur.md)

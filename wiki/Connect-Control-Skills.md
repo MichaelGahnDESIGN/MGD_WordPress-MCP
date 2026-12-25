@@ -6,7 +6,7 @@ Voraussetzungen: WordPress ab 6.9, PHP ab 8.1, gültiges HTTPS und offizieller
 WordPress MCP Adapter ab 0.7.4, verfügbare Application Passwords. Die
 Schnelleinrichtung unterstützt vorerst keine Multisite-Netzwerke.
 
-1. MGD Tools → WordPress MCP → Verbindung öffnen. Einem Agenten einen Namen
+1. MGD Tools → WordPress MCP → KI verbinden öffnen. Einem Agenten einen Namen
    geben; für ein Kundenprojekt möglichst ein separates Konto mit minimalen
    WordPress-Rechten verwenden.
 2. Setup-Prompt erstellen und in den gewählten autorisierten MCP-Agenten kopieren.
@@ -103,3 +103,8 @@ Bei externer Shield-, WAF- oder PIN-Sperre den legitimen Freigabeweg erfragen.
 Die neue Verbindung ist keine Garantie gegen kompromittierte WordPress-Admins,
 Dateisystemzugriff oder absichtlich entfernter Schutzlogik. Native Divi- und
 produktive Client-/Hosting-Tests sind noch offen.
+
+
+### Seit 2.6.1: Schnelleinrichtung
+
+Die Startseite **KI verbinden** führt direkt zum Setup-Prompt. Verbindungen, Freigabeanfragen und ungenutzte Schlüssel sind getrennt sichtbar. Tool-Rechte sind nach Aufgaben gruppiert; die globale Sicherheitsobergrenze und WordPress-Rechte gelten unverändert. Manuelle Einrichtung und technische Diagnose bleiben verfügbar. Ein bestätigter Tool-Abruf ist keine Live-Verbindungsanzeige. WooCommerce-Erkennung wird im isolierten Testshop geprüft, nicht die Ausführung von Bestellungen oder Zahlungen.

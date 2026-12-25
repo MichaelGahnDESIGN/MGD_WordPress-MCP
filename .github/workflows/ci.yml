@@ -62,10 +62,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export MGD_TEST_WP="$(mktemp -d)"
+          export MGD_TEST_WP="$(mktemp -d)" MGD_TEST_WOO=1
           bash tests/integration/install.sh
-          php -S 127.0.0.1:8765 tests/integration/router.php > "$RUNNER_TEMP/mgd-mcp-http.log" 2>&1 &
+          php -d disable_functions=curl_init,fsockopen,pfsockopen,stream_socket_client -d allow_url_fopen=0 -S 127.0.0.1:8765 -t "$MGD_TEST_WP" tests/integration/router.php > "$RUNNER_TEMP/mgd-mcp-http.log" 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true; rm -rf "$MGD_TEST_WP"' EXIT
           sleep 1
           python3 tests/integration/http-test.py
+          python3 tests/integration/admin-test.py
