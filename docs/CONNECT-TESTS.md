@@ -52,6 +52,16 @@ Workflow-Status und existierende Release-Assets kontrollieren.
 - [PR-CI 51777944726](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/actions/runs/51777944726): PHP 8.1, 8.3, 8.4 und Integration bestanden.
 - [Main-CI 51778064666](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/actions/runs/51778064666): bestanden.
 
+## Release und Native Wiki (verifiziert)
+
+- [GitHub Release v2.6.0](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/releases/tag/v2.6.0) veröffentlicht, weder Draft noch Pre-Release.
+- [Release-Workflow 51778099496](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/actions/runs/51778099496): abgeschlossen, success.
+- Tag verweist auf 47fb6778df2985b65118ccc574d689db6c9864c3.
+- Asset `mgd-wordpress-mcp.zip`: 526049 Bytes, ZIP-Integrität und SHA-256 bestätigt, Plugin-Header und Stable tag 2.6.0, lokale Skills vorhanden.
+- SHA-256: `0ec8a8e974fa3f1056b9715f4897ed287f3ace6dc8dc540e42676723be46c725`.
+- [Wiki-Synchronisierung 51778236980](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/actions/runs/51778236980): success; natives Wiki per Git verifiziert, 18 Seiten.
+- Aktualisierung des produktiven Update-Feeds ist **getrennt**: erneute Prüfung am 25.12.2026 ergab HTTP 200 und Version 2.5.8. Die passende [öffentliche Manifest-Datei](update-manifest-v2.6.0.json) aus dem verifizierten Download liegt bereit. Live-Bereitstellung muss im separaten MichaThemeV5-Pro-Projekt gemäß dessen Freigaberegel erfolgen. Bis dahin manuelle Installation über Release-ZIP möglich.
+
 ## Noch offen vor Produktivfreigabe
 
 - Live-Clients Codex und Claude Code, echte TLS-/Proxy-/WAF-Konfiguration.
@@ -62,4 +72,4 @@ Workflow-Status und existierende Release-Assets kontrollieren.
 - Browser-UI, Accessibility, externe Netzwerkanfragen bestehender MGD-Baukasten.
 - WordPress Update-Discovery von 2.5.8 auf 2.6.0 über den bestehenden
   Update-Metadatenfeed auf theme.michael-gahn.de. ZIP und SHA-256 werden weiterhin
-  auf GitHub bereitgestellt; der Feed muss auf das neue Asset zeigen. Der öffentliche Feed war beim Prüfversuch in dieser Umgebung mit HTTP 503 nicht abrufbar.
+  auf GitHub bereitgestellt; der Feed muss auf das neue Asset zeigen. Der erste Abruf in dieser Umgebung ergab HTTP 503; die erneute erfolgreiche Abfrage zeigte 2.5.8.

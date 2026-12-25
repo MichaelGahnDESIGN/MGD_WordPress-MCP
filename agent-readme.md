@@ -24,8 +24,9 @@ Autor: **Michael Gahn DESIGN**
 - [x] PHP 8.4.28 Syntax und fünf vorhandene Regressionstests lokal bestanden.
 - [x] WordPress 7.1 + Adapter 0.7.4 + SQLite: tatsächlicher HTTP-Handshake, Discovery, Profile, Einzelfreigaben, Entwurf, Papierkorb, Scope, Replay, Pause, Widerruf bestanden.
 - [x] CI-Integration und Release-Gate: GitHub CI [Run 51777944726](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/actions/runs/51777944726) und Main-CI [Run 51778064666](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/actions/runs/51778064666) bestanden.
-- [ ] GitHub CI/Release-Status anhand konkreter Run-ID und Asset überprüfen, nicht aus Tags ableiten.
-- [ ] Produktiver Katalog-Feed auf theme.michael-gahn.de muss Version und SHA-256 übernehmen; danach echtes WordPress-Update von 2.5.8 verifizieren.
+- [x] [GitHub Release v2.6.0](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/releases/tag/v2.6.0) veröffentlicht, [Release-Run 51778099496](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/actions/runs/51778099496) erfolgreich; ZIP heruntergeladen, SHA-256, Header und Stable tag verifiziert.
+- [x] Native Wiki-Synchronisierung: [Run 51778236980](https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/actions/runs/51778236980) erfolgreich; 18 Seiten via Wiki-Git verifiziert.
+- [ ] Produktiver Katalog-Feed auf theme.michael-gahn.de liefert beim letzten Abruf noch 2.5.8. [Passendes Manifest](docs/update-manifest-v2.6.0.json) erstellt; separat freigeben und danach Update von 2.5.8 auf 2.6.0 verifizieren.
 - [ ] HTTPS mit echtem Zertifikat, Proxy/WAF, echtes Codex-/Claude-Setup und native Divi Live-Verbindung testen.
 - [ ] WordPress MySQL/MariaDB und Multisite prüfen (Schnelleinrichtung in Multisite bewusst gesperrt).
 - [ ] Gezielte Tests für WPForms, SEO, UpdraftPlus, Divi-Schreiboperationen und Updates auf realen Integrationen ausführen.

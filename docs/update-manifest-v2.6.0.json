@@ -1,0 +1,11 @@
+{
+    "schema": 1,
+    "product": "mgd-mcp-wordpress",
+    "version": "2.6.0",
+    "filename": "mgd-wordpress-mcp.zip",
+    "size": 526049,
+    "sha256": "0ec8a8e974fa3f1056b9715f4897ed287f3ace6dc8dc540e42676723be46c725",
+    "root_dir": "mgd-wordpress-mcp",
+    "download_url": "https://github.com/MichaelGahnDESIGN/MGD_WordPress-MCP/releases/download/v2.6.0/mgd-wordpress-mcp.zip",
+    "changelog": "Connect, Control & Skills: Einmalige MCP-Einrichtung, Verbindungsverwaltung, persönliche Tool-Freigaben, echte menschliche Approvals und lokale Skills."
+}
