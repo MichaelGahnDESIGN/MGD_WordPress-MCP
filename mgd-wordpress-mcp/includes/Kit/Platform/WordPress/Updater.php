@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mgd\WordPressMcp\Kit\Platform\WordPress;
 
 use Mgd\WordPressMcp\Kit\Install\InstallClient;
+use Mgd\WordPressMcp\Kit\License\MarkedZip;
 use Mgd\WordPressMcp\Kit\Support\Text;
 use Mgd\WordPressMcp\Kit\Update\UpdateInfo;
 
@@ -22,6 +23,8 @@ final class Updater
     public const NEEDS_LICENSE = 'Lizenz nötig: Für dieses Update braucht der Shop eine gültige Lizenz. Prüfe deine Lizenz und ob „Installation melden“ eingeschaltet ist. Es wurde nichts installiert.';
 
     // "Auf Originalzustand zurücksetzen" (Kit 1.33): Download mit X-MGD-Reset, nur für diesen einen Lauf
+    /** @var array<string,string>|null */
+    private ?array $mark = null;
     private bool $resetting = false;
     public const RESET_NO_ORIGINAL = 'Das Original konnte nicht geholt werden. Bitte prüfe, ob „Installation melden“ eingeschaltet ist, diese Seite mit deinem Konto verbunden ist und theme.michael-gahn.de erreichbar ist. Es wurde nichts geändert.';
     public const RESET_NO_BACKUP = 'Die Sicherung der alten Dateien war nicht möglich (Speicherplatz, Rechte oder mehr als 100 MB). Deshalb wurde nichts geändert.';
@@ -214,13 +217,13 @@ final class Updater
             }
             if ($reply !== false) {
                 // anderes Plugin hat schon geladen > trotzdem prüfen
-                return is_string($reply) && self::verify($reply, $u) ? $reply : self::error('Update abgebrochen: Die Prüfsumme des Downloads stimmt nicht. Es wurde nichts installiert.');
+                return is_string($reply) && $this->accepts($reply, $u) ? $reply : self::error('Update abgebrochen: Die Prüfsumme des Downloads stimmt nicht. Es wurde nichts installiert.');
             }
             $tmp = $this->fetchZip($u);
             if (\is_wp_error($tmp)) {
                 return $tmp;
             }
-            if (!self::verify($tmp, $u)) {
+            if (!$this->accepts($tmp, $u)) {
                 \wp_delete_file($tmp);
 
                 return self::error('Update abgebrochen: Die Prüfsumme des Downloads stimmt nicht. Es wurde nichts installiert.');
@@ -251,6 +254,18 @@ final class Updater
 
         return is_array($p) && ($p['scheme'] ?? '') === 'https' && in_array($p['host'] ?? '', self::HOSTS, true)
             && !isset($p['user']) && !isset($p['pass']) && ($p['port'] ?? 443) === 443;
+    }
+
+    /** Normal: Größe + SHA-256 wie in der Update-Datei. Mit Wasserzeichen-ZIP: signierte Bindung Original-Prüfsumme + markiertes ZIP */
+    private function accepts(string $path, UpdateInfo $u): bool
+    {
+        $m = $this->mark;
+        $this->mark = null;
+        if ($m !== null) {
+            return MarkedZip::verify($path, $this->client->product(), $u->version, $u->sha256, $m);
+        }
+
+        return self::verify($path, $u);
     }
 
     public static function verify(string $path, UpdateInfo $u): bool
@@ -321,10 +336,15 @@ final class Updater
         $code = 401;
         if ($key !== null) {
             $res = \wp_safe_remote_get($u->downloadUrl, ['timeout' => 300, 'redirection' => 0, 'stream' => true, 'filename' => $tmp,
-                'limit_response_size' => $u->size + 1, 'headers' => ['Authorization' => 'Bearer ' . $key] + ($this->resetting ? ['X-MGD-Reset' => '1'] : [])]);
+                'limit_response_size' => $u->size + 65536, 'headers' => ['Authorization' => 'Bearer ' . $key, 'X-MGD-Mark' => '1'] + ($this->resetting ? ['X-MGD-Reset' => '1'] : [])]);
             $code = \is_wp_error($res) ? 0 : (int) \wp_remote_retrieve_response_code($res);
         }
         if ($code === 200) {
+            // Wasserzeichen-ZIP (Kit 1.34): Prüfdaten des Dienstes merken, verify() bindet sie an die Original-Prüfsumme
+            $this->mark = is_array($res) && \wp_remote_retrieve_header($res, 'x-mgd-mark-sig') !== ''
+                ? ['x-mgd-mark-sig' => (string) \wp_remote_retrieve_header($res, 'x-mgd-mark-sig'), 'x-mgd-original-sha256' => (string) \wp_remote_retrieve_header($res, 'x-mgd-original-sha256'), 'x-checksum-sha256' => (string) \wp_remote_retrieve_header($res, 'x-checksum-sha256')]
+                : null;
+
             return $tmp;
         }
         \wp_delete_file($tmp);
@@ -355,7 +375,7 @@ final class Updater
             if (\is_wp_error($tmp)) {
                 return ['ok' => false, 'msg' => $tmp->get_error_message()];
             }
-            if (!self::verify($tmp, $u) || !PluginBackup::safe($tmp, $this->slug)) {
+            if (!$this->accepts($tmp, $u) || !PluginBackup::safe($tmp, $this->slug)) {
                 \wp_delete_file($tmp);
 
                 return ['ok' => false, 'msg' => 'Reset abgebrochen: Die Prüfsumme des Originals stimmt nicht. Es wurde nichts geändert.'];

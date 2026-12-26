@@ -1,5 +1,8 @@
 # Changelog
 
+## [2.6.2] - 2026-12-26
+- Baukasten 1.34.0: Updates tragen jetzt ein digitales Wasserzeichen, damit Originaldateien erkennbar bleiben. Dein Plugin läuft wie bisher ohne Konto weiter.
+
 ## [2.6.1] - 2026-12-25 — Einfach verbinden
 - KI verbinden als Startseite; Start-Prompt direkt daneben.
 - Geführter Setup-Prompt, geschützte Zwischenablage, klare Statusanzeigen und getrennte Freigaben.
