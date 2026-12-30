@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Mgd\WordPressMcp\Kit\Platform\WordPress;
 
 use Mgd\WordPressMcp\Kit\Install\{CallbackStore, CurlTransport};
-use Mgd\WordPressMcp\Kit\License\{DailyCheck, FreeIntegrity, LicenseClient, LicenseTexts};
+use Mgd\WordPressMcp\Kit\License\{CustomPackage, DailyCheck, FreeIntegrity, LicenseClient, LicenseTexts};
 use Mgd\WordPressMcp\Kit\License\ChecksumList;
 use Mgd\WordPressMcp\Kit\Support\Text;
 
@@ -36,8 +36,9 @@ final class DailyCron
             $check = new DailyCheck($license, $state, new CurlTransport('MGDKit/1.0 (' . $platform . ')'), $keys);
             // Dateien verändert > nur warnen (Kit 1.29), Pro bleibt an
             $license->withIntegrity(static fn (): bool => $check->filesChanged());
-            // Befund geht beim Update-Check mit (nur ok/verändert + Dateinamen), siehe InstallClient
-            \Mgd\WordPressMcp\Kit\Install\IntegrityReport::provide($product, static fn (string $v): ?array => DailyCheck::reportIn($state, $v, time()));
+            // Befund bleibt hier: verändert = keine automatischen Updates, siehe InstallClient::blocked()
+            \Mgd\WordPressMcp\Kit\Install\LocalCheck::provide($product, static fn (string $v): ?array => DailyCheck::reportIn($state, $v, time()),
+                static fn (string $v): bool => CustomPackage::held(\dirname($pluginFile), $sku, $v, $keys));
             $hook = self::HOOK_PREFIX . str_replace('-', '_', $product);
             $dir = \dirname($pluginFile);
             $name = self::name($pluginFile, $product);
@@ -86,12 +87,15 @@ final class DailyCron
                     \update_option($key($i), $v, false);
                 },
             );
-            \Mgd\WordPressMcp\Kit\Install\IntegrityReport::provide($product, static fn (string $v): ?array => DailyCheck::reportAll([$store(0), $store(1), $store(2)], $v, time()));
+            \Mgd\WordPressMcp\Kit\Install\LocalCheck::provide($product, static fn (string $v): ?array => DailyCheck::reportAll([$store(0), $store(1), $store(2)], $v, time()),
+                static fn (string $v): bool => CustomPackage::held(\dirname($pluginFile), $product, $v));
             $dir = \dirname($pluginFile);
             $hook = self::HOOK_PREFIX . str_replace('-', '_', $product);
             $targets = static fn (): array => FreeIntegrity::targets($dir, $version, 'theme', function_exists('get_theme_root') ? (string) \get_theme_root() : '', 'style.css');
             \add_action($hook, static function () use ($targets, $product, $platform, $version, $store, $pluginFile): void {
-                $r = FreeIntegrity::run($targets(), $product, $version, $store, new CurlTransport('MGDKit/1.0 (' . $platform . ')'));
+                // Liste nur mit eingeschalteten automatischen Updates laden, sonst nur mit schon vorhandener Liste vergleichen
+                $on = \Mgd\WordPressMcp\Kit\Install\Platform\WordPress::client($product, $platform, $version)?->isEnabled() === true;
+                $r = FreeIntegrity::run($targets(), $product, $version, $store, $on ? new CurlTransport('MGDKit/1.0 (' . $platform . ')') : null);
                 if ($r['notify']) {
                     self::freeMail(self::name($pluginFile, $product), $version, $r['changed']);
                 }
@@ -129,6 +133,20 @@ final class DailyCron
             $m = FreeIntegrity::message($name, (string) \wp_parse_url((string) \home_url(), PHP_URL_HOST), $version, $changed);
             \wp_mail($to, $m['subject'], $m['body']);
         } catch (\Throwable) {
+        }
+    }
+
+    /** nach dem Zurücksetzen: Befund für Plugin + Themes vergessen, Prüfung läuft beim nächsten Cron neu */
+    public static function forget(string $product): void
+    {
+        $opt = self::STATE_OPT_PREFIX . str_replace('-', '_', $product);
+        foreach ([$opt, $opt . '__1', $opt . '__2'] as $key) {
+            DailyCheck::forget(new CallbackStore(
+                static fn (): mixed => \get_option($key, ''),
+                static function (string $v) use ($key): void {
+                    \update_option($key, $v, false);
+                },
+            ));
         }
     }
 

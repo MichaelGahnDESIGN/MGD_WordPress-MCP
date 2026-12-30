@@ -8,13 +8,13 @@ use Mgd\WordPressMcp\Kit\Install\{Response, Store};
 
 // Lizenz-Baustein (docs/PLUGIN-BAUKASTEN.md). Standard AUS: ohne $enabled kein Netz, kein UI, isPro() = false
 // POST /api/license/verify, Token nur im Bearer-Header, Body nur die Domain. Nur 200 + valid = Pro
-// Cache max 24 Std, Server weg > 7 Tage Karenz ab letzter erfolgreicher Prüfung, klares Nein (401/403/valid false) > sofort Free
+// Cache max 24 Std, Server weg > 30 Tage Karenz ab letzter erfolgreicher Prüfung, klares Nein (401/403/valid false) > sofort Free
 final class LicenseClient
 {
     public const URL = 'https://theme.michael-gahn.de/api/license/verify';
     public const DAY = 86400;
-    // 7 Tage Karenz ab der letzten erfolgreichen Prüfung (Kit 1.25.0)
-    public const GRACE = 604800;
+    // 30 Tage Karenz ab der letzten erfolgreichen Prüfung (Kit 1.37.0, vorher 7)
+    public const GRACE = 2592000;
     public const NEGATIVE_TTL = 300;
     public const RETRY = 120;
     public const TOKEN_RE = '/^[A-Za-z0-9_.-]{20,5000}$/D';

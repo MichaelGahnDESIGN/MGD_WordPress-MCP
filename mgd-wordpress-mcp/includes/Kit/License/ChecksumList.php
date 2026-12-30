@@ -23,6 +23,16 @@ final class ChecksumList
      */
     public static function verify(string $json, array $keys, string $sku, string $version): ?array
     {
+        return self::open($json, $keys, self::TYP, $sku, $version)['files'] ?? null;
+    }
+
+    /**
+     * Umschlag prüfen und Inhalt zurückgeben, files ist danach sauber. $typ steckt mit in der Signatur
+     * @param array<string,string> $keys
+     * @return array<string,mixed>|null
+     */
+    public static function open(string $json, array $keys, string $typ, string $sku, string $version): ?array
+    {
         if (!function_exists('sodium_crypto_sign_verify_detached') || strlen($json) > self::MAX_BYTES * 2
             || preg_match(self::SKU_RE, $sku) !== 1 || preg_match(self::VERSION_RE, $version) !== 1) {
             return null;
@@ -32,11 +42,11 @@ final class ChecksumList
         if ($payload === null || strlen($payload) > self::MAX_BYTES || !is_array($env['signatures'] ?? null)) {
             return null;
         }
-        if (!self::signed($env['signatures'], $payload, $keys)) {
+        if (!self::signed($env['signatures'], $payload, $keys, $typ)) {
             return null;
         }
         $p = json_decode($payload, true, 8);
-        if (!is_array($p) || ($p['typ'] ?? null) !== self::TYP || ($p['sku'] ?? null) !== $sku || ($p['version'] ?? null) !== $version
+        if (!is_array($p) || ($p['typ'] ?? null) !== $typ || ($p['sku'] ?? null) !== $sku || ($p['version'] ?? null) !== $version
             || ($p['algo'] ?? null) !== 'sha256' || !is_array($p['files'] ?? null) || count($p['files']) > self::MAX_FILES) {
             return null;
         }
@@ -48,13 +58,13 @@ final class ChecksumList
             $files[$path] = $hash;
         }
 
-        return $files;
+        return ['files' => $files] + $p;
     }
 
     /** @param array<int,mixed> $sigs */
-    private static function signed(array $sigs, string $payload, array $keys): bool
+    private static function signed(array $sigs, string $payload, array $keys, string $typ): bool
     {
-        $msg = self::DOMAIN . self::TYP . "\n" . $payload;
+        $msg = self::DOMAIN . $typ . "\n" . $payload;
         foreach (array_slice($sigs, 0, 4) as $s) {
             $kid = is_array($s) && is_string($s['kid'] ?? null) ? $s['kid'] : '';
             $raw = is_string($keys[$kid] ?? null) ? base64_decode($keys[$kid], true) : false;
@@ -66,29 +76,6 @@ final class ChecksumList
         }
 
         return false;
-    }
-
-    /**
-     * Gesamt-Hash (Manifest-Hash) über alle Programmdateien der Liste. Die Plattform rechnet dasselbe aus ihrer signierten Liste nach.
-     * Dateien, die lokal abweichen, tragen "!" statt ihres Hashes. Ohne Abweichung ist das Ergebnis genau der Soll-Hash.
-     * Zeilenenden, Sprachdateien, custom*.css/js (Gratis) und Kundenordner sind schon vorher aus $changed herausgefiltert, hier zählen sie nie.
-     * @param array<string,string> $files Pfad => sha256 (volle Liste)
-     * @param list<string> $changed Pfade, die abweichen (mit Ordner-Präfix wie in der Liste)
-     */
-    public static function manifest(string $sku, string $version, array $files, array $changed = []): string
-    {
-        ksort($files, SORT_STRING);
-        $bad = array_flip($changed);
-        $lines = [];
-        foreach ($files as $path => $hash) {
-            $path = (string) $path;
-            if (basename($path) === '.mgd-license' || str_starts_with($path, 'languages/')) {
-                continue;
-            }
-            $lines[] = $path . "\t" . (isset($bad[$path]) ? '!' : $hash);
-        }
-
-        return hash('sha256', "MGDM1\n" . $sku . "\n" . $version . "\n" . implode("\n", $lines));
     }
 
     /**

@@ -16,7 +16,7 @@ final class ToolsView
      * @param list<array<string,mixed>> $rows aus ToolsPages::rows
      * @param array<string,string> $installs Plugin-Name => fertiges Formular (Install-Client)
      */
-    public static function overview(array $rows, string $nonceField, string $message = '', array $installs = [], string $licChecked = '', string $installAll = '', string $account = ''): string
+    public static function overview(array $rows, string $nonceField, string $message = '', array $installs = [], string $licChecked = '', string $installAll = '', string $account = '', string $licenseChange = ''): string
     {
         if (!\current_user_can('manage_options')) {
             return '';
@@ -33,7 +33,7 @@ final class ToolsView
         $table = '<table class="mgd-tools-table mgd-ui-table"><thead><tr>' . $h . '</tr></thead><tbody>' . $body . '</tbody></table>'
             . ($licChecked !== '' ? '<p class="mgd-tools-lic-checked">' . Text::e(sprintf(ToolsTexts::LIC_CHECKED, $licChecked)) . '</p>' : '');
         // Konto-Karte ganz oben (Wunsch Michael 03.12.)
-        $out = $account . self::section('updates', ToolsTexts::OVERVIEW_H1, $table);
+        $out = $account . ($licenseChange !== '' ? self::section('licchange', ToolsTexts::LICENSE_CHANGE, $licenseChange) : '') . self::section('updates', ToolsTexts::OVERVIEW_H1, $table);
         if ($installs !== []) {
             $in = '';
             foreach ($installs as $name => $form) {
@@ -67,7 +67,10 @@ final class ToolsView
         };
         $badge = '<span class="mgd-tools-badge mgd-tools-badge--' . $tone . '">' . Text::e($label) . '</span>';
         if (!$inactive && ($r['newer'] ?? false) === true) {
-            $badge = '<a href="plugins.php" class="mgd-tools-badge-link">' . $badge . '</a>';
+            // ohne automatische Updates gibt es kein WP-Angebot > direkt zum Download
+            $manual = (string) ($r['manual'] ?? '');
+            $badge = $manual === '' ? '<a href="plugins.php" class="mgd-tools-badge-link">' . $badge . '</a>'
+                : '<a href="' . Text::e($manual) . '" class="mgd-tools-badge-link" target="_blank" rel="noopener noreferrer">' . $badge . ' ' . Text::e(ToolsTexts::MANUAL_LINK) . '</a>';
         }
         $notice = (string) ($r['notice'] ?? '');
         if ($notice !== '') {
@@ -100,13 +103,14 @@ final class ToolsView
             . $td(6, '<span class="mgd-tools-actions">' . implode(' ', $links) . $toggle . '</span>') . '</tr>';
     }
 
-    /** ein Schalter "Installation melden" für alle MGD-Plugins. $on null = gemischt */
+    /** ein Schalter "Automatische Updates" für alle MGD-Plugins. $on null = gemischt */
     public static function installAll(?bool $on, string $nonceField): string
     {
         return '<form method="post" class="mgd-tools-install-all">' . $nonceField
             . '<input type="hidden" name="mgd_tools_install_all_do" value="1">'
             . '<p><label><input type="checkbox" name="mgd_tools_install_all" value="1"' . ($on === true ? ' checked' : '') . '> ' . Text::e(ToolsTexts::INSTALL_ALL) . '</label></p>'
             . '<p class="description">' . Text::e(ToolsTexts::INSTALL_ALL_HINT) . '</p>'
+            . '<p>' . \Mgd\WordPressMcp\Kit\Install\Settings::links() . '</p>'
             . ($on === null ? '<p class="mgd-tools-note">' . Text::e(ToolsTexts::INSTALL_MIXED) . '</p>' : '')
             . '<p><button type="submit" class="button">' . Text::e(ToolsTexts::SAVE) . '</button></p></form>';
     }
@@ -131,31 +135,34 @@ final class ToolsView
             'ok' => $ok > 1000000000 ? sprintf(ToolsTexts::CHECK_OK, self::date($ok)) : ToolsTexts::CHECK_OK_NODATE,
             'fail' => sprintf(ToolsTexts::CHECK_FAIL, $fail > 0 ? self::date($fail) : '–'),
             'none' => ToolsTexts::CHECK_NONE,
+            'paused' => ToolsTexts::CHECK_PAUSED,
             default => ToolsTexts::CHECK_OFF,
         };
     }
 
     /** @param array<string,string> $labels Berechtigung => Name der Pro-Funktion, $free = fertige Free-Lizenz-Karte */
-    public static function license(LicenseClient $l, string $nonceField, string $message, array $labels, string $free = ''): string
+    public static function license(LicenseClient $l, string $nonceField, string $message, array $labels, string $free = '', string $legal = ''): string
     {
         if (!\current_user_can('manage_options')) {
             return '';
         }
+        $legal = $legal !== '' ? self::section('legal', \Mgd\WordPressMcp\Kit\License\LegalTextsTexts::TITLE, $legal) : '';
         // Free-Karte immer, ohne Pro nur der Satz dazu. Theme aktiv = auf dessen Reiter zeigen
         if (!$l->enabled()) {
             $own = Tools::ownProNames();
             $satz = $own === [] ? ToolsTexts::LICENSE_OFF : sprintf(\Mgd\WordPressMcp\Kit\License\FreeLicenseTexts::OWN_PRO, implode(' und ', $own));
 
-            return self::wrap(ToolsTexts::LICENSE, $message, $free . '<section class="mgd-kit-section"><p>' . Text::e($satz) . '</p></section>', ToolsTexts::LICENSE_INTRO);
+            return self::wrap(ToolsTexts::LICENSE, $message, $free . '<section class="mgd-kit-section"><p>' . Text::e($satz) . '</p></section>' . $legal, ToolsTexts::LICENSE_INTRO);
         }
         // Reihenfolge Kit 1.24: Dein Stand, Tabelle je Plugin, Schlüsselfeld (breit), Free-Lizenz eingeklappt
         $parts = function_exists('wp_create_nonce') ? LicenseStatusCard::partsForClient($l, (string) \wp_create_nonce(LicenseStatusCard::AJAX)) : ['state' => '', 'per' => ''];
         $nav = '<nav class="mgd-tools-anchors" aria-label="' . Text::e(ToolsTexts::NAV_LABEL) . '"><a href="#mgd-tools-h-licstate">' . Text::e(ToolsTexts::NAV_STAND) . '</a>'
             . ($parts['per'] !== '' ? '<a href="#mgd-tools-h-licper">' . Text::e(ToolsTexts::NAV_PLUGINS) . '</a>' : '')
-            . '<a href="#mgd-tools-h-key">' . Text::e(ToolsTexts::NAV_KEY) . '</a><a href="#mgd-fk-h">' . Text::e(ToolsTexts::NAV_FREE) . '</a></nav>';
+            . '<a href="#mgd-tools-h-key">' . Text::e(ToolsTexts::NAV_KEY) . '</a><a href="#mgd-fk-h">' . Text::e(ToolsTexts::NAV_FREE) . '</a>'
+            . ($legal !== '' ? '<a href="#mgd-tools-h-legal">' . Text::e(\Mgd\WordPressMcp\Kit\License\LegalTextsTexts::TITLE) . '</a>' : '') . '</nav>';
         $key = '<section class="mgd-kit-section mgd-ui-card mgd-tools-keybox" aria-labelledby="mgd-tools-h-key"><h2 id="mgd-tools-h-key">' . Text::e(ToolsTexts::LIC_KEY_TITLE) . '</h2>' . LicenseView::html($l, Tools::PARENT, $nonceField) . '</section>';
 
-        return self::wrap(ToolsTexts::LICENSE, $message, $nav . $parts['state'] . $parts['per'] . $key . $free . LicenseStatusCard::script(), ToolsTexts::LICENSE_INTRO);
+        return self::wrap(ToolsTexts::LICENSE, $message, $nav . $parts['state'] . $parts['per'] . $key . $free . $legal . LicenseStatusCard::script(), ToolsTexts::LICENSE_INTRO);
     }
 
     // alter Name, Rahmen kommt jetzt aus PageFrame (Kit 1.22), ohne Knopf = Jetzt prüfen aus dem Rahmen

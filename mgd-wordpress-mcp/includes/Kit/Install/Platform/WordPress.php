@@ -6,7 +6,7 @@ namespace Mgd\WordPressMcp\Kit\Install\Platform;
 
 use Mgd\WordPressMcp\Kit\Install\{CallbackStore, Factory, InstallClient, Settings};
 
-// WordPress/WooCommerce-Anbindung. Option ohne Autoload, Meldung nur im Admin (admin_init), max 1x am Tag.
+// WordPress/WooCommerce-Anbindung. Option ohne Autoload, Anfrage nur im Admin (admin_init), nur mit Schalter an, max 1x am Tag.
 // Update-Prüfung des Plugins: client()->fetchUpdates() statt der festen Datei. Fehler hier dürfen den WP-Admin nie killen
 final class WordPress
 {
@@ -52,11 +52,15 @@ final class WordPress
             } catch (\Throwable) {
             }
         });
-        \add_action('admin_notices', static function () use ($flag, $settingsUrl): void {
+        \add_action('admin_notices', static function () use ($flag, $settingsUrl, $product, $platform, $version): void {
             if (!\current_user_can('manage_options') || !\get_transient($flag)) {
                 return;
             }
             \delete_transient($flag);
+            // schon eingeschaltet > nix zu sagen
+            if (self::client($product, $platform, $version)?->isEnabled() !== false) {
+                return;
+            }
             echo '<div class="notice notice-info is-dismissible"><p>' . \esc_html(Settings::HINT)
                 . ' <a href="' . \esc_url($settingsUrl) . '">' . \esc_html(Settings::LABEL) . '</a></p></div>';
         });

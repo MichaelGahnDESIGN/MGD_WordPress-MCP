@@ -35,7 +35,7 @@ final class AccountLink
         return self::all()[0] ?? null;
     }
 
-    /** alle MGD-Plugins mit Schlüssel + Melden an, Reihenfolge wie MGD Tools @return list<array{product:string,install_id:string,key:string}> */
+    /** alle MGD-Plugins mit Schlüssel + automatischen Updates an, Reihenfolge wie MGD Tools @return list<array{product:string,install_id:string,key:string}> */
     public static function all(): array
     {
         $prods = [];
@@ -62,7 +62,7 @@ final class AccountLink
         return $out;
     }
 
-    // irgendein MGD-Plugin darf melden (leerer Zustand = Standard an)
+    // irgendein MGD-Plugin hat automatische Updates an
     private static function waiting(): bool
     {
         foreach (Tools::entries() as $e) {
@@ -112,7 +112,17 @@ final class AccountLink
     /** @return array{state:string,name:?string} */
     public static function status(bool $fresh = false): array
     {
-        return self::core()->status($fresh);
+        $st = self::core()->status($fresh);
+        if ($st['state'] === 'connected') {
+            // gerade verbunden > automatische Updates sofort statt nach der Wartezeit
+            foreach (ToolsPages::installClients() as $c) {
+                if ($c->accountConnected()) {
+                    \delete_site_transient('mgd_kit_upd_' . str_replace('-', '_', $c->product()));
+                }
+            }
+        }
+
+        return $st;
     }
 
     public static function connect(): array

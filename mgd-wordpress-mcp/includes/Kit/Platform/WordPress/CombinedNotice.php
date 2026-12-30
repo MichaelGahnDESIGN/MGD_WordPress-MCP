@@ -6,12 +6,13 @@ namespace Mgd\WordPressMcp\Kit\Platform\WordPress;
 
 use Mgd\WordPressMcp\Kit\Support\Text;
 
-// EIN Hinweis "Installation melden" für alle MGD-Plugins statt einer Box je Plugin (Befund Michael: 7 gleiche Boxen)
+// EIN Hinweis "Automatische Updates sind aus" für alle MGD-Plugins statt einer Box je Plugin (Befund Michael: 7 gleiche Boxen)
 // räumt auch die Einzel-Hinweise älterer Kit-Kopien (1.16/1.17) weg, X gilt für alle und wird je Benutzer gemerkt
 final class CombinedNotice
 {
     public const DONE = 'mgd_tools_notice_done';
-    public const META = 'mgd_tools_notice_hidden';
+    // neuer Name seit Kit 1.37: wer den alten Hinweis weggeklickt hat, soll den neuen einmal sehen (Updates sind jetzt aus)
+    public const META = 'mgd_tools_notice_hidden_auto';
     public const AJAX = 'mgd_tools_notice_hide';
     // X = nie wieder je Benutzer (Koordination 28.11.: auf Michaels Seite soll es nicht unruhiger werden)
 
@@ -60,7 +61,11 @@ final class CombinedNotice
             if ((string) \get_user_meta(\get_current_user_id(), self::META, true) !== '') {
                 return;
             }
-            echo self::html(self::names(), Tools::url(), (string) \wp_create_nonce(self::AJAX));
+            $names = self::names();
+            if ($names === []) {
+                return;
+            }
+            echo self::html($names, Tools::url(), (string) \wp_create_nonce(self::AJAX));
         } catch (\Throwable) {
         }
     }
@@ -99,9 +104,22 @@ final class CombinedNotice
         \wp_send_json_success();
     }
 
-    /** @return list<string> */
+    /** nur Plugins, bei denen automatische Updates aus sind @return list<string> */
     private static function names(): array
     {
-        return array_values(array_map(static fn (array $e): string => Tools::shortName((string) $e['name']), Tools::entries()));
+        $off = [];
+        foreach (ToolsPages::installClients() as $c) {
+            if (!$c->isEnabled()) {
+                $off[$c->product()] = true;
+            }
+        }
+        $out = [];
+        foreach (Tools::entries() as $e) {
+            if (isset($off[(string) $e['product']])) {
+                $out[] = Tools::shortName((string) $e['name']);
+            }
+        }
+
+        return $out;
     }
 }

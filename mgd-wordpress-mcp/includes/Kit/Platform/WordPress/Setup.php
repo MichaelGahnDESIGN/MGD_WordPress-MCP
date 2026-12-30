@@ -7,7 +7,7 @@ namespace Mgd\WordPressMcp\Kit\Platform\WordPress;
 use Mgd\WordPressMcp\Kit\Install\{CallbackStore, CurlTransport, InstallClient, Transport};
 use Mgd\WordPressMcp\Kit\Install\Platform\WordPress;
 use Mgd\WordPressMcp\Kit\Catalog\Recommendations;
-use Mgd\WordPressMcp\Kit\License\{CurlPost, LicenseClient};
+use Mgd\WordPressMcp\Kit\License\{CurlPost, LegalFeed, LicenseClient};
 
 // Einstieg fürs Hauptplugin (docs/PLUGIN-BAUKASTEN.md). Fehler > null, der WP-Admin läuft immer weiter
 final class Setup
@@ -15,6 +15,8 @@ final class Setup
     public const PRODUCT_RE = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/D';
     // gemeinsamer Lizenz-Speicher aller MGD-Plugins
     public const LICENSE_OPT = 'mgd_tools_license';
+    // Lizenztexte vom Server, ein Speicher für alle MGD-Plugins
+    public const LEGAL_OPTION = 'mgd_kit_legal';
     // Installieren-Knopf je Produkt nur 1x anmelden
     /** @var array<string,true> */
     private static array $catalogRegistered = [];
@@ -122,6 +124,21 @@ final class Setup
     /** Fallback für register_uninstall_hook (nur statisch erlaubt) - die echte Arbeit macht der uninstall_ Hook aus boot() */
     public static function onUninstall(): void
     {
+    }
+
+    // Lizenztexte für MGD Tools > Lizenz: eine Option für alle Plugins, ohne Autoload
+    public static function legalFeed(): ?LegalFeed
+    {
+        try {
+            return new LegalFeed(new CurlTransport('MGDKit/1.0 (wordpress)'), new CallbackStore(
+                static fn (): mixed => \get_option(self::LEGAL_OPTION, ''),
+                static function (string $v): void {
+                    \update_option(self::LEGAL_OPTION, $v, false);
+                },
+            ));
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /**
@@ -301,7 +318,7 @@ final class Setup
 
     /**
      * Admin-Seite mit allen Bereichen. $parent = options-general.php (Einstellungen) oder eigener Menü-Slug, '' = kein Menüpunkt
-     * Speichern von "Installation melden" läuft über WordPress::boot(), das startet updater() bzw. boot() schon
+     * Speichern von "Automatische Updates" läuft über WordPress::boot(), das startet updater() bzw. boot() schon
      */
     public static function dashboard(
         string $product,
@@ -397,6 +414,8 @@ final class Setup
         foreach (['mgd_install_', 'mgd_kit_cleanup_', 'mgd_kit_rec_', 'mgd_kit_lic_', 'mgd_kit_upd_ok_', 'mgd_kit_upd_fail_', 'mgd_kit_ver_'] as $p) {
             \delete_option($p . $id);
         }
+        // gemeinsamer Zwischenspeicher, andere MGD-Plugins holen ihn einfach neu
+        \delete_option(self::LEGAL_OPTION);
         foreach (['', '__1', '__2'] as $n) {
             \delete_option(DailyCron::STATE_OPT_PREFIX . $id . $n);
         }

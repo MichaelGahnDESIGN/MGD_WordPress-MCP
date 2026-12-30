@@ -4,7 +4,7 @@ Tags: mcp, ai, abilities-api, automation, divi, wpforms, updraftplus
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 2.6.2
+Stable tag: 2.6.3
 License: GPL-2.0-or-later
 License URI: https://spdx.org/licenses/GPL-2.0-or-later.html
 
@@ -34,7 +34,7 @@ Sichere WordPress-Abilities für MCP-kompatible KI-Agenten.
 
 = 0.6.0 - 2026-11-21 =
 * Brückenversion: Updates kommen jetzt von theme.michael-gahn.de. Vor der Installation werden Größe und Prüfsumme (SHA-256) geprüft. Automatische Updates bleiben aus.
-* Neue Seite „Info und Updates“ unter Werkzeuge: Version, Update-Stand, „Weitere Plugins“ und der Schalter „Installation melden“.
+* Neue Seite „Info und Updates“ unter Werkzeuge: Version, Update-Stand, „Weitere Plugins“ und der Schalter „Automatische Updates“.
 * Beim Löschen des Plugins meldet sich die Installation bei theme.michael-gahn.de ab. Einstellungen und Audit-Log bleiben wie bisher erhalten.
 * Der alte GitHub-Updater ist ab PHP 8.1 abgeschaltet. Auf PHP 7.4 und 8.0 läuft er weiter wie bisher.
 * Rechte, Anmeldung und MCP-Zugriffe sind unverändert.

@@ -7,7 +7,7 @@ namespace Mgd\WordPressMcp\Kit\Platform\WordPress;
 use Mgd\WordPressMcp\Kit\Install\{CallbackStore, Factory};
 
 // Befund A19e: inaktive MGD-Plugins laden ihren Updater nicht > WP kennt kein Angebot, Aktualisieren tat nix
-// Der Besitzer von MGD Tools meldet für sie Updater an (Angebot + geprüfter Download). Nie eine Install-Meldung für inaktive
+// Der Besitzer von MGD Tools meldet für sie Updater an (Angebot + geprüfter Download), nur wenn automatische Updates auf dieser Seite laufen. Nie eine Anmeldung für inaktive
 final class InactiveUpdates
 {
     /** @var list<Updater> */
@@ -47,7 +47,7 @@ final class InactiveUpdates
         }
         try {
             $rec = Tools::local($owner);
-            if ($rec === null) {
+            if ($rec === null || !self::siteReady()) {
                 return [];
             }
             $own = array_values(array_map(static fn (array $e): string => (string) $e['basename'], Tools::entries()));
@@ -65,14 +65,35 @@ final class InactiveUpdates
         return self::$done;
     }
 
-    // Install-Client mit festem "Melden aus" > holt nur die öffentliche Update-Datei, meldet nie
+    // mindestens ein aktives MGD-Plugin mit laufenden automatischen Updates (Schalter an + Konto)
+    private static function siteReady(): bool
+    {
+        foreach (ToolsPages::installClients() as $c) {
+            if ($c->autoReady()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Install-Client im Modus "nur öffentliche Datei" > sendet nie Kennung oder Domain
     public static function updater(string $file, string $product, string $version, string $name): ?Updater
     {
         try {
-            $store = new CallbackStore(static fn (): string => '{"report":false}', static function (string $v): void {
+            $store = new CallbackStore(static fn (): string => '', static function (string $v): void {
             });
+            // zuletzt als verändert erkannt (als es noch aktiv war) > auch inaktiv kein automatisches Update
+            $s = json_decode((string) \get_option(DailyCron::STATE_OPT_PREFIX . str_replace('-', '_', $product), ''), true);
+            if (is_array($s) && ($s['version'] ?? '') === $version && ($s['integrity'] ?? '') === \Mgd\WordPressMcp\Kit\License\DailyCheck::CHANGED) {
+                return null;
+            }
+            // von uns angepasstes Paket ohne Update-Vereinbarung bleibt auch inaktiv wie es ist (Signatur ist hier egal, im Zweifel nix anbieten)
+            if (defined('WP_PLUGIN_DIR') && \Mgd\WordPressMcp\Kit\License\CustomPackage::resetWarn(constant('WP_PLUGIN_DIR') . '/' . \dirname($file)) !== '') {
+                return null;
+            }
             $host = function_exists('home_url') ? strtolower((string) \wp_parse_url(\home_url(), PHP_URL_HOST)) : '';
-            $c = Factory::create($store, $product, 'wordpress', $version, $host);
+            $c = Factory::create($store, $product, 'wordpress', $version, $host, true);
 
             return new Updater($c, $file, $version, $name);
         } catch (\Throwable) {

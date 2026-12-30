@@ -5,31 +5,34 @@ declare(strict_types=1);
 namespace Mgd\WordPressMcp\Kit\Platform\WordPress;
 
 use Mgd\WordPressMcp\Kit\Install\InstallClient;
-use Mgd\WordPressMcp\Kit\License\MarkedZip;
-use Mgd\WordPressMcp\Kit\Support\Text;
+use Mgd\WordPressMcp\Kit\License\{FreeIntegrity, MarkedZip};
+use Mgd\WordPressMcp\Kit\Support\{FolderBackup, FolderReset, Text};
 use Mgd\WordPressMcp\Kit\Update\UpdateInfo;
 
-// WP/Woo Updater nach Muster WP-Login: Update-JSON über den Install-Client (zählt mit, fällt selbst auf /plugin-updates/ zurück)
-// ZIP aus dem GitHub-Release, Größe + SHA-256 vor der Installation prüfen, kein Auto-Update ohne Admin
+// WP/Woo Updater nach Muster WP-Login: Update-JSON über den Install-Client. Angebot in WP nur bei eingeschalteten automatischen Updates + Konto + Originaldateien
+// ZIP von der Plattform (früher GitHub-Release), Größe + SHA-256 vor der Installation prüfen, kein Auto-Update ohne Admin
 final class Updater
 {
     public const CACHE_OK = 43200; // 12 Std, passt zum WP-Update-Cron
     public const CACHE_FAIL = 1800;  // Server weg > 30 Min still sein
     public const MAX_HOPS = 3;
-    // github.com leitet auf die Asset-Hosts weiter, mehr ist nicht erlaubt
-    public const HOSTS = ['github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com'];
+    // Plattform zuerst, github.com leitet auf die Asset-Hosts weiter, mehr ist nicht erlaubt
+    public const HOSTS = ['theme.michael-gahn.de', 'github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com'];
     public const DETAILS_URL = 'https://theme.michael-gahn.de/plugins';
     public const ERR = 'mgd_kit_update';
-    public const NEEDS_LICENSE = 'Lizenz nötig: Für dieses Update braucht der Shop eine gültige Lizenz. Prüfe deine Lizenz und ob „Installation melden“ eingeschaltet ist. Es wurde nichts installiert.';
+    public const NEEDS_LICENSE = 'Lizenz nötig: Für dieses Update braucht der Shop eine gültige Lizenz. Prüfe deine Lizenz, ob „Automatische Updates“ eingeschaltet sind und ob der Shop mit deinem Konto verbunden ist. Es wurde nichts installiert.';
 
     // "Auf Originalzustand zurücksetzen" (Kit 1.33): Download mit X-MGD-Reset, nur für diesen einen Lauf
     /** @var array<string,string>|null */
     private ?array $mark = null;
     private bool $resetting = false;
-    public const RESET_NO_ORIGINAL = 'Das Original konnte nicht geholt werden. Bitte prüfe, ob „Installation melden“ eingeschaltet ist, diese Seite mit deinem Konto verbunden ist und theme.michael-gahn.de erreichbar ist. Es wurde nichts geändert.';
+    public const RESET_NO_ORIGINAL = 'Das Original konnte nicht geholt werden. Bitte prüfe, ob theme.michael-gahn.de erreichbar ist. Bei Pro- und privaten Produkten müssen außerdem „Automatische Updates“ eingeschaltet und diese Seite mit deinem Konto verbunden sein. Es wurde nichts geändert.';
     public const RESET_NO_BACKUP = 'Die Sicherung der alten Dateien war nicht möglich (Speicherplatz, Rechte oder mehr als 100 MB). Deshalb wurde nichts geändert.';
     public const RESET_NO_FILES = 'WordPress darf die Plugin-Dateien hier nicht selbst ersetzen (Dateirechte oder FTP-Zugang nötig). Es wurde nichts geändert.';
     public const RESET_FAILED = 'Das Ersetzen hat nicht geklappt. Die alten Dateien wurden aus der Sicherung zurückgespielt.';
+    public const RESET_GIT = 'Dieser Ordner ist ein Git-Checkout (Entwickler). Bitte setze ihn mit Git zurück. Es wurde nichts geändert.';
+    public const RESET_THEME = ' Das Theme %s konnte nicht ersetzt werden und ist noch auf dem alten Stand (oft fehlen Schreibrechte in wp-content/themes).';
+    public const RESET_THEME_OK = ' Das Theme %s ist auch wieder im Originalzustand.';
     public const RESET_OK = 'Fertig: %s ist wieder im Originalzustand (Version %s). Deine Einstellungen und Uploads sind unverändert. Die alten Dateien liegen als Sicherung in deinem Uploads-Ordner, du kannst sie über „Sicherung zurückspielen“ zurückholen.';
 
     private readonly string $slug;
@@ -75,16 +78,28 @@ final class Updater
         return $this->version;
     }
 
-    /** Update-Daten mit Cache, null = Server weg oder Datei ungültig */
-    public function info(bool $fresh = false): ?UpdateInfo
+    /**
+     * Update-Daten mit Cache, null = Server weg, Datei ungültig oder automatische Updates aus/angehalten
+     * $manual = Klick auf "Jetzt prüfen": dann auch ohne automatische Updates einmal nachsehen, das Ergebnis wird aber nie zum WP-Angebot
+     */
+    public function info(bool $fresh = false, bool $manual = false): ?UpdateInfo
     {
         try {
+            if ($this->client->blocked() !== null) {
+                return $manual ? $this->parse((string) ($this->client->fetchUpdates(true) ?? '')) : null;
+            }
             if ($fresh) {
                 \delete_site_transient($this->cacheKey);
             }
             $raw = \get_site_transient($this->cacheKey);
             if (!is_string($raw)) {
-                $raw = (string) ($this->client->fetchUpdates() ?? '');
+                $raw = (string) ($this->client->fetchUpdates($manual) ?? '');
+                if (!$this->client->autoReady()) {
+                    // Konto fehlt: nur anzeigen, nicht als Angebot merken
+                    \set_site_transient($this->cacheKey, '', self::CACHE_FAIL);
+
+                    return $manual ? $this->parse($raw) : null;
+                }
                 $ok = $this->parse($raw) !== null;
                 \set_site_transient($this->cacheKey, $ok ? $raw : '', $ok ? self::CACHE_OK : self::CACHE_FAIL);
                 // merken wann zuletzt ok / kaputt (MGD Tools zeigt das, Dashboard unterscheidet "noch keine Datei" von Fehler)
@@ -121,11 +136,13 @@ final class Updater
 
     /**
      * für MGD Tools: neueste Version, Update?, letzte Prüfung ok/kaputt, Hinweis
-     * @return array{latest:?string,newer:bool,ok:int,fail:int,notice:string}
+     * paused = Satz, warum es gerade keine automatischen Updates gibt ('' = laufen), manual = Adresse zum Selbst-Herunterladen
+     * @return array{latest:?string,newer:bool,ok:int,fail:int,notice:string,paused:string,manual:string}
      */
     public function status(bool $fresh = false): array
     {
-        $u = $this->info($fresh);
+        $u = $this->info($fresh, $fresh);
+        $paused = $this->paused();
         $n = $u?->notice;
 
         return [
@@ -134,7 +151,15 @@ final class Updater
             'ok' => (int) \get_option($this->okKey, '0'),
             'fail' => (int) \get_option($this->failKey, '0'),
             'notice' => $n !== null && $n->shouldShow($this->version, gmdate('Y-m-d')) ? $n->text : '',
+            'paused' => $paused,
+            'manual' => $paused === '' || $u === null ? '' : ($u->platform ? self::DETAILS_URL : $u->downloadUrl),
         ];
+    }
+
+    /** '' = automatische Updates laufen, sonst der Grund als Satz */
+    public function paused(): string
+    {
+        return $this->client->autoReady() ? '' : $this->client->status();
     }
 
     /** Update-Angebot in die WP-Liste */
@@ -207,6 +232,12 @@ final class Updater
             return $reply;
         }
         try {
+            // altes Angebot, inzwischen aus/verändert/kein Konto
+            if ($this->client->blocked() !== null) {
+                \delete_site_transient('update_plugins');
+
+                return self::error('Update abgebrochen: ' . $this->client->status() . ' Es wurde nichts installiert.');
+            }
             // beim Klick frisch holen, nicht dem Cache trauen
             $u = $this->info(true);
             if ($u === null || $package !== $u->downloadUrl) {
@@ -311,7 +342,7 @@ final class Updater
             if (!is_string($url) || !self::allowedUrl($url)) {
                 break;
             }
-            $res = \wp_safe_remote_get($url, ['timeout' => 300, 'redirection' => 0, 'stream' => true, 'filename' => $tmp, 'limit_response_size' => $u->size + 1]);
+            $res = \wp_safe_remote_get($url, ['user-agent' => UserAgent::NEUTRAL, 'timeout' => 300, 'redirection' => 0, 'stream' => true, 'filename' => $tmp, 'limit_response_size' => $u->size + 1]);
             if (\is_wp_error($res)) {
                 break;
             }
@@ -335,7 +366,7 @@ final class Updater
         $key = $this->client->downloadKey($u->downloadUrl);
         $code = 401;
         if ($key !== null) {
-            $res = \wp_safe_remote_get($u->downloadUrl, ['timeout' => 300, 'redirection' => 0, 'stream' => true, 'filename' => $tmp,
+            $res = \wp_safe_remote_get($u->downloadUrl, ['user-agent' => UserAgent::NEUTRAL, 'timeout' => 300, 'redirection' => 0, 'stream' => true, 'filename' => $tmp,
                 'limit_response_size' => $u->size + 65536, 'headers' => ['Authorization' => 'Bearer ' . $key, 'X-MGD-Mark' => '1'] + ($this->resetting ? ['X-MGD-Reset' => '1'] : [])]);
             $code = \is_wp_error($res) ? 0 : (int) \wp_remote_retrieve_response_code($res);
         }
@@ -387,29 +418,49 @@ final class Updater
                 return ['ok' => false, 'msg' => self::RESET_NO_FILES];
             }
             $dir = rtrim((string) \WP_PLUGIN_DIR, '/') . '/' . $this->slug;
-            $backup = PluginBackup::create($dir, $this->slug, $this->version);
+            if (file_exists($dir . '/.git')) {
+                \wp_delete_file($tmp);
+
+                return ['ok' => false, 'msg' => self::RESET_GIT];
+            }
+            // Themes VOR dem Tausch suchen, danach passt die Version vom Plugin evtl. nicht mehr
+            $themes = $this->themes($dir);
+            $stamp = FolderBackup::stamp();
+            $backup = PluginBackup::create($dir, $this->slug, $this->version, $stamp);
+            foreach ($themes as $t) {
+                $backup = $backup === null || PluginBackup::create($t['dir'], basename($t['dir']), $this->version, $stamp, FolderBackup::THEME) === null ? null : $backup;
+            }
             if ($backup === null) {
                 \wp_delete_file($tmp);
 
                 return ['ok' => false, 'msg' => self::RESET_NO_BACKUP];
             }
+            // jetzt laden, gleich sind die Dateien dazu kurz weg
+            class_exists(FolderReset::class);
+            class_exists(DailyCron::class);
+            class_exists(\Mgd\WordPressMcp\Kit\License\DailyCheck::class);
+            class_exists(\Mgd\WordPressMcp\Kit\Install\CallbackStore::class);
             $network = function_exists('is_plugin_active_for_network') && \is_plugin_active_for_network($this->basename);
             $was = \is_plugin_active($this->basename);
             \deactivate_plugins($this->basename, true, $network);
             $up = new \Plugin_Upgrader(new \Automatic_Upgrader_Skin());
             $res = $up->install($tmp, ['overwrite_package' => true, 'clear_update_cache' => true]);
-            \wp_delete_file($tmp);
             $good = $res === true && is_file($dir . '/' . basename($this->basename));
+            $note = '';
             if (!$good) {
                 $this->unzipBackup($backup, $dir);
+            } else {
+                $note = $this->resetThemes($tmp, $themes);
+                DailyCron::forget($this->client->product());
             }
+            \wp_delete_file($tmp);
             if ($was) {
                 \activate_plugin($this->basename, '', $network, true);
             }
             \delete_site_transient('update_plugins');
             \delete_site_transient($this->cacheKey);
 
-            return $good ? ['ok' => true, 'msg' => sprintf(self::RESET_OK, $this->name !== '' ? $this->name : $this->slug, $u->version)] : ['ok' => false, 'msg' => self::RESET_FAILED];
+            return $good ? ['ok' => true, 'msg' => sprintf(self::RESET_OK, $this->name !== '' ? $this->name : $this->slug, $u->version) . $note] : ['ok' => false, 'msg' => self::RESET_FAILED];
         } catch (\Throwable) {
             $this->resetting = false;
             if (is_string($tmp)) {
@@ -435,6 +486,8 @@ final class Updater
             if (!\WP_Filesystem()) {
                 return ['ok' => false, 'msg' => self::RESET_NO_FILES];
             }
+            // Sicherung kann ein älteres Kit ohne diese Klasse enthalten > vorher laden
+            class_exists(FolderReset::class);
             $network = function_exists('is_plugin_active_for_network') && \is_plugin_active_for_network($this->basename);
             $was = \is_plugin_active($this->basename);
             \deactivate_plugins($this->basename, true, $network);
@@ -443,8 +496,9 @@ final class Updater
                 \activate_plugin($this->basename, '', $network, true);
             }
             \delete_site_transient('update_plugins');
+            $note = $ok ? $this->restoreThemes($b['stamp']) : '';
 
-            return $ok ? ['ok' => true, 'msg' => 'Die Sicherung wurde zurückgespielt. Die Dateien sind wieder so wie vor dem Zurücksetzen.'] : ['ok' => false, 'msg' => 'Das Zurückspielen hat nicht geklappt. Die Sicherung liegt weiter in deinem Uploads-Ordner.'];
+            return $ok ? ['ok' => true, 'msg' => 'Die Sicherung wurde zurückgespielt. Die Dateien sind wieder so wie vor dem Zurücksetzen.' . $note] : ['ok' => false, 'msg' => 'Das Zurückspielen hat nicht geklappt. Die Sicherung liegt weiter in deinem Uploads-Ordner.'];
         } catch (\Throwable) {
             return ['ok' => false, 'msg' => 'Das Zurückspielen hat nicht geklappt.'];
         }
@@ -458,6 +512,46 @@ final class Updater
         } catch (\Throwable) {
             return null;
         }
+    }
+
+    /**
+     * Installierte Themes, die dieses Plugin mitbringt (gleiche Version, gleiche Regel wie die tägliche Prüfung)
+     * @return list<array{dir:string,prefix:string}>
+     */
+    private function themes(string $dir): array
+    {
+        $root = function_exists('get_theme_root') ? (string) \get_theme_root() : '';
+
+        return array_values(array_filter(array_slice(FreeIntegrity::targets($dir, $this->version, 'theme', $root, 'style.css'), 1),
+            static fn (array $t): bool => !file_exists($t['dir'] . '/.git') && preg_match(FolderBackup::SLUG_RE, basename($t['dir'])) === 1));
+    }
+
+    /** Theme-Ordner gegen das Original aus dem geprüften Plugin-ZIP tauschen @param list<array{dir:string,prefix:string}> $themes */
+    private function resetThemes(string $zip, array $themes): string
+    {
+        $note = '';
+        foreach ($themes as $t) {
+            $ok = FolderReset::swap($zip, $this->slug . '/' . $t['prefix'], $t['dir'], true);
+            $note .= sprintf($ok ? self::RESET_THEME_OK : self::RESET_THEME, basename($t['dir']));
+        }
+        if ($themes !== [] && function_exists('wp_clean_themes_cache')) {
+            \wp_clean_themes_cache();
+        }
+
+        return $note;
+    }
+
+    private function restoreThemes(string $stamp): string
+    {
+        $note = '';
+        $root = function_exists('get_theme_root') ? rtrim((string) \get_theme_root(), '/') : '';
+        foreach ($root === '' ? [] : PluginBackup::themes($stamp) as $t) {
+            if (!PluginBackup::safe($t['file'], $t['slug']) || !FolderReset::swap($t['file'], $t['slug'] . '/', $root . '/' . $t['slug'])) {
+                $note .= sprintf(' Das Theme %s konnte nicht zurückgespielt werden.', $t['slug']);
+            }
+        }
+
+        return $note;
     }
 
     private function unzipBackup(string $zip, string $dir): bool

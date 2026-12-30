@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Mgd\WordPressMcp\Kit\Account;
 
+use Mgd\WordPressMcp\Kit\Install\InstallClient;
 use Mgd\WordPressMcp\Kit\License\{CurlPost, HttpPost};
 
 // Konto verbinden (Kit 1.19/1.20), ohne Shopsystem: WP AccountLink, Shopware ApiHandler, JTL Dashboard nutzen das hier
@@ -38,10 +39,10 @@ final class Account
     ) {
     }
 
-    /** Ausweis aus dem Install-Client-Zustand, null = Melden aus oder noch keine Anmeldung @return array{product:string,install_id:string,key:string}|null */
+    /** Ausweis aus dem Install-Client-Zustand, null = automatische Updates aus oder noch keine Anmeldung @return array{product:string,install_id:string,key:string}|null */
     public static function credentials(array $st, string $product): ?array
     {
-        if (($st['report'] ?? true) === false || preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $product) !== 1) {
+        if (!InstallClient::on($st) || preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $product) !== 1) {
             return null;
         }
         $id = is_string($st['install_id'] ?? null) ? $st['install_id'] : '';
@@ -53,10 +54,10 @@ final class Account
         return ['product' => $product, 'install_id' => $id, 'key' => $key];
     }
 
-    // Melden an? Standard wie im Install-Client: ja
+    // automatische Updates an? Standard wie im Install-Client: nein
     public static function reports(array $st): bool
     {
-        return ($st['report'] ?? true) !== false;
+        return InstallClient::on($st);
     }
 
     public function hasCredentials(): bool
@@ -88,7 +89,7 @@ final class Account
     public function status(bool $fresh = false): array
     {
         if ($this->cred === null) {
-            // wait = Melden an, Schlüssel fehlt noch
+            // wait = Schalter an, Schlüssel fehlt noch
             return ['state' => $this->waiting ? 'wait' : 'none', 'name' => null];
         }
         $c = $fresh ? null : ($this->get)(self::CACHE);

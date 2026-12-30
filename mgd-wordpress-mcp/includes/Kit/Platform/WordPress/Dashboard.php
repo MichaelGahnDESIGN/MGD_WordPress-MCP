@@ -8,7 +8,7 @@ use Mgd\WordPressMcp\Kit\Catalog\Recommendations;
 use Mgd\WordPressMcp\Kit\License\LicenseClient;
 use Mgd\WordPressMcp\Kit\Support\Text;
 
-// Dashboard-Rahmen: eine Admin-Seite mit Info, Updates, Weitere Plugins, Installation melden, Lizenz (nur wenn an)
+// Dashboard-Rahmen: eine Admin-Seite mit Info, Updates, Weitere Plugins, Automatische Updates, Lizenz (nur wenn an)
 // CSS lokal aus assets/kit-admin.css, keine fremden Schriften/Bilder
 final class Dashboard
 {
@@ -88,7 +88,7 @@ final class Dashboard
         }
         $install = $this->install();
         if ($install !== '') {
-            $out .= self::section('install', 'Installation melden', $install);
+            $out .= self::section('install', 'Automatische Updates', $install);
         }
         if ($this->license !== null && $this->license->enabled()) {
             $out .= self::section('license', 'Lizenz', LicenseView::html($this->license, $this->product, $licenseNonce));
@@ -103,6 +103,10 @@ final class Dashboard
             return '<p>Die Update-Prüfung ist für dieses Plugin nicht eingerichtet.</p>';
         }
         $u = $this->updater->info();
+        $paused = $this->updater->paused();
+        if ($u === null && $paused !== '') {
+            return '<p>' . Text::e($paused) . ' <a href="' . Text::e(Updater::DETAILS_URL) . '" target="_blank" rel="noopener noreferrer">' . Text::e(ToolsTexts::MANUAL_LINK) . '</a></p>';
+        }
         if ($u === null) {
             // nie gültige Daten gehabt = Update-Datei gibts noch nicht, kein Fehler
             return $this->updater->hadData()

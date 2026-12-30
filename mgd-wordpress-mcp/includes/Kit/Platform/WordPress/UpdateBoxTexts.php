@@ -11,6 +11,7 @@ final class UpdateBoxTexts
     public const LEAD = 'Hier suchst du gezielt nach neuen Versionen deiner MGD-Plugins und -Themes.';
     public const SEARCH = 'Nach MGD-Updates suchen';
     public const FOUND = 'Update gefunden: %d MGD-Produkt(e) können aktualisiert werden. Scrolle nach unten, dort steht die Liste.';
+    public const FOUND_MANUAL = 'Neue Version gefunden: %d MGD-Produkt(e). Automatische Updates sind dafür aus oder angehalten. Unter MGD Tools findest du mit „Jetzt prüfen“ den Download zum Selbst-Einspielen.';
     public const NONE = 'Neueste Version. Für deine MGD-Produkte gibt es gerade nichts Neues.';
     public const RETRY = 'Das hat nicht geklappt. Bitte lade die Seite neu und versuche es noch einmal.';
     public const ROW_ACCOUNT = 'Konto';
@@ -29,5 +30,5 @@ final class UpdateBoxTexts
     public const PRIVATE_NO = 'Noch keine Freigabe für: %s. Ohne Freigabe klappt der Download nicht. Bitte melde dich bei uns.';
     public const REGISTER = 'Diese Seite im Lizenzsystem eintragen';
     public const REGISTER_HINT = 'Es öffnet sich ein neuer Tab. Dort meldest du dich an und bestätigst die Verbindung.';
-    public const NEED_REPORT = 'Zum Eintragen muss „Installation melden“ eingeschaltet sein und die Seite sich einmal gemeldet haben. Danach erscheint hier der Knopf.';
+    public const NEED_REPORT = 'Schalte zuerst unter MGD Tools „Automatische Updates“ ein. Danach erscheint hier der Knopf zum Eintragen.';
 }

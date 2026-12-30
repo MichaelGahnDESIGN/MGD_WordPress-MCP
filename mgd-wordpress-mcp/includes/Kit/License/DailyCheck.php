@@ -8,7 +8,7 @@ use Mgd\WordPressMcp\Kit\Install\{Store, Transport};
 
 // Tagescheck (kit-125-schnittstelle.md Abschnitt 3): Lizenz fragen + lokal Prüfsummen vergleichen
 // Gesendet wird nur Domain + Schlüssel (macht der LicenseClient), die Prüfsummen-Liste holt man ohne Schlüssel
-// Server weg oder Liste 404 > nix tun. Dateien verändert > nur warnen (Hinweis + einmal Mail an den Admin), Pro bleibt, nie löschen. An den Update-Dienst geht höchstens ein Gesamt-Hash (kein Dateiname)
+// Server weg oder Liste 404 > nix tun. Dateien verändert > nur warnen (Hinweis + einmal Mail an den Admin), Pro bleibt, nie löschen. Der Befund bleibt im Shop, an den Update-Dienst geht davon nichts
 final class DailyCheck
 {
     public const URL_PREFIX = 'https://theme.michael-gahn.de/api/v1/checksums/';
@@ -64,9 +64,9 @@ final class DailyCheck
     }
 
     /**
-     * Befund für den Update-Dienst: nur ein Gesamt-Hash (keine Dateinamen). null = nichts melden:
-     * kein Befund, Liste fehlt/leer, andere Version oder Veränderung noch nicht bestätigt
-     * @return array{state:string,files:list<string>,manifest:string}|null files = nur lokal nutzbar, geht nie an den Server
+     * Befund für den Install-Client (nur lokal, wird nie gesendet): verändert = keine automatischen Updates. null = kein Befund:
+     * noch nicht geprüft, Liste fehlt/leer, andere Version oder Veränderung noch nicht bestätigt
+     * @return array{state:string,files:list<string>}|null
      */
     public static function reportIn(Store $state, string $version, int $now): ?array
     {
@@ -76,13 +76,12 @@ final class DailyCheck
     /**
      * Mehrere Ordner (Plugin + mitgeliefertes Theme): irgendwo bestätigt verändert = verändert, sonst irgendwo ok = ok
      * @param list<Store> $stores
-     * @return array{state:string,files:list<string>,manifest:string}|null
+     * @return array{state:string,files:list<string>}|null
      */
     public static function reportAll(array $stores, string $version, int $now): ?array
     {
         $ok = false;
         $changed = [];
-        $list = null;
         foreach ($stores as $st) {
             try {
                 $s = $st->load();
@@ -95,9 +94,7 @@ final class DailyCheck
                 $since = (int) ($s['changed_since'] ?? 0);
                 if (($s['integrity'] ?? null) === self::OK) {
                     $ok = true;
-                    $list ??= $s['list'];
                 } elseif (($s['integrity'] ?? null) === self::CHANGED && $files !== [] && $since > 0 && $now - $since >= self::CONFIRM_AFTER) {
-                    $list ??= $s['list'];
                     foreach ($files as $f) {
                         $changed[] = $prefix . $f;
                     }
@@ -105,13 +102,26 @@ final class DailyCheck
             } catch (\Throwable) {
             }
         }
-        if ($list === null || (!$ok && $changed === [])) {
+        if (!$ok && $changed === []) {
             return null;
         }
-        $changed = array_slice(array_values(array_unique($changed)), 0, ChecksumList::MAX_FILES);
-        $hash = ChecksumList::manifest((string) $list['sku'], $version, $list['files'], $changed);
 
-        return ['state' => $changed === [] ? 'ok' : 'changed', 'files' => array_slice($changed, 0, self::MAX_REPORT_FILES), 'manifest' => $hash];
+        return ['state' => $changed === [] ? 'ok' : 'changed', 'files' => array_slice(array_values(array_unique($changed)), 0, self::MAX_REPORT_FILES)];
+    }
+
+    /**
+     * Nach "Auf Originalzustand zurücksetzen": alten Befund vergessen, nächster Lauf prüft gleich neu
+     * Bis dahin gibt es keinen Befund, automatische Updates laufen also sofort wieder
+     */
+    public static function forget(Store $state): void
+    {
+        try {
+            $s = $state->load();
+            if ($s !== []) {
+                $state->save(['integrity' => self::NONE, 'changed' => [], 'changed_since' => 0, 'checked' => 0, 'notified' => ''] + $s);
+            }
+        } catch (\Throwable) {
+        }
     }
 
     /** schon 24 Stunden her? Für Plattformen ohne eigenen Cron (JTL) */
@@ -130,16 +140,16 @@ final class DailyCheck
      * Ein Lauf. Rückgabe: Ergebnis für die Anzeige, nie eine Ausnahme
      * @return array{integrity:string,changed:list<string>,valid:bool,reason:string,checked:int,notify:bool}
      */
-    public function run(string $sku, string $version, string $pluginDir, string $prefix = ''): array
+    public function run(string $sku, string $version, string $pluginDir, string $prefix = '', string $customDir = ''): array
     {
         try {
-            return $this->work($sku, $version, $pluginDir, $prefix);
+            return $this->work($sku, $version, $pluginDir, $prefix, $customDir !== '' ? $customDir : $pluginDir);
         } catch (\Throwable) {
             return ['integrity' => self::NONE, 'changed' => [], 'valid' => false, 'reason' => 'error', 'checked' => ($this->now)(), 'notify' => false];
         }
     }
 
-    private function work(string $sku, string $version, string $dir, string $prefix): array
+    private function work(string $sku, string $version, string $dir, string $prefix, string $customDir): array
     {
         $now = ($this->now)();
         // Git-Checkout = Entwickler, da nicht meckern und nichts melden
@@ -163,7 +173,9 @@ final class DailyCheck
             $changed = [];
         } else {
             $list = $this->list($sku, $version, $prev);
-            $scope = $list !== null && $this->license === null ? FreeIntegrity::scope($list, $prefix) : $list;
+            // von uns angepasstes Kundenpaket: die signierte Zusatzliste im Plugin-Ordner gilt mit
+            $want = $list === null ? null : CustomPackage::apply($list, CustomPackage::read($customDir, $this->keys, $sku, $version));
+            $scope = $want !== null && $this->license === null ? FreeIntegrity::scope($want, $prefix) : $want;
             $fresh = $scope !== null && $scope !== [];
             if ($fresh) {
                 $changed = ChecksumList::changed($dir, $scope);

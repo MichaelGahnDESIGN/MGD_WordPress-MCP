@@ -68,6 +68,12 @@ final class UpdateInfo
         return str_starts_with($url, $p) && preg_match('/^[a-z0-9-]{1,80}$/D', substr($url, strlen($p))) === 1;
     }
 
+    /** kostenloses Paket direkt von der Plattform, ohne Schlüssel. Alte Kits kennen "platform_url" nicht und nehmen weiter download_url */
+    public static function packageUrl(string $product, string $version, string $file): string
+    {
+        return 'https://theme.michael-gahn.de/download/paket/' . $product . '/' . $version . '/' . $file;
+    }
+
     private static function build(mixed $json, string $product): ?self
     {
         if (!is_string($json) || $json === '' || strlen($json) > self::MAX_JSON || $product === '') {
@@ -96,7 +102,10 @@ final class UpdateInfo
             return null;
         }
         $platform = is_string($url) && ($d['private'] ?? false) === true && self::isPlatformUrl($url);
-        if (!is_string($url) || (!$platform && (!self::isReleaseUrl($url) || basename($url) !== $file))) {
+        $own = self::packageUrl($product, $version, $file);
+        if (($d['private'] ?? false) === false && in_array($own, [$d['platform_url'] ?? null, $url], true)) {
+            $url = $own;
+        } elseif (!is_string($url) || (!$platform && (!self::isReleaseUrl($url) || basename($url) !== $file))) {
             return null;
         }
         $log = is_string($d['changelog'] ?? null) ? Text::plain($d['changelog'], 300) : '';

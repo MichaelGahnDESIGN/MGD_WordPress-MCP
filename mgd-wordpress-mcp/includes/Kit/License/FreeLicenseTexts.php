@@ -13,7 +13,7 @@ final class FreeLicenseTexts
     public const INTRO = 'Mit diesem Schlüssel erkennen wir deine Installation. Du brauchst ihn nur, wenn wir dir bei einer Frage helfen sollen. Gib Schlüssel und Installations-ID nicht öffentlich weiter.';
     public const COL_PLUGIN = 'Plugin';
     public const COL_ID = 'Installations-ID';
-    public const COL_LAST = 'Zuletzt gemeldet';
+    public const COL_LAST = 'Zuletzt geprüft';
     public const COL_KEY = 'Free-Schlüssel';
     public const DOMAIN = 'Domain';
     public const SHOW = 'Anzeigen';
@@ -23,9 +23,9 @@ final class FreeLicenseTexts
     public const COPY_FAIL = 'Kopieren hat nicht geklappt. Der Schlüssel steht jetzt sichtbar da, bitte mit Strg+C (Mac: Cmd+C) kopieren.';
     public const RETRY = 'Das hat nicht geklappt. Bitte lade die Seite neu und versuche es noch einmal.';
     public const AUTO_HIDE = 'Der Schlüssel wird nach 30 Sekunden wieder verdeckt.';
-    public const OFF = 'Die Meldung ist ausgeschaltet, darum gibt es keinen Free-Schlüssel. Schalte „Installation melden“ ein. Bei der nächsten Meldung bekommst du ihn.';
-    public const WAIT = 'Noch kein Schlüssel. Du bekommst ihn bei der ersten Meldung an theme.michael-gahn.de. Das passiert von selbst, sobald du im Admin-Bereich bist oder nach Updates suchst.';
-    public const NONE = 'Hier gibt es noch nichts zu melden. Sobald ein MGD-Plugin mit Meldung aktiv ist, steht es hier.';
+    public const OFF = 'Automatische Updates sind aus, darum gibt es keinen Free-Schlüssel. Du bekommst ihn, sobald du „Automatische Updates“ einschaltest.';
+    public const WAIT = 'Noch kein Schlüssel. Du bekommst ihn bei der ersten Anfrage an theme.michael-gahn.de. Das passiert von selbst, sobald du im Admin-Bereich bist oder nach Updates suchst.';
+    public const NONE = 'Hier steht noch nichts. Sobald ein MGD-Plugin aktiv ist, das automatische Updates kann, erscheint es hier.';
     public const NO_PRO = 'Für dieses Plugin gibt es noch keine Pro-Funktionen.';
     public const NO_PRO_MANY = 'Für deine MGD-Plugins gibt es noch keine Pro-Funktionen.';
     // Themes: Pro hat eigene Lizenzseite beim Plugin, %s = Name

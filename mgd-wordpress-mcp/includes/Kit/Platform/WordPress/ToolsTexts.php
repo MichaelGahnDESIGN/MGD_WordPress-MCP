@@ -7,6 +7,7 @@ namespace Mgd\WordPressMcp\Kit\Platform\WordPress;
 // alle Texte von MGD Tools an einem Ort (Freigabe Michael: docs/plans/MGD-TOOLS-TEXTE-FREIGABE.md)
 final class ToolsTexts
 {
+    public const LICENSE_CHANGE = 'Neue Lizenz';
     public const MENU = 'MGD Tools';
     public const OVERVIEW = 'Übersicht und Updates';
     public const OVERVIEW_H1 = 'Deine MGD-Plugins';
@@ -33,7 +34,10 @@ final class ToolsTexts
     public const SETTINGS = 'Einstellungen';
     public const DETAILS = 'Details';
     public const UPDATE_LINK = 'Zu den Plugins';
-    public const INSTALL = 'Installation melden';
+    public const INSTALL = 'Automatische Updates';
+    public const MANUAL_LINK = 'Neueste Version herunterladen';
+    public const CHECK_PAUSED = 'Kein automatischer Check. „Jetzt prüfen“ sieht einmal nach.';
+    public const AUTO_NEEDED = 'Dieses Update gibt es hier nicht automatisch: Schalte dafür „Automatische Updates“ ein und verbinde die Website mit deinem Konto, oder lade die neue Version selbst herunter und spiele sie unter „Plugins“ ein. Bei veränderten Dateien setze das Plugin zuerst auf den Originalzustand zurück.';
     public const LICENSE_INTRO = 'Trag deinen Lizenzschlüssel hier einmal ein. Er gilt für alle MGD-Plugins auf dieser Website.';
     public const LICENSE_UNLOCKS = 'Dieser Schlüssel schaltet frei:';
     public const LICENSE_OFF = 'Für deine MGD-Plugins gibt es noch keine Pro-Funktionen.';
@@ -76,11 +80,11 @@ final class ToolsTexts
     public const ACCENT_RESET = 'Die Primärfarbe ist wieder MGD-Rot.';
     public const ACCENT_LIGHT = 'Diese Farbe ist sehr hell. Links werden deshalb etwas dunkler dargestellt, damit sie gut lesbar bleiben.';
     public const ACCENT_BAD = 'Bitte wähle eine Farbe im Format #rrggbb.';
-    // ein Hinweis + ein Schalter für alle (Kit 1.18, Texte freigegeben Koordination 28.11.)
-    public const NOTICE_ALL = 'Die MGD-Plugins%s melden sich einmal bei theme.michael-gahn.de an und danach höchstens einmal am Tag. Gesendet werden nur Plugin-Name, Version, die Domain deiner Website und eine zufällige Installations-ID. So bekommst du Updates, und wir wissen, wie viele Websites die Plugins nutzen. Du kannst das unter MGD Tools › Übersicht abschalten.';
+    // ein Hinweis + ein Schalter für alle (Kit 1.18), Texte neu seit Kit 1.37, Freigabe Michael offen
+    public const NOTICE_ALL = 'Automatische Updates sind für deine MGD-Plugins%s ausgeschaltet. Du kannst sie mit deinem Konto auf theme.michael-gahn.de einschalten. Ohne Konto spielst du neue Versionen selbst ein, bitte sieh dann regelmäßig nach.';
     public const NOTICE_LINK = 'MGD Tools › Übersicht';
-    public const INSTALL_ALL = 'Installation aller MGD-Plugins bei Michael Gahn DESIGN melden';
-    public const INSTALL_ALL_HINT = 'Die MGD-Plugins melden sich einmal bei theme.michael-gahn.de an und danach höchstens einmal am Tag. Gesendet werden nur Plugin-Name, Version, die Domain deiner Website und eine zufällige Installations-ID. Die Plugins funktionieren auch ohne Meldung genauso weiter.';
+    public const INSTALL_ALL = 'Automatische Updates für alle MGD-Plugins';
+    public const INSTALL_ALL_HINT = 'Dafür brauchst du ein Konto auf theme.michael-gahn.de. Nach dem Einschalten sendet dein Server Domain, Installations-ID, Schlüssel, Produkt, Version und Shopsystem an theme.michael-gahn.de, technisch auch seine IP-Adresse. Es werden keine Daten deiner Kunden übertragen. Ob Dateien verändert sind, prüfen die Plugins nur hier auf deiner Website. Du kannst die Funktion jederzeit ausschalten. Neue Versionen kannst du dann von Hand installieren.';
     public const INSTALL_ADVANCED = 'Erweitert: je Plugin einzeln';
     public const INSTALL_MIXED = 'Einige Plugins sind abweichend eingestellt (siehe Erweitert).';
     public const INSTALL_SAVED = 'Die Einstellung gilt jetzt für alle MGD-Plugins.';

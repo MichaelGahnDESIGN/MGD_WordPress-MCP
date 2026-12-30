@@ -123,7 +123,7 @@ final class CatalogMedia
         if (Recommendations::mediaUrl($url) === null || !function_exists('wp_safe_remote_get')) {
             return '';
         }
-        $r = \wp_safe_remote_get($url, ['timeout' => 4, 'redirection' => 0, 'limit_response_size' => self::MAX_BYTES + 1, 'headers' => ['Accept' => 'image/webp']]);
+        $r = \wp_safe_remote_get($url, ['user-agent' => UserAgent::NEUTRAL, 'timeout' => 4, 'redirection' => 0, 'limit_response_size' => self::MAX_BYTES + 1, 'headers' => ['Accept' => 'image/webp']]);
         if (\is_wp_error($r) || (int) \wp_remote_retrieve_response_code($r) !== 200) {
             return '';
         }

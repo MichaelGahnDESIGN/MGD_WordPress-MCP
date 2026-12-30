@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Mgd\WordPressMcp\Kit\Platform\WordPress;
 
+use Mgd\WordPressMcp\Kit\Support\FolderBackup;
+
 // Sicherung eines Plugin-Ordners vor "Auf Originalzustand zurücksetzen" (Kit 1.33): ZIP in einem geschützten Uploads-Ordner
-// Nur der Plugin-Ordner, nie Einstellungen oder Uploads. Rückweg: zip zurückspielen
+// Nur Plugin-Ordner + mitgeliefertes Theme (Kit 1.35), nie Einstellungen oder Uploads. ZIP-Teil steckt in Support/FolderBackup
 final class PluginBackup
 {
     public const OPT = 'mgd_kit_backup_dir';
-    // mehr als das sichern wir nicht (Speicherplatz), dann bricht das Zurücksetzen vorher ab
-    public const MAX_BYTES = 104857600;
-    public const KEEP = 3;
 
     /** Ordner anlegen (Zufallsname, .htaccess + index.html), null = nicht möglich */
     public static function dir(): ?string
@@ -42,90 +41,33 @@ final class PluginBackup
         }
     }
 
-    /** ZIP vom Plugin-Ordner. Pfad oder null (zu groß, kein ZipArchive, nicht schreibbar) */
-    public static function create(string $pluginDir, string $slug, string $version): ?string
+    /** ZIP vom Plugin-Ordner (oder Theme, $kind = FolderBackup::THEME). Pfad oder null */
+    public static function create(string $dir, string $slug, string $version, string $stamp = '', string $kind = ''): ?string
     {
-        try {
-            $dir = self::dir();
-            $src = realpath($pluginDir);
-            if ($dir === null || $src === false || !is_dir($src) || !class_exists(\ZipArchive::class) || preg_match('/^[A-Za-z0-9_.-]{1,80}$/D', $slug) !== 1) {
-                return null;
-            }
-            $file = $dir . '/' . $slug . '-' . preg_replace('/[^0-9.]/', '', $version) . '-' . gmdate('Ymd-His') . '.zip';
-            $z = new \ZipArchive();
-            if ($z->open($file, \ZipArchive::CREATE | \ZipArchive::EXCL) !== true) {
-                return null;
-            }
-            $size = 0;
-            $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($src, \FilesystemIterator::SKIP_DOTS));
-            foreach ($it as $f) {
-                if ($f->isLink() || !$f->isFile()) {
-                    continue;
-                }
-                $size += (int) $f->getSize();
-                if ($size > self::MAX_BYTES) {
-                    $z->close();
-                    @unlink($file);
-
-                    return null;
-                }
-                $z->addFile($f->getPathname(), $slug . '/' . ltrim(substr($f->getPathname(), strlen($src)), '/'));
-            }
-            if (!$z->close() || !is_file($file)) {
-                return null;
-            }
-            self::prune($slug);
-
-            return $file;
-        } catch (\Throwable) {
-            return null;
-        }
+        return self::store()?->create($dir, $slug, $version, $stamp !== '' ? $stamp : FolderBackup::stamp(), $kind);
     }
 
-    /** neueste Sicherung zu einem Plugin-Ordner @return array{file:string,time:int}|null */
+    /** neueste Sicherung zu einem Plugin-Ordner @return array{file:string,time:int,version:string,stamp:string}|null */
     public static function latest(string $slug): ?array
     {
-        $dir = self::dir();
-        if ($dir === null || preg_match('/^[A-Za-z0-9_.-]{1,80}$/D', $slug) !== 1) {
-            return null;
-        }
-        $best = null;
-        foreach (glob($dir . '/' . $slug . '-*.zip') ?: [] as $f) {
-            if (is_file($f) && !is_link($f) && ($best === null || filemtime($f) >= $best['time'])) {
-                $best = ['file' => $f, 'time' => (int) filemtime($f)];
-            }
-        }
-
-        return $best;
+        return self::store()?->latest($slug);
     }
 
-    private static function prune(string $slug): void
+    /** Themes, die beim gleichen Zurücksetzen gesichert wurden @return list<array{file:string,slug:string}> */
+    public static function themes(string $stamp): array
     {
-        $dir = self::dir();
-        $all = $dir === null ? [] : (glob($dir . '/' . $slug . '-*.zip') ?: []);
-        usort($all, static fn (string $a, string $b): int => filemtime($b) <=> filemtime($a));
-        foreach (array_slice($all, self::KEEP) as $old) {
-            @unlink($old);
-        }
+        return self::store()?->themes($stamp) ?? [];
     }
 
-    /** nur Einträge unter "<slug>/", nie .. oder absolute Pfade */
     public static function safe(string $zipFile, string $slug): bool
     {
-        if (!class_exists(\ZipArchive::class)) {
-            return false;
-        }
-        $z = new \ZipArchive();
-        if ($z->open($zipFile) !== true) {
-            return false;
-        }
-        $ok = $z->numFiles > 0;
-        for ($i = 0; $ok && $i < $z->numFiles; $i++) {
-            $n = (string) $z->getNameIndex($i);
-            $ok = str_starts_with($n, $slug . '/') && !str_contains($n, '..') && !str_contains($n, "\0") && !str_contains($n, '\\');
-        }
-        $z->close();
+        return FolderBackup::safe($zipFile, $slug);
+    }
 
-        return $ok;
+    private static function store(): ?FolderBackup
+    {
+        $dir = self::dir();
+
+        return $dir === null ? null : new FolderBackup($dir);
     }
 }

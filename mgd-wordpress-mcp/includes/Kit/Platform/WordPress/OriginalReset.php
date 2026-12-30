@@ -7,14 +7,14 @@ namespace Mgd\WordPressMcp\Kit\Platform\WordPress;
 use Mgd\WordPressMcp\Kit\Support\Text;
 
 // Knopf "Auf Originalzustand zurücksetzen" in MGD Tools (Kit 1.33), nur WordPress/WooCommerce-Plugins
-// Nur Administratoren, Nonce je Plugin, erst Bestätigungsseite mit Warnung, dann Sicherung + Original über den Dienst (Konto/Domain), nur der Plugin-Ordner
+// Nur Administratoren, Nonce je Plugin, erst Bestätigungsseite mit Warnung, dann Sicherung + Original über den Dienst (Konto/Domain), Plugin-Ordner + mitgeliefertes Theme (Kit 1.35)
 final class OriginalReset
 {
     public const ACTION = 'mgd_tools_reset';
     public const QUERY = 'mgd_reset';
-    public const WARN = 'Achtung: Eigene Änderungen an den Dateien dieses Plugins gehen dabei verloren. Deine Einstellungen, Uploads und ein Child-Theme bleiben unverändert. Vorher wird eine Sicherung der alten Dateien angelegt, mit der du alles wieder zurückholen kannst.';
+    public const WARN = 'Achtung: Eigene Änderungen an den Dateien dieses Plugins und seines mitgelieferten Themes gehen dabei verloren. Deine Einstellungen, Inhalte, Uploads, ein Child-Theme und eigene custom.css- und custom.js-Dateien im Theme bleiben unverändert. Vorher wird eine Sicherung der alten Dateien angelegt, mit der du alles wieder zurückholen kannst.';
     public const LINK = 'Auf Originalzustand zurücksetzen';
-    public const CONFIRM_BOX = 'Ich habe verstanden, dass eigene Änderungen an den Plugin-Dateien verloren gehen.';
+    public const CONFIRM_BOX = 'Ich habe verstanden, dass eigene Änderungen an den Programmdateien verloren gehen.';
     public const GO = 'Jetzt zurücksetzen';
     public const RESTORE = 'Sicherung zurückspielen';
     public const CANCEL = 'Abbrechen';
@@ -88,13 +88,18 @@ final class OriginalReset
         return null;
     }
 
+    private static function customWarn(string $file): string
+    {
+        return defined('WP_PLUGIN_DIR') ? \Mgd\WordPressMcp\Kit\License\CustomPackage::resetWarn(constant('WP_PLUGIN_DIR') . '/' . \dirname($file)) : '';
+    }
+
     /** @param array<string,mixed> $e */
     private static function confirmPage(array $e, string $file): never
     {
         $post = \admin_url('admin-post.php');
         $hidden = '<input type="hidden" name="action" value="' . Text::e(self::ACTION) . '"><input type="hidden" name="plugin" value="' . Text::e($file) . '">'
             . (string) \wp_nonce_field(self::nonceAction($file), '_wpnonce', true, false);
-        $html = '<h1>' . Text::e(self::LINK) . ': ' . Text::e((string) $e['name']) . '</h1><p>' . Text::e(self::WARN) . '</p>'
+        $html = '<h1>' . Text::e(self::LINK) . ': ' . Text::e((string) $e['name']) . '</h1><p>' . Text::e(trim(self::WARN . ' ' . self::customWarn($file))) . '</p>'
             . '<form method="post" action="' . Text::e($post) . '">' . $hidden . '<input type="hidden" name="mgd_reset_do" value="reset">'
             . '<p><label><input type="checkbox" name="mgd_reset_confirm" value="1" required> ' . Text::e(self::CONFIRM_BOX) . '</label></p>'
             . '<p><button type="submit" class="button button-primary">' . Text::e(self::GO) . '</button> '

@@ -10,13 +10,32 @@ final class Settings
     public const FIELD = 'mgd_install_report';
     public const ACTION = 'mgd_install_save';
 
-    // Hinweistext, von Michael freigegeben am 18.11.2026 (docs/plans/FREE-LIZENZEN-HINWEISTEXTE.md)
-    public const HINT = 'Dieses Plugin meldet sich einmal bei theme.michael-gahn.de an und danach höchstens einmal am Tag. '
-        . 'Gesendet werden nur: Plugin-Name, Version, Shopsystem, die Domain deines Shops und eine zufällige Installations-ID. '
-        . 'So wissen wir, wie viele Shops das Plugin nutzen, und können dir Updates bereitstellen. '
-        . 'Du kannst das hier jederzeit abschalten. Das Plugin funktioniert dann genauso weiter.';
+    // Text aus der Endfassung der Rechtstexte (plugin-texte.md Nr. 1, 30.12.2026). Muss zu dem passen, was InstallClient::report() wirklich sendet
+    public const HINT = 'Dafür brauchst du ein Konto auf theme.michael-gahn.de. Nach dem Einschalten sendet dein Server Domain, Installations-ID, Schlüssel, Produkt, Version und Shopsystem an theme.michael-gahn.de, technisch auch seine IP-Adresse. Es werden keine Daten deiner Kunden übertragen. '
+        . 'Ob Dateien verändert sind, prüft das Produkt nur hier in deinem Shop. Du kannst die Funktion jederzeit ausschalten. Neue Versionen kannst du dann von Hand installieren.';
 
-    public const LABEL = 'Installation bei Michael Gahn DESIGN melden';
+    public const LABEL = 'Automatische Updates';
+    public const PRIVACY_URL = 'https://theme.michael-gahn.de/datenschutz';
+    public const TERMS_URL = 'https://theme.michael-gahn.de/nutzungsbedingungen';
+
+    public const CONTRACT = 'Eine neuere Version steht unter dem MGD-Lizenzvertrag, Fassung %d. Nimm sie im Konto unter „Datenschutz“ an, dann bekommst du sie hier als Update. Deine installierte Version läuft normal weiter.';
+    public const CONTRACT_LINK = 'Im Konto ansehen';
+    public const CONTRACT_URL = 'https://theme.michael-gahn.de/app/datenschutz';
+
+    /** Hinweis auf eine offene Fassung (nur Pro), fertiges HTML, '' = nichts offen */
+    public static function contractNote(InstallClient $c, string $name = ''): string
+    {
+        $n = $c->openContract();
+
+        return $n === null ? '' : '<p class="mgd-kit-contract">' . self::e(($name !== '' ? $name . ': ' : '') . sprintf(self::CONTRACT, $n))
+            . ' <a href="' . self::CONTRACT_URL . '" target="_blank" rel="noopener noreferrer">' . self::CONTRACT_LINK . '</a></p>';
+    }
+
+    /** Links neben dem Schalter, fertiges HTML */
+    public static function links(): string
+    {
+        return '<a href="' . self::PRIVACY_URL . '" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</a>, <a href="' . self::TERMS_URL . '" target="_blank" rel="noopener noreferrer">Nutzungsbedingungen</a>';
+    }
 
     // je Produkt eigene Feldnamen, sonst stören sich zwei MGD-Plugins im selben Admin
     public static function actionName(InstallClient $c): string
@@ -38,7 +57,8 @@ final class Settings
             . '<input type="hidden" name="' . self::actionName($c) . '" value="1">'
             . '<label><input type="checkbox" name="' . self::fieldName($c) . '" value="1"' . ($on ? ' checked' : '') . '> ' . self::e(self::LABEL) . '</label>'
             . '<p class="small text-muted description">' . self::e(self::HINT) . '</p>'
-            . '<p class="small">' . self::e($c->status()) . '</p>'
+            . '<p class="small">' . self::links() . '</p>'
+            . '<p class="small">' . self::e($c->status()) . '</p>' . self::contractNote($c)
             . '<button type="submit" class="btn button mgd-ui-btn mgd-ui-btn--primary">Speichern</button></form>';
     }
 

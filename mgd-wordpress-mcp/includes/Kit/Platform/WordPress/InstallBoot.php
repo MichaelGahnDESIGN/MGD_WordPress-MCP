@@ -6,7 +6,7 @@ namespace Mgd\WordPressMcp\Kit\Platform\WordPress;
 
 use Mgd\WordPressMcp\Kit\Install\Platform\WordPress;
 
-// Install-Client starten, genau 1x pro Produkt. Hinweis "Installation melden" auch nach Update
+// Install-Client starten, genau 1x pro Produkt. Hinweis "Automatische Updates" auch nach Update
 // Plugins die WordPress::boot noch selbst aufrufen > doppelte Hooks fliegen bei admin_init raus
 final class InstallBoot
 {
@@ -31,6 +31,7 @@ final class InstallBoot
         self::$booted[$product] = true;
         // global über alle Kit-Kopien merken, Verbinden schickt auch Add-ons ohne eigene MGD-Tools-Zeile mit (z.B. Login Pro)
         $GLOBALS[self::GLOBAL_KEY][$product] = true;
+        UserAgent::register();
         WordPress::boot($pluginFile, $product, $platform, $version, $settingsUrl);
         $basename = \plugin_basename($pluginFile);
         // Deinstallieren: WP bindet vorher die Hauptdatei ein > dieser Hook ist dann schon da

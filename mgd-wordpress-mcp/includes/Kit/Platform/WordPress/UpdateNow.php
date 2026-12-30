@@ -11,6 +11,8 @@ final class UpdateNow
     public const ACTION = 'mgd_tools_update';
     // war das Plugin vor dem Update aktiv? > danach wieder an (Befund A19c: WP schaltet beim Ersetzen aus, Reaktivierung nur per iframe)
     public const REACTIVATE = 'mgd_tools_reactivate';
+    // kein Angebot (automatische Updates aus/angehalten) > Übersicht erklärt es
+    public const OFF_ARG = 'mgd_upd_off';
 
     public static function nonceAction(string $file): string
     {
@@ -83,6 +85,11 @@ final class UpdateNow
             \delete_site_transient('update_plugins');
             if (function_exists('wp_update_plugins')) {
                 \wp_update_plugins();
+            }
+            $offer = \get_site_transient('update_plugins');
+            if (is_object($offer) && !array_key_exists($file, (array) ($offer->response ?? []))) {
+                \wp_safe_redirect(\add_query_arg(self::OFF_ARG, '1', Tools::url()));
+                exit;
             }
             \wp_safe_redirect(\admin_url('update.php?' . http_build_query(['action' => 'upgrade-plugin', 'plugin' => $file, '_wpnonce' => \wp_create_nonce('upgrade-plugin_' . $file)])));
             exit;

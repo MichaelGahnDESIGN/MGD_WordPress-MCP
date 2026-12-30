@@ -141,7 +141,7 @@ final class CatalogInstaller
     private function info(string $product, array $basenames): ?UpdateInfo
     {
         $r = \wp_safe_remote_get(self::UPDATES_PREFIX . $product . '.json', [
-            'timeout' => 10, 'redirection' => 0, 'limit_response_size' => UpdateInfo::MAX_JSON + 1, 'headers' => ['Accept' => 'application/json'],
+            'user-agent' => UserAgent::NEUTRAL, 'timeout' => 10, 'redirection' => 0, 'limit_response_size' => UpdateInfo::MAX_JSON + 1, 'headers' => ['Accept' => 'application/json'],
         ]);
         if (\is_wp_error($r) || (int) \wp_remote_retrieve_response_code($r) !== 200) {
             return null;
@@ -167,7 +167,7 @@ final class CatalogInstaller
             if (!is_string($url) || !Updater::allowedUrl($url)) {
                 break;
             }
-            $res = \wp_safe_remote_get($url, ['timeout' => 300, 'redirection' => 0, 'stream' => true, 'filename' => $tmp, 'limit_response_size' => $u->size + 1]);
+            $res = \wp_safe_remote_get($url, ['user-agent' => UserAgent::NEUTRAL, 'timeout' => 300, 'redirection' => 0, 'stream' => true, 'filename' => $tmp, 'limit_response_size' => $u->size + 1]);
             if (\is_wp_error($res)) {
                 break;
             }

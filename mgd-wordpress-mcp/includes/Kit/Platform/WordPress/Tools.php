@@ -312,7 +312,7 @@ final class Tools
         \add_action('admin_head', static function (): void {
             self::accentCss();
         }, 20);
-        // EIN Hinweis "Installation melden" für alle (Kit 1.18), räumt Einzel-Hinweise auch älterer Kopien weg
+        // EIN Hinweis "Automatische Updates" für alle (Kit 1.18), räumt Einzel-Hinweise auch älterer Kopien weg
         CombinedNotice::register();
         // Schlüssel kopieren (Lizenz-Seite), nur der Besitzer antwortet
         \add_action('wp_ajax_' . LicenseStatusCard::AJAX, static function () use ($own, $product): void {
@@ -339,6 +339,17 @@ final class Tools
         \add_action('admin_post_' . OriginalReset::ACTION, static function () use ($own, $product): void {
             if ($own()) {
                 OriginalReset::handle($product);
+            }
+        });
+        // Neue Lizenz annehmen oder ablehnen (Kit 1.37), nur der Besitzer
+        \add_action('admin_post_' . LicenseSwitch::ACTION, static function () use ($own): void {
+            if ($own()) {
+                LicenseSwitch::handle();
+            }
+        });
+        \add_action('admin_notices', static function () use ($own): void {
+            if ($own()) {
+                LicenseSwitch::notice();
             }
         });
         // Aktualisieren-Knopf (UpdateNow), nur der Besitzer antwortet

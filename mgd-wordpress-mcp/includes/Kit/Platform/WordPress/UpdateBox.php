@@ -17,6 +17,7 @@ final class UpdateBox
     public const DETAILS_TTL = 300;
     // Rückgabe im Link nach dem Suchen (Anzahl gefundener Updates)
     public const FOUND_ARG = 'mgd_upd';
+    public const MANUAL_ARG = 'mgd_upd_man';
 
     /** Domain-Status für den Kasten: kurz zwischenspeichern, Fehler = null (nicht erreichbar) @return array{verified:bool,license:string,private:list<array{name:string,access:bool}>}|null */
     public static function details(bool $fresh = false): ?array
@@ -74,6 +75,22 @@ final class UpdateBox
         return self::pending();
     }
 
+    /** neue Versionen bei Plugins ohne automatische Updates, einmal nachsehen (nur auf Klick) */
+    public static function manualCount(): int
+    {
+        $n = 0;
+        foreach (Tools::entries() as $e) {
+            try {
+                if ($e['status'] instanceof \Closure && (($e['status'])(false)['paused'] ?? '') !== '' && (($e['status'])(true)['newer'] ?? false) === true) {
+                    $n++;
+                }
+            } catch (\Throwable) {
+            }
+        }
+
+        return $n;
+    }
+
     /** MGD-Produkte, für die WP gerade ein Update kennt */
     public static function pending(): int
     {
@@ -99,7 +116,7 @@ final class UpdateBox
             \wp_die(\esc_html(UpdateBoxTexts::RETRY), '', ['response' => 403]);
         }
         $n = self::search();
-        \wp_safe_redirect(\add_query_arg(self::FOUND_ARG, (string) $n, \admin_url('update-core.php')));
+        \wp_safe_redirect(\add_query_arg([self::FOUND_ARG => (string) $n, self::MANUAL_ARG => (string) self::manualCount()], \admin_url('update-core.php')));
         exit;
     }
 
@@ -110,6 +127,7 @@ final class UpdateBox
             if (Tools::owner() === '' || !\current_user_can('update_plugins')) {
                 return;
             }
+            $manual = isset($_GET[self::MANUAL_ARG]) && is_string($_GET[self::MANUAL_ARG]) && ctype_digit($_GET[self::MANUAL_ARG]) ? (int) $_GET[self::MANUAL_ARG] : 0;
             $found = isset($_GET[self::FOUND_ARG]) && is_string($_GET[self::FOUND_ARG]) && ctype_digit($_GET[self::FOUND_ARG]) ? (int) $_GET[self::FOUND_ARG] : null;
             echo self::html(
                 AccountLink::status(),
@@ -118,7 +136,8 @@ final class UpdateBox
                 (string) \wp_nonce_field(self::ACTION, self::NONCE, true, false),
                 (string) \wp_nonce_field(AccountLink::ACTION, AccountLink::NONCE, true, false),
                 (string) \admin_url('admin-post.php'),
-                \current_user_can('manage_options')
+                \current_user_can('manage_options'),
+                $manual
             );
         } catch (\Throwable) {
         }
@@ -128,14 +147,17 @@ final class UpdateBox
      * @param array{state:string,name:?string} $acc
      * @param array{verified:bool,license:string,private:list<array{name:string,access:bool}>}|null $d
      */
-    public static function html(array $acc, ?array $d, ?int $found, string $searchNonce, string $accNonce, string $postUrl, bool $canRegister): string
+    public static function html(array $acc, ?array $d, ?int $found, string $searchNonce, string $accNonce, string $postUrl, bool $canRegister, int $manual = 0): string
     {
         $form = static fn (string $nonce, string $action, string $extra, string $label, bool $primary, bool $newTab = false): string => '<form method="post" action="' . Text::e($postUrl) . '"' . ($newTab ? ' target="_blank" rel="noopener"' : '') . ' style="display:inline-block;margin:0 8px 8px 0">'
             . $nonce . '<input type="hidden" name="action" value="' . Text::e($action) . '">' . $extra
             . '<button type="submit" class="button' . ($primary ? ' button-primary' : '') . '">' . Text::e($label) . '</button></form>';
 
         $out = '<div class="card" id="mgd-tools-updatebox" style="max-width:none;margin-top:20px"><h2 class="title" style="margin-top:0">' . Text::e(UpdateBoxTexts::TITLE) . '</h2>';
-        if ($found !== null) {
+        if ($manual > 0) {
+            $out .= '<div class="notice notice-warning inline" role="status"><p>' . Text::e(sprintf(UpdateBoxTexts::FOUND_MANUAL, $manual)) . '</p></div>';
+        }
+        if ($found !== null && ($found > 0 || $manual === 0)) {
             $out .= '<div class="notice notice-' . ($found > 0 ? 'warning' : 'success') . ' inline" role="status"><p>' . Text::e($found > 0 ? sprintf(UpdateBoxTexts::FOUND, $found) : UpdateBoxTexts::NONE) . '</p></div>';
         }
         $out .= '<p>' . Text::e(UpdateBoxTexts::LEAD) . '</p><p>' . $form($searchNonce, self::ACTION, '', UpdateBoxTexts::SEARCH, true) . '</p>';

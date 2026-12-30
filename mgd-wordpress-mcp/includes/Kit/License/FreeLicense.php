@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Mgd\WordPressMcp\Kit\License;
 
-// Free-Lizenz = Installations-Zustand vom Install-Client (install_id, key, last_ping, report)
+use Mgd\WordPressMcp\Kit\Install\InstallClient;
+
+// Free-Lizenz = Installations-Zustand vom Install-Client (install_id, key, last_ping, Schalter)
 // Hier nur lesen + verdecken. Der volle Schlüssel kommt NUR über key() und nur auf ausdrückliche Anfrage (Ajax/API)
 final class FreeLicense
 {
@@ -19,12 +21,12 @@ final class FreeLicense
     /**
      * @param array<string,mixed> $st Zustand vom Install-Client
      * @return array{product:string,name:string,domain:string,installId:string,lastPing:int,state:string,mask:string}
-     *         state: ready (Schlüssel da) | wait (Meldung an, noch kein Schlüssel) | off (Meldung aus)
+     *         state: ready (Schlüssel da) | wait (automatische Updates an, noch kein Schlüssel) | off (Schalter aus)
      */
     public static function describe(array $st, string $product, string $name, string $domain): array
     {
         $key = self::validKey($st);
-        $off = ($st['report'] ?? true) === false;
+        $off = !InstallClient::on($st);
         $id = is_string($st['install_id'] ?? null) && preg_match(self::ID_RE, $st['install_id']) === 1 ? $st['install_id'] : '';
         $ping = $st['last_ping'] ?? 0;
         $state = $off ? 'off' : ($key !== '' ? 'ready' : 'wait');
@@ -46,10 +48,10 @@ final class FreeLicense
         return '••••••' . substr($key, -self::TAIL);
     }
 
-    /** voller Schlüssel, '' = keiner (Meldung aus, nie gemeldet, kaputt). Nur für ausdrückliche Anfrage */
+    /** voller Schlüssel, '' = keiner (Schalter aus, nie angemeldet, kaputt). Nur für ausdrückliche Anfrage */
     public static function key(array $st): string
     {
-        return ($st['report'] ?? true) === false ? '' : self::validKey($st);
+        return InstallClient::on($st) ? self::validKey($st) : '';
     }
 
     private static function validKey(array $st): string
